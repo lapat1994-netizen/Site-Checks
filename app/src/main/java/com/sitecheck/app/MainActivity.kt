@@ -15,26 +15,34 @@ import android.os.Looper
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicInteger
 
 data class Site(val name: String, val host: String)
-data class Result(val ping: Long?, val http: Int?, val error: String?)
+data class Result(val ping: Long?, val reachable: Boolean)
 
 class MainActivity : Activity() {
     private val sites = listOf(
-        Site("YouTube", "youtube.com"),
+        Site("YouTube", "www.youtube.com"),
         Site("Telegram", "telegram.org"),
-        Site("Google", "google.com"),
-        Site("WhatsApp", "whatsapp.com"),
+        Site("Google", "www.google.com"),
+        Site("WhatsApp", "www.whatsapp.com"),
         Site("Discord", "discord.com"),
-        Site("Instagram", "instagram.com"),
-        Site("X (Twitter)", "x.com")
+        Site("Instagram", "www.instagram.com"),
+        Site("X", "x.com")
     )
+
     private val executor = Executors.newFixedThreadPool(4)
     private val main = Handler(Looper.getMainLooper())
     private lateinit var content: LinearLayout
     private lateinit var checkButton: Button
     private val rows = mutableMapOf<String, TextView>()
+    private val dots = mutableMapOf<String, View>()
     private var running = false
+
+    private val green = Color.rgb(53, 213, 138)
+    private val yellow = Color.rgb(235, 187, 80)
+    private val red = Color.rgb(241, 109, 131)
+    private val muted = Color.rgb(166, 179, 202)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -46,6 +54,7 @@ class MainActivity : Activity() {
             setPadding(dp(20), dp(24), dp(20), dp(18))
             setBackgroundColor(Color.rgb(16, 21, 34))
         }
+
         val title = TextView(this).apply {
             text = "SiteCheck"
             textSize = 29f
@@ -53,16 +62,17 @@ class MainActivity : Activity() {
             typeface = Typeface.DEFAULT_BOLD
         }
         outer.addView(title)
+
         val subtitle = TextView(this).apply {
-            text = "Проверка сайтов и задержки через текущее подключение"
+            text = "Задержка соединения"
             textSize = 14f
-            setTextColor(Color.rgb(166, 179, 202))
+            setTextColor(muted)
             setPadding(0, dp(6), 0, dp(18))
         }
         outer.addView(subtitle)
 
         checkButton = Button(this).apply {
-            text = "Проверить все сайты"
+            text = "Проверить"
             isAllCaps = false
             setOnClickListener { runChecks() }
         }
@@ -77,40 +87,58 @@ class MainActivity : Activity() {
         outer.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
 
         val footer = TextView(this).apply {
-            text = "Пинг = время установления HTTPS-соединения. HTTP-код показывает ответ сайта. Результаты зависят от VPN и сети."
+            text = "Время до первого HTTPS-ответа. Результат может зависеть от VPN и DNS."
             textSize = 12f
             setTextColor(Color.rgb(142, 155, 178))
             setPadding(0, dp(10), 0, 0)
         }
         outer.addView(footer)
         setContentView(outer)
+
         sites.forEach { addSiteRow(it) }
+        runChecks()
     }
 
     private fun addSiteRow(site: Site) {
         val card = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(15), dp(13), dp(15), dp(13))
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(15), dp(17), dp(15), dp(17))
             setBackgroundColor(Color.rgb(27, 35, 52))
         }
+
+        val dot = View(this).apply {
+            background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                setColor(muted)
+            }
+        }
+        card.addView(dot, LinearLayout.LayoutParams(dp(12), dp(12)).apply {
+            rightMargin = dp(12)
+        })
+
         val name = TextView(this).apply {
-            text = "${site.name}  ·  ${site.host}"
+            text = site.name
             textSize = 16f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.WHITE)
         }
+        card.addView(name, LinearLayout.LayoutParams(0, -2, 1f))
+
         val status = TextView(this).apply {
-            text = "Ожидает проверки"
+            text = "Проверка..."
             textSize = 14f
-            setTextColor(Color.rgb(166, 179, 202))
-            setPadding(0, dp(5), 0, 0)
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(yellow)
+            gravity = Gravity.END or Gravity.CENTER_VERTICAL
         }
-        card.addView(name)
         card.addView(status)
         content.addView(card, LinearLayout.LayoutParams(-1, -2).apply {
             bottomMargin = dp(10)
         })
+
         rows[site.host] = status
+        dots[site.host] = dot
     }
 
     private fun runChecks() {
@@ -118,45 +146,62 @@ class MainActivity : Activity() {
         running = true
         checkButton.isEnabled = false
         checkButton.text = "Проверка..."
-        sites.forEach { rows[it.host]?.apply {
-            text = "Проверяется..."
-            setTextColor(Color.rgb(255, 204, 102))
-        } }
-        val pending = java.util.concurrent.atomic.AtomicInteger(sites.size)
+
+        sites.forEach { site ->
+            rows[site.host]?.apply {
+                text = "Проверка..."
+                setTextColor(yellow)
+            }
+            setDotColor(site.host, yellow)
+        }
+
+        val pending = AtomicInteger(sites.size)
         sites.forEach { site ->
             executor.execute {
                 val result = check(site.host)
                 main.post {
-                    if (isDestroyed) return@post
+                    if (isFinishing || isDestroyed) return@post
                     showResult(site.host, result)
                     if (pending.decrementAndGet() == 0) {
                         running = false
                         checkButton.isEnabled = true
-                        checkButton.text = "Проверить все сайты"
+                        checkButton.text = "Проверить снова"
                     }
                 }
             }
         }
     }
 
+    /*
+     * Uses HTTPS GET instead of HEAD because some sites/CDNs do not handle
+     * HEAD consistently. Timing is connect + time to first response/body byte,
+     * not an ICMP ping.
+     */
     private fun check(host: String): Result {
         var connection: HttpURLConnection? = null
         return try {
-            val url = URL("https://$host/")
-            connection = (url.openConnection() as HttpURLConnection).apply {
-                requestMethod = "HEAD"
-                connectTimeout = 7000
-                readTimeout = 7000
+            connection = (URL("https://$host/").openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                connectTimeout = 10000
+                readTimeout = 10000
                 instanceFollowRedirects = true
                 useCaches = false
+                setRequestProperty("User-Agent", "SiteCheck-Android/1.0")
+                setRequestProperty("Accept", "text/html,*/*")
             }
+
             val start = System.nanoTime()
             connection.connect()
-            val ping = (System.nanoTime() - start) / 1_000_000
             val code = connection.responseCode
-            Result(ping, code, null)
-        } catch (e: Exception) {
-            Result(null, null, e.javaClass.simpleName)
+            val stream = if (code >= 400) connection.errorStream else connection.inputStream
+            stream?.use { input ->
+                val buffer = ByteArray(256)
+                input.read(buffer)
+            }
+            val elapsed = (System.nanoTime() - start) / 1_000_000
+            Result(elapsed, code in 200..499)
+        } catch (_: Exception) {
+            Result(null, false)
         } finally {
             connection?.disconnect()
         }
@@ -164,12 +209,26 @@ class MainActivity : Activity() {
 
     private fun showResult(host: String, result: Result) {
         val view = rows[host] ?: return
-        if (result.ping != null) {
-            view.text = "Пинг: ${result.ping} мс   •   HTTP: ${result.http}"
-            view.setTextColor(if (result.http in 200..399) Color.rgb(111, 220, 157) else Color.rgb(255, 204, 102))
+        val color = when {
+            !result.reachable || result.ping == null -> red
+            result.ping < 100 -> green
+            result.ping < 250 -> yellow
+            else -> red
+        }
+
+        view.text = if (result.reachable && result.ping != null) {
+            "${result.ping} мс"
         } else {
-            view.text = "Нет ответа   •   ${result.error ?: "ошибка"}"
-            view.setTextColor(Color.rgb(255, 125, 125))
+            "Нет связи"
+        }
+        view.setTextColor(color)
+        setDotColor(host, color)
+    }
+
+    private fun setDotColor(host: String, color: Int) {
+        dots[host]?.background = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.OVAL
+            setColor(color)
         }
     }
 
