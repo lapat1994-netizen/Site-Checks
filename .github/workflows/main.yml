@@ -32,10 +32,13 @@ jobs:
       - name: Build Debug APK
         run: ./gradlew --no-daemon assembleDebug
 
+      - name: Rename APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/SiteCheck.apk
+
       - name: Upload APK
         uses: actions/upload-artifact@v7
         with:
           name: SiteCheck-APK
-          path: app/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/debug/SiteCheck.apk
           if-no-files-found: error
           retention-days: 14
