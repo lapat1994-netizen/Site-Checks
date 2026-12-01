@@ -26,6 +26,9 @@ import android.os.Looper
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.Future
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 
 data class Site(val name: String, val host: String)
@@ -43,7 +46,8 @@ class MainActivity : Activity() {
         Site("Claude Code", "claude.ai")
     )
 
-    private val executor = Executors.newFixedThreadPool(4)
+    private val executor = Executors.newFixedThreadPool(8)
+    private val timeoutExecutor = Executors.newSingleThreadScheduledExecutor()
     private val iconExecutor = Executors.newFixedThreadPool(3)
     private val iconCache = java.util.concurrent.ConcurrentHashMap<String, android.graphics.Bitmap>()
     private val main = Handler(Looper.getMainLooper())
@@ -459,19 +463,40 @@ class MainActivity : Activity() {
 
         val pending = AtomicInteger(sites.size)
         sites.forEach { site ->
-            executor.execute {
+            val completed = AtomicBoolean(false)
+            lateinit var worker: Future<*>
+
+            val timeout = timeoutExecutor.schedule({
+                main.post {
+                    if (completed.compareAndSet(false, true)) {
+                        // Stop this site's request after the 7-second limit.
+                        worker.cancel(true)
+                        showResult(site.host, Result(null, false))
+                        finishOneCheck(pending)
+                    }
+                }
+            }, 7, TimeUnit.SECONDS)
+
+            worker = executor.submit {
                 val result = check(site.host)
                 main.post {
                     if (isFinishing || isDestroyed) return@post
-                    showResult(site.host, result)
-                    if (pending.decrementAndGet() == 0) {
-                        running = false
-                        checkButton.isEnabled = true
-                        checkButton.text = "Проверить снова"
-                        swipeRefresh.isRefreshing = false
+                    if (completed.compareAndSet(false, true)) {
+                        timeout.cancel(false)
+                        showResult(site.host, result)
+                        finishOneCheck(pending)
                     }
                 }
             }
+        }
+    }
+
+    private fun finishOneCheck(pending: AtomicInteger) {
+        if (pending.decrementAndGet() == 0) {
+            running = false
+            checkButton.isEnabled = true
+            checkButton.text = "Проверить снова"
+            swipeRefresh.isRefreshing = false
         }
     }
 
@@ -485,8 +510,8 @@ class MainActivity : Activity() {
         return try {
             connection = (URL("https://$host/").openConnection() as HttpURLConnection).apply {
                 requestMethod = "GET"
-                connectTimeout = 10000
-                readTimeout = 10000
+                connectTimeout = 6500
+                readTimeout = 6500
                 instanceFollowRedirects = true
                 useCaches = false
                 setRequestProperty("User-Agent", "SiteCheck-Android/1.0")
@@ -584,6 +609,7 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         executor.shutdownNow()
+        timeoutExecutor.shutdownNow()
         iconExecutor.shutdownNow()
         super.onDestroy()
     }
