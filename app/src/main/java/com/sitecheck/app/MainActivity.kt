@@ -191,15 +191,22 @@ class MainActivity : Activity() {
 
     private fun updateVpnStatus() {
         val cm = getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager
-        val network = cm.activeNetwork
-        val caps = network?.let { cm.getNetworkCapabilities(it) }
-        val throughVpn = caps?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true
 
-        if (throughVpn) {
-            vpnStatus.text = "● VPN подключён — проверка использует VPN-маршрут"
+        // activeNetwork не всегда указывает на VPN-сеть при split tunneling.
+        // Проверяем все сети, известные Android, а затем дополнительно default network.
+        val vpnAvailable = cm.allNetworks.any { network ->
+            cm.getNetworkCapabilities(network)
+                ?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true
+        } || cm.activeNetwork?.let { network ->
+            cm.getNetworkCapabilities(network)
+                ?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true
+        } == true
+
+        if (vpnAvailable) {
+            vpnStatus.text = "● VPN обнаружен в Android"
             vpnStatus.setTextColor(green)
         } else {
-            vpnStatus.text = "● VPN не обнаружен — подключите VPN и добавьте SiteCheck в список приложений для туннеля"
+            vpnStatus.text = "● Android не обнаружил VPN-сеть"
             vpnStatus.setTextColor(yellow)
         }
     }
