@@ -222,6 +222,13 @@ class MainActivity : Activity() {
         AlertDialog.Builder(this)
             .setTitle("О приложении SiteCheck")
             .setMessage(message)
+            .setNeutralButton("Поддержать разработчика") { _, _ ->
+                AlertDialog.Builder(this)
+                    .setTitle("Поддержать SiteCheck")
+                    .setMessage("Спасибо за интерес к проекту! Для безопасной поддержки используйте платёжную ссылку, которую разработчик передаст лично. Не размещайте полный номер банковской карты в открытом доступе.")
+                    .setPositiveButton("Понятно", null)
+                    .show()
+            }
             .setPositiveButton("Понятно", null)
             .show()
     }
