@@ -509,13 +509,13 @@ class MainActivity : Activity() {
             val timeout = timeoutExecutor.schedule({
                 main.post {
                     if (completed.compareAndSet(false, true)) {
-                        // Stop this site's request after the 7-second limit.
+                        // Stop this site's request after the 15-second limit.
                         worker.cancel(true)
                         showResult(site.host, Result(null, false))
                         finishOneCheck(pending)
                     }
                 }
-            }, 7, TimeUnit.SECONDS)
+            }, 15, TimeUnit.SECONDS)
 
             worker = executor.submit {
                 val result = check(site.host)
@@ -550,8 +550,8 @@ class MainActivity : Activity() {
         return try {
             connection = (URL("https://$host/").openConnection() as HttpURLConnection).apply {
                 requestMethod = "GET"
-                connectTimeout = 6500
-                readTimeout = 6500
+                connectTimeout = 14000
+                readTimeout = 14000
                 instanceFollowRedirects = true
                 useCaches = false
                 setRequestProperty("User-Agent", "SiteCheck-Android/1.0")
