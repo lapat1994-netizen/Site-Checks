@@ -111,19 +111,10 @@ class VpnDiagnosticsActivity : Activity() {
             val active = cm.activeNetwork
             val vpn = active?.let { cm.getNetworkCapabilities(it) }
                 ?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true
-            var publicIp: String? = null
-            var location: String? = null
-            try {
-                val c = URL("https://ipapi.co/json/").openConnection() as HttpURLConnection
-                c.connectTimeout = 7000; c.readTimeout = 7000
-                try {
-                    if (c.responseCode in 200..299) {
-                        val j = JSONObject(c.inputStream.bufferedReader().use { it.readText() })
-                        publicIp = j.optString("ip").takeIf { it.isNotBlank() && it != "null" }
-                        location = j.optString("country_name").takeIf { it.isNotBlank() && it != "null" }
-                    }
-                } finally { c.disconnect() }
-            } catch (_: Exception) { }
+            val ipInfo = lookupPublicIp()
+            val publicIp = ipInfo.first
+            val location = ipInfo.second
+            val ipDiagnostic = ipInfo.third
             val times = mutableListOf<Long>()
             var failures = 0
             repeat(5) {
@@ -142,15 +133,72 @@ class VpnDiagnosticsActivity : Activity() {
                     "Среднее " + result.average + " мс (мин. " + times.minOrNull() + ", макс. " + times.maxOrNull() + ")"
                 stability.text = times.size.toString() + " из 5 успешно · ошибок: " + failures
                 stability.setTextColor(if (failures == 0) green else if (failures <= 2) yellow else red)
-                note.text = if (vpn)
+                val routeNote = if (vpn)
                     "Android показывает VPN-транспорт для активного маршрута приложения. При раздельном туннелировании проверьте, что SiteCheck не исключён."
                 else
                     "VPN-маршрут не обнаружен. Если VPN включён, возможно, SiteCheck исключён из туннеля или режим VPN не распознаётся Android."
+                note.text = routeNote + "\n" + ipDiagnostic
                 busy = false
                 check.isEnabled = true
                 check.text = "Проверить снова"
             }
         }
+    }
+
+    private fun lookupPublicIp(): Triple<String?, String?, String> {
+        var foundIp: String? = null
+        var foundCountry: String? = null
+        fun field(json: JSONObject, vararg names: String): String? {
+            for (name in names) {
+                val value = json.optString(name).trim()
+                if (value.isNotEmpty() && value != "null" && value != "false") return value
+            }
+            return null
+        }
+        val providers = listOf(
+            Triple("ipapi.co", "https://ipapi.co/json/", false),
+            Triple("ipwho.is", "https://ipwho.is/", false),
+            Triple("ipinfo.io", "https://ipinfo.io/json", false),
+            Triple("ipify", "https://api.ipify.org", true)
+        )
+        for ((name, address, plainText) in providers) {
+            if (foundIp != null && foundCountry != null) break
+            var connection: HttpURLConnection? = null
+            try {
+                connection = URL(address).openConnection() as HttpURLConnection
+                connection.connectTimeout = 4500
+                connection.readTimeout = 4500
+                connection.setRequestProperty("Accept", "application/json")
+                connection.setRequestProperty("User-Agent", "SiteCheck-Android")
+                val code = connection.responseCode
+                if (code !in 200..299) throw IllegalStateException("HTTP $code")
+                val body = connection.inputStream.bufferedReader().use { it.readText() }.trim()
+                if (plainText) {
+                    if (foundIp == null && body.isNotEmpty()) foundIp = body
+                } else {
+                    val json = JSONObject(body)
+                    val candidateIp = field(json, "ip")
+                    val candidateCountry = when (name) {
+                        "ipapi.co" -> field(json, "country_name", "country")
+                        "ipwho.is" -> if (json.optBoolean("success", true)) field(json, "country") else null
+                        else -> field(json, "country")
+                    }
+                    if (foundIp == null) foundIp = candidateIp
+                    if (foundCountry == null) foundCountry = candidateCountry
+                    if (candidateIp == null && candidateCountry == null) throw IllegalStateException("пустой ответ")
+                }
+            } catch (_: Exception) {
+                // Try the next provider.
+            } finally {
+                connection?.disconnect()
+            }
+        }
+        val status = when {
+            foundIp != null && foundCountry != null -> "IP и страна получены; использованы резервные источники."
+            foundIp != null -> "IP получен, но страна не определена."
+            else -> "IP не получен: все резервные сервисы недоступны. Проверьте сеть или настройки VPN."
+        }
+        return Triple(foundIp, foundCountry, status)
     }
 
     private fun measure(): Long? {
@@ -203,7 +251,7 @@ class VpnDiagnosticsActivity : Activity() {
             При раздельном туннелировании добавьте SiteCheck в список приложений, которым разрешён VPN. Если SiteCheck исключён, трафик может идти напрямую. Некоторые VPN- и прокси-режимы Android может распознавать иначе.
 
             КОНФИДЕНЦИАЛЬНОСТЬ
-            Публичный IP передаётся ipapi.co для определения страны. Не делитесь результатами, если не хотите раскрывать свой IP.
+            Для определения IP SiteCheck обращается к ipapi.co, ipwho.is, ipinfo.io и при необходимости ipify. Эти сервисы видят ваш публичный IP. Не делитесь результатами, если не хотите раскрывать свой IP.
 
             Эта диагностика не проверяет DNS-, WebRTC- и другие утечки, не измеряет скорость скачивания и не определяет физическое местоположение VPN-сервера.
         """.trimIndent()
