@@ -497,7 +497,12 @@ class MainActivity : Activity() {
         iconExecutor.execute {
             var connection: HttpURLConnection? = null
             try {
-                val url = URL("https://www.google.com/s2/favicons?domain=${site.host}&sz=128")
+                val iconUrl = if (site.host == "www.whatsapp.com") {
+                    "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/WhatsApp_Logo_green.svg/128px-WhatsApp_Logo_green.svg.png"
+                } else {
+                    "https://www.google.com/s2/favicons?domain=${site.host}&sz=128"
+                }
+                val url = URL(iconUrl)
                 connection = (url.openConnection() as HttpURLConnection).apply {
                     connectTimeout = 7000
                     readTimeout = 7000
