@@ -182,8 +182,19 @@ class MainActivity : Activity() {
         }
         outer.addView(infoButton, LinearLayout.LayoutParams(-1, -2).apply {
             topMargin = dp(6)
-            bottomMargin = dp(8)
+            bottomMargin = dp(2)
         })
+
+        val infoHint = TextView(this).apply {
+            text = "Прочтите перед использованием!"
+            textSize = 10f
+            letterSpacing = 0.02f
+            typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+            setTextColor(Color.rgb(142, 155, 178))
+            gravity = Gravity.CENTER
+            setPadding(dp(4), dp(2), dp(4), dp(8))
+        }
+        outer.addView(infoHint, LinearLayout.LayoutParams(-1, -2))
 
         val scroll = ScrollView(this)
         content = LinearLayout(this).apply {
