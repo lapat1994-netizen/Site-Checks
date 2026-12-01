@@ -456,13 +456,36 @@ class MainActivity : Activity() {
         val canvas = android.graphics.Canvas(bitmap)
         val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
         paint.color = background
-        canvas.drawCircle(48f, 48f, 46f, paint)
-        paint.color = Color.WHITE
-        paint.textAlign = android.graphics.Paint.Align.CENTER
-        paint.typeface = Typeface.create("sans-serif", Typeface.BOLD)
-        paint.textSize = if (symbol == "☎" || symbol == "➤" || symbol == "▶") 53f else 50f
-        val baseline = 48f - (paint.ascent() + paint.descent()) / 2f
-        canvas.drawText(symbol, 48f, baseline, paint)
+        if (site.host == "www.whatsapp.com") {
+            canvas.drawRoundRect(android.graphics.RectF(2f, 2f, 94f, 94f), 21f, 21f, paint)
+            paint.color = Color.WHITE
+            val bubble = android.graphics.Path().apply {
+                moveTo(48f, 13f)
+                cubicTo(28f, 13f, 13f, 28f, 13f, 47f)
+                cubicTo(13f, 54f, 15f, 60f, 20f, 66f)
+                lineTo(16f, 83f)
+                lineTo(34f, 78f)
+                cubicTo(39f, 80f, 43f, 81f, 48f, 81f)
+                cubicTo(67f, 81f, 83f, 66f, 83f, 47f)
+                cubicTo(83f, 28f, 67f, 13f, 48f, 13f)
+                close()
+            }
+            canvas.drawPath(bubble, paint)
+            paint.color = background
+            paint.textAlign = android.graphics.Paint.Align.CENTER
+            paint.typeface = Typeface.create("sans-serif", Typeface.BOLD)
+            paint.textSize = 42f
+            val baseline = 49f - (paint.ascent() + paint.descent()) / 2f
+            canvas.drawText("☎", 48f, baseline, paint)
+        } else {
+            canvas.drawCircle(48f, 48f, 46f, paint)
+            paint.color = Color.WHITE
+            paint.textAlign = android.graphics.Paint.Align.CENTER
+            paint.typeface = Typeface.create("sans-serif", Typeface.BOLD)
+            paint.textSize = if (symbol == "➤" || symbol == "▶") 53f else 50f
+            val baseline = 48f - (paint.ascent() + paint.descent()) / 2f
+            canvas.drawText(symbol, 48f, baseline, paint)
+        }
         return bitmap
     }
 
