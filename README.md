@@ -1,40 +1,64 @@
-# SiteCheck для Android
+<div align="center">
 
-Приложение проверяет доступность YouTube, Telegram, Google, WhatsApp, Discord, Instagram и X через текущее сетевое подключение телефона.
+# SiteCheck
 
-## Что показывает
-- Время установления HTTPS-соединения (приближённая оценка задержки, не ICMP ping).
-- HTTP-код ответа сервера.
-- Ошибку, если соединение не удалось.
+**Мониторинг доступности сайтов и качества соединения на Android**
 
-HTTP 403/404 означает, что сервер ответил, а не что сайт недоступен. Измерение зависит от DNS, TLS, маршрута, VPN и нагрузки.
+[![Build APK](https://github.com/lapat1994-netizen/Site-Checks/actions/workflows/main.yml/badge.svg)](https://github.com/lapat1994-netizen/Site-Checks/actions/workflows/main.yml)
+[![Android](https://img.shields.io/badge/Android-6.0%2B-3DDC84?logo=android&logoColor=white)](https://www.android.com/)
+[![License](https://img.shields.io/badge/Project-SiteCheck-ff4b5b)](https://github.com/lapat1994-netizen/Site-Checks)
+
+**[⬇ Скачать последнюю сборку APK](https://github.com/lapat1994-netizen/Site-Checks/actions/workflows/main.yml)**
+
+</div>
+
+---
+
+## О приложении
+
+SiteCheck быстро проверяет, отвечают ли популярные интернет-сервисы, и показывает время до первого HTTPS-ответа.
+
+### Возможности
+
+- Проверка YouTube, Telegram, Google, WhatsApp, Discord, Instagram, ChatGPT и Claude.
+- Измерение времени ответа в миллисекундах.
+- Цветовые индикаторы состояния соединения.
+- Проверка через текущий сетевой маршрут, в том числе VPN, если приложение включено в туннель.
+- Иконки сайтов, ручное обновление и обновление жестом.
+- Минималистичный тёмный интерфейс.
+
+> **Важно:** значение в миллисекундах — это время до первого HTTPS-ответа, а не классический ICMP ping. На результат влияют DNS, VPN, маршрут, сеть и скорость ответа сервера. Статус VPN показывает наличие VPN-транспорта Android, но не определяет конкретное VPN-приложение.
+
+## Скачать APK
+
+1. Откройте **[GitHub Actions](https://github.com/lapat1994-netizen/Site-Checks/actions/workflows/main.yml)**.
+2. Выберите последний успешный запуск **Build APK**.
+3. В разделе **Artifacts** скачайте **SiteCheck-APK**.
+4. Распакуйте ZIP и установите APK на Android.
+
+Артефакты GitHub Actions хранятся ограниченное время. Для постоянной публикации сборки используйте раздел Releases.
 
 ## Совместимость
-- Минимальная версия Android: 6.0 (API 23).
-- Проект собирается с Android SDK API 35 и Android Gradle Plugin 8.7.3.
-- Приложение не использует API, привязанные к конкретной оболочке Xiaomi. Поэтому оно рассчитано на обычную совместимость Android и должно запускаться на устройствах с HyperOS, если система поддерживает Android API 23 или выше. Фактический запуск на HyperOS 4 не подтверждён тестом на физическом устройстве.
 
-## Сборка APK через GitHub Actions
-1. Загрузите **содержимое папки** (включая скрытую `.github`) в корень репозитория.
-2. Вкладка **Actions** → **Build APK** → **Run workflow** (также запускается при push в `main`/`master` и в pull request).
-3. После сборки скачайте артефакт **SiteCheck-apk** (debug и release APK).
+- Android 6.0 (API 23) и выше.
+- Проект использует стандартные Android API и не привязан к конкретной оболочке производителя.
 
-### Подписанный release и GitHub Release
-Создайте keystore один раз: `keytool -genkeypair -v -keystore release.jks -alias sitecheck -keyalg RSA -keysize 2048 -validity 10000`
-Затем в Settings → Secrets and variables → Actions добавьте секреты: `KEYSTORE_BASE64` (`base64 -w0 release.jks`), `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`. Без них release-APK будет неподписанным (устанавливать нужно debug).
-Чтобы выпустить релиз: `git tag v1.1 && git push origin v1.1` — APK появятся в разделе Releases. Не теряйте keystore: обновления ставятся только с тем же ключом.
+## Сборка проекта
 
-## Локальная сборка
-Нужны JDK 17, Android SDK Platform 35, Build Tools 35.0.0 и Gradle 8.9 (через wrapper). Из корня проекта выполните:
+Требуются JDK 17 и Android SDK Platform 35.
 
 ```bash
-./gradlew --no-daemon clean assembleDebug
+./gradlew --no-daemon assembleDebug
 ```
 
-APK появится здесь:
+Готовый APK: `app/build/outputs/apk/debug/app-debug.apk`.
 
-```text
-app/build/outputs/apk/debug/app-debug.apk
-```
+## Разработчик
 
-Это исходный проект, не готовый APK. APK считается собранным только после успешного выполнения сборки.
+<div align="center">
+
+**BY LAPAT**
+
+Создано с вниманием к простоте, скорости и удобству.
+
+</div>
