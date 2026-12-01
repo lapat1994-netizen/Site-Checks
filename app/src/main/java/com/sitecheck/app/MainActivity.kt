@@ -3,6 +3,8 @@ package com.sitecheck.app
 import android.app.Activity
 import android.app.AlertDialog
 import android.os.Bundle
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.view.Gravity
 import android.view.View
 import android.widget.Button
@@ -41,6 +43,7 @@ class MainActivity : Activity() {
     private val main = Handler(Looper.getMainLooper())
     private lateinit var content: LinearLayout
     private lateinit var checkButton: Button
+    private lateinit var vpnStatus: TextView
     private lateinit var swipeRefresh: SwipeRefreshLayout
     private val rows = mutableMapOf<String, TextView>()
     private val dots = mutableMapOf<String, View>()
@@ -95,6 +98,14 @@ class MainActivity : Activity() {
             setPadding(dp(60), dp(1), 0, dp(16))
         }
         outer.addView(subtitle)
+
+        vpnStatus = TextView(this).apply {
+            textSize = 12f
+            typeface = Typeface.DEFAULT_BOLD
+            setPadding(0, 0, 0, dp(12))
+        }
+        outer.addView(vpnStatus)
+        updateVpnStatus()
 
         val accent = View(this).apply {
             setBackgroundColor(Color.rgb(255, 65, 82))
@@ -169,6 +180,26 @@ class MainActivity : Activity() {
         runChecks()
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (::vpnStatus.isInitialized) updateVpnStatus()
+    }
+
+    private fun updateVpnStatus() {
+        val cm = getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager
+        val network = cm.activeNetwork
+        val caps = network?.let { cm.getNetworkCapabilities(it) }
+        val throughVpn = caps?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true
+
+        if (throughVpn) {
+            vpnStatus.text = "● VPN обнаружен — проверка использует текущий маршрут"
+            vpnStatus.setTextColor(green)
+        } else {
+            vpnStatus.text = "● VPN не обнаружен — добавь SiteCheck в выбранные приложения AmneziaWG"
+            vpnStatus.setTextColor(yellow)
+        }
+    }
+
     private fun showAboutDialog() {
         val message = """
             SiteCheck проверяет доступность популярных интернет-сервисов.
@@ -179,7 +210,7 @@ class MainActivity : Activity() {
               зелёный — быстро, жёлтый — медленнее, красный — очень медленно или нет соединения.
             • Проверку можно запустить кнопкой или потянуть список вниз.
 
-            Важно: это не классический ICMP ping. На результат влияют VPN, DNS, сеть и скорость ответа самого сайта.
+            Важно: это не классический ICMP ping. На результат влияют VPN, DNS, сеть и скорость ответа самого сайта. Если в AmneziaWG включено «Только выбранные приложения», добавь SiteCheck в список приложений, которые идут через туннель. Статус VPN в приложении показывает обнаружение VPN-маршрута Android, но не проверяет настройки AmneziaWG напрямую.
 
             BY LAPAT
         """.trimIndent()
