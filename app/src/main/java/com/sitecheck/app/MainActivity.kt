@@ -8,6 +8,7 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Handler
@@ -35,6 +36,7 @@ class MainActivity : Activity() {
     private val main = Handler(Looper.getMainLooper())
     private lateinit var content: LinearLayout
     private lateinit var checkButton: Button
+    private lateinit var swipeRefresh: SwipeRefreshLayout
     private val rows = mutableMapOf<String, TextView>()
     private val dots = mutableMapOf<String, View>()
     private var running = false
@@ -84,7 +86,19 @@ class MainActivity : Activity() {
             setPadding(0, dp(14), 0, dp(12))
         }
         scroll.addView(content)
-        outer.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+
+        swipeRefresh = SwipeRefreshLayout(this).apply {
+            setColorSchemeColors(green, yellow)
+            setOnRefreshListener {
+                if (running) {
+                    isRefreshing = false
+                } else {
+                    runChecks()
+                }
+            }
+            addView(scroll, SwipeRefreshLayout.LayoutParams(-1, -1))
+        }
+        outer.addView(swipeRefresh, LinearLayout.LayoutParams(-1, 0, 1f))
 
         val footer = TextView(this).apply {
             text = "Время до первого HTTPS-ответа. Результат может зависеть от VPN и DNS."
@@ -166,6 +180,7 @@ class MainActivity : Activity() {
                         running = false
                         checkButton.isEnabled = true
                         checkButton.text = "Проверить снова"
+                        swipeRefresh.isRefreshing = false
                     }
                 }
             }
