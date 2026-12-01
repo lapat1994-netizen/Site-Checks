@@ -173,6 +173,7 @@ class MainActivity : Activity() {
         }
         outer.addView(checkButton)
         addWorldPingButton(outer)
+        addVpnDiagnosticsButton(outer)
 
         val scroll = ScrollView(this)
         content = LinearLayout(this).apply {
@@ -399,6 +400,32 @@ class MainActivity : Activity() {
             stateListAnimator = null
             setOnClickListener {
                 startActivity(android.content.Intent(this@MainActivity, CountryPingActivity::class.java))
+            }
+        }
+        parent.addView(button, LinearLayout.LayoutParams(-1, -2).apply {
+            topMargin = dp(10)
+        })
+    }
+
+
+    private fun addVpnDiagnosticsButton(parent: LinearLayout) {
+        val button = Button(this).apply {
+            text = "🛡  VPN-диагностика"
+            isAllCaps = false
+            textSize = 15f
+            typeface = Typeface.create("sans-serif", Typeface.BOLD)
+            setTextColor(Color.WHITE)
+            backgroundTintList = null
+            background = gradientRoundedBackground(
+                intArrayOf(Color.rgb(37, 87, 112), Color.rgb(35, 53, 91)),
+                Color.rgb(73, 142, 177), 20
+            )
+            setPadding(dp(16), dp(14), dp(16), dp(14))
+            minHeight = dp(58)
+            elevation = dp(4).toFloat()
+            stateListAnimator = null
+            setOnClickListener {
+                startActivity(android.content.Intent(this@MainActivity, VpnDiagnosticsActivity::class.java))
             }
         }
         parent.addView(button, LinearLayout.LayoutParams(-1, -2).apply {
