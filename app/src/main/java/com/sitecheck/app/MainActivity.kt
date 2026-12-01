@@ -15,7 +15,6 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
-import androidx.core.view.WindowCompat
 import android.graphics.Color
 import android.graphics.BitmapFactory
 import android.graphics.Typeface
@@ -86,7 +85,6 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        WindowCompat.setDecorFitsSystemWindows(window, true)
         window.statusBarColor = Color.rgb(16, 21, 34)
         window.navigationBarColor = Color.rgb(16, 21, 34)
 
