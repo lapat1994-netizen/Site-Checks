@@ -7,6 +7,7 @@
         android:theme="@style/AppTheme"
         android:label="SiteCheck"
         android:usesCleartextTraffic="false">
+        <activity android:name=".CountryPingActivity" android:exported="false" />
         <activity
             android:name=".MainActivity"
             android:exported="true">
