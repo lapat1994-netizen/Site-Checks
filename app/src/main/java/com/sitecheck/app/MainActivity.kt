@@ -1,6 +1,7 @@
 package com.sitecheck.app
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
@@ -109,6 +110,17 @@ class MainActivity : Activity() {
         }
         outer.addView(checkButton)
 
+        val infoButton = Button(this).apply {
+            text = "ⓘ  О приложении"
+            isAllCaps = false
+            setTextColor(Color.rgb(226, 233, 245))
+            setOnClickListener { showAboutDialog() }
+        }
+        outer.addView(infoButton, LinearLayout.LayoutParams(-1, -2).apply {
+            topMargin = dp(6)
+            bottomMargin = dp(8)
+        })
+
         val scroll = ScrollView(this)
         content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -129,17 +141,54 @@ class MainActivity : Activity() {
         }
         outer.addView(swipeRefresh, LinearLayout.LayoutParams(-1, 0, 1f))
 
+        val footerBlock = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+        }
         val footer = TextView(this).apply {
             text = "Время до первого HTTPS-ответа. Результат может зависеть от VPN и DNS."
             textSize = 12f
             setTextColor(Color.rgb(142, 155, 178))
-            setPadding(0, dp(10), 0, 0)
+            setPadding(0, dp(10), 0, dp(8))
         }
-        outer.addView(footer)
+        footerBlock.addView(footer)
+
+        val author = TextView(this).apply {
+            text = "BY LAPAT"
+            textSize = 11f
+            letterSpacing = 0.22f
+            typeface = Typeface.create("sans-serif", Typeface.BOLD)
+            setTextColor(Color.rgb(255, 75, 91))
+            gravity = Gravity.CENTER
+            setPadding(0, dp(4), 0, 0)
+        }
+        footerBlock.addView(author, LinearLayout.LayoutParams(-1, -2))
+        outer.addView(footerBlock)
         setContentView(outer)
 
         sites.forEach { addSiteRow(it) }
         runChecks()
+    }
+
+    private fun showAboutDialog() {
+        val message = """
+            SiteCheck проверяет доступность популярных интернет-сервисов.
+
+            • YouTube, Telegram, Google, WhatsApp, Discord, Instagram и X.
+            • Показывает время до первого ответа сайта по защищённому HTTPS-соединению.
+            • Цветной индикатор помогает быстро оценить результат:
+              зелёный — быстро, жёлтый — медленнее, красный — очень медленно или нет соединения.
+            • Проверку можно запустить кнопкой или потянуть список вниз.
+
+            Важно: это не классический ICMP ping. На результат влияют VPN, DNS, сеть и скорость ответа самого сайта.
+
+            BY LAPAT
+        """.trimIndent()
+
+        AlertDialog.Builder(this)
+            .setTitle("О приложении SiteCheck")
+            .setMessage(message)
+            .setPositiveButton("Понятно", null)
+            .show()
     }
 
     private fun addSiteRow(site: Site) {
