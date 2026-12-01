@@ -45,6 +45,8 @@ class CountryPingActivity : Activity() {
     private val red = Color.rgb(241, 109, 131)
     private val muted = Color.rgb(166, 179, 202)
     private val values = mutableMapOf<String, TextView>()
+    private val cards = mutableMapOf<String, android.view.View>()
+    private lateinit var serverList: LinearLayout
     private val dots = mutableMapOf<String, android.view.View>()
     private lateinit var checkButton: Button
     private lateinit var swipeRefresh: SwipeRefreshLayout
@@ -147,8 +149,8 @@ class CountryPingActivity : Activity() {
         root.addView(legend)
 
         val scroll = ScrollView(this)
-        val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        scroll.addView(list)
+        serverList = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        scroll.addView(serverList)
         servers.forEach { server ->
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
@@ -203,7 +205,8 @@ class CountryPingActivity : Activity() {
             card.addView(value)
             values[server.host] = value
             dots[server.host] = dot
-            list.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(6) })
+            cards[server.host] = card
+            serverList.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(6) })
         }
 
         swipeRefresh = SwipeRefreshLayout(this).apply {
@@ -258,12 +261,28 @@ class CountryPingActivity : Activity() {
                         checkButton.isEnabled = true
                         checkButton.text = "Проверить снова"
                         swipeRefresh.isRefreshing = false
+                        sortServersByPing()
                     }
                 }
             }
         }
     }
 
+    private fun sortServersByPing() {
+        val sorted = servers.sortedWith(
+            compareBy<RegionServer> { server ->
+                values[server.host]?.text?.toString()?.removeSuffix(" мс")?.toLongOrNull() ?: Long.MAX_VALUE
+            }.thenBy { it.country }
+        )
+        serverList.removeAllViews()
+        sorted.forEach { server ->
+            cards[server.host]?.let { card ->
+                serverList.addView(card, LinearLayout.LayoutParams(-1, -2).apply {
+                    bottomMargin = dp(6)
+                })
+            }
+        }
+    }
     private fun measure(host: String): Long? {
         val start = System.nanoTime()
         return try {
