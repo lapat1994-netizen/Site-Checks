@@ -253,6 +253,7 @@ class MainActivity : Activity() {
         setContentView(outer)
 
         sites.forEach { addSiteRow(it) }
+        addWorldPingButton()
         runChecks()
     }
 
@@ -401,6 +402,32 @@ class MainActivity : Activity() {
 
         rows[site.host] = status
         dots[site.host] = dot
+    }
+
+    private fun addWorldPingButton() {
+        val button = Button(this).apply {
+            text = "🌍  Пинг до серверов стран мира"
+            isAllCaps = false
+            textSize = 15f
+            typeface = Typeface.create("sans-serif", Typeface.BOLD)
+            setTextColor(Color.WHITE)
+            backgroundTintList = null
+            background = gradientRoundedBackground(
+                intArrayOf(Color.rgb(118, 34, 79), Color.rgb(67, 37, 91)),
+                Color.rgb(210, 77, 128), 20
+            )
+            setPadding(dp(16), dp(14), dp(16), dp(14))
+            minHeight = dp(58)
+            elevation = dp(4).toFloat()
+            stateListAnimator = null
+            setOnClickListener {
+                startActivity(android.content.Intent(this@MainActivity, CountryPingActivity::class.java))
+            }
+        }
+        content.addView(button, LinearLayout.LayoutParams(-1, -2).apply {
+            topMargin = dp(8)
+            bottomMargin = dp(8)
+        })
     }
 
     private fun createFallbackIcon(site: Site): android.graphics.Bitmap {
