@@ -5,6 +5,8 @@ import android.app.AlertDialog
 import android.os.Bundle
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
+import android.net.NetworkRequest
+import android.net.Network
 import android.view.Gravity
 import android.view.View
 import android.widget.Button
@@ -52,6 +54,25 @@ class MainActivity : Activity() {
     private val rows = mutableMapOf<String, TextView>()
     private val dots = mutableMapOf<String, View>()
     private var running = false
+    private var vpnCallbackRegistered = false
+
+    // Listen for VPN network appearing/disappearing while the app is open.
+    private val vpnNetworkCallback = object : ConnectivityManager.NetworkCallback() {
+        override fun onAvailable(network: Network) {
+            main.post { if (::vpnStatus.isInitialized) updateVpnStatus() }
+        }
+
+        override fun onLost(network: Network) {
+            main.post { if (::vpnStatus.isInitialized) updateVpnStatus() }
+        }
+
+        override fun onCapabilitiesChanged(
+            network: Network,
+            networkCapabilities: NetworkCapabilities
+        ) {
+            main.post { if (::vpnStatus.isInitialized) updateVpnStatus() }
+        }
+    }
 
     private val green = Color.rgb(53, 213, 138)
     private val yellow = Color.rgb(235, 187, 80)
@@ -182,6 +203,43 @@ class MainActivity : Activity() {
 
         sites.forEach { addSiteRow(it) }
         runChecks()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        registerVpnNetworkListener()
+    }
+
+    override fun onStop() {
+        unregisterVpnNetworkListener()
+        super.onStop()
+    }
+
+    private fun registerVpnNetworkListener() {
+        if (vpnCallbackRegistered) return
+        val cm = getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager
+        try {
+            val request = NetworkRequest.Builder()
+                .addTransportType(NetworkCapabilities.TRANSPORT_VPN)
+                .build()
+            cm.registerNetworkCallback(request, vpnNetworkCallback)
+            vpnCallbackRegistered = true
+            updateVpnStatus()
+        } catch (_: Exception) {
+            // Keep the last known status; onResume will retry the snapshot check.
+        }
+    }
+
+    private fun unregisterVpnNetworkListener() {
+        if (!vpnCallbackRegistered) return
+        val cm = getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager
+        try {
+            cm.unregisterNetworkCallback(vpnNetworkCallback)
+        } catch (_: Exception) {
+            // The callback may already have been removed by the system.
+        } finally {
+            vpnCallbackRegistered = false
+        }
     }
 
     override fun onResume() {
