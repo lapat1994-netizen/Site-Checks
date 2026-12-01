@@ -14,6 +14,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import android.graphics.Color
+import android.graphics.BitmapFactory
 import android.graphics.Typeface
 import android.text.SpannableString
 import android.text.Spanned
@@ -41,6 +42,8 @@ class MainActivity : Activity() {
     )
 
     private val executor = Executors.newFixedThreadPool(4)
+    private val iconExecutor = Executors.newFixedThreadPool(3)
+    private val iconCache = mutableMapOf<String, android.graphics.Bitmap>()
     private val main = Handler(Looper.getMainLooper())
     private lateinit var content: LinearLayout
     private lateinit var checkButton: Button
@@ -231,14 +234,26 @@ class MainActivity : Activity() {
             setBackgroundColor(Color.rgb(27, 35, 52))
         }
 
+        val siteIcon = ImageView(this).apply {
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            setImageDrawable(android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                setColor(Color.rgb(48, 59, 79))
+            })
+        }
+        card.addView(siteIcon, LinearLayout.LayoutParams(dp(34), dp(34)).apply {
+            rightMargin = dp(10)
+        })
+        loadSiteIcon(site, siteIcon)
+
         val dot = View(this).apply {
             background = android.graphics.drawable.GradientDrawable().apply {
                 shape = android.graphics.drawable.GradientDrawable.OVAL
                 setColor(muted)
             }
         }
-        card.addView(dot, LinearLayout.LayoutParams(dp(12), dp(12)).apply {
-            rightMargin = dp(12)
+        card.addView(dot, LinearLayout.LayoutParams(dp(8), dp(8)).apply {
+            rightMargin = dp(10)
         })
 
         val name = TextView(this).apply {
@@ -263,6 +278,35 @@ class MainActivity : Activity() {
 
         rows[site.host] = status
         dots[site.host] = dot
+    }
+
+    private fun loadSiteIcon(site: Site, target: ImageView) {
+        iconCache[site.host]?.let {
+            target.setImageBitmap(it)
+            return
+        }
+        iconExecutor.execute {
+            var connection: HttpURLConnection? = null
+            try {
+                val url = URL("https://www.google.com/s2/favicons?domain=${site.host}&sz=128")
+                connection = (url.openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 7000
+                    readTimeout = 7000
+                    useCaches = true
+                }
+                val bitmap = connection.inputStream.use { BitmapFactory.decodeStream(it) }
+                if (bitmap != null) {
+                    synchronized(iconCache) { iconCache[site.host] = bitmap }
+                    main.post {
+                        if (!isFinishing && !isDestroyed) target.setImageBitmap(bitmap)
+                    }
+                }
+            } catch (_: Exception) {
+                // Keep the neutral placeholder if the favicon service is unavailable.
+            } finally {
+                connection?.disconnect()
+            }
+        }
     }
 
     private fun runChecks() {
@@ -361,6 +405,7 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         executor.shutdownNow()
+        iconExecutor.shutdownNow()
         super.onDestroy()
     }
 }
