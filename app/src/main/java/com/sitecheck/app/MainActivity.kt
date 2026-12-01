@@ -19,7 +19,6 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import android.graphics.Color
-import android.graphics.BitmapFactory
 import android.graphics.Typeface
 import android.text.SpannableString
 import android.text.Spanned
@@ -51,8 +50,6 @@ class MainActivity : Activity() {
 
     private val executor = Executors.newFixedThreadPool(8)
     private val timeoutExecutor = Executors.newSingleThreadScheduledExecutor()
-    private val iconExecutor = Executors.newFixedThreadPool(3)
-    private val iconCache = java.util.concurrent.ConcurrentHashMap<String, android.graphics.Bitmap>()
     private val main = Handler(Looper.getMainLooper())
     private lateinit var content: LinearLayout
     private lateinit var checkButton: Button
@@ -343,13 +340,12 @@ class MainActivity : Activity() {
 
         val siteIcon = ImageView(this).apply {
             scaleType = ImageView.ScaleType.FIT_CENTER
-            // Show a local fallback immediately; the online favicon may replace it later.
-            setImageBitmap(createFallbackIcon(site))
+            setImageResource(siteIconResource(site))
+            contentDescription = site.name + " icon"
         }
         card.addView(siteIcon, LinearLayout.LayoutParams(dp(34), dp(34)).apply {
             rightMargin = dp(10)
         })
-        loadSiteIcon(site, siteIcon)
 
         val dot = View(this).apply {
             background = android.graphics.drawable.GradientDrawable().apply {
@@ -440,89 +436,17 @@ class MainActivity : Activity() {
         content.addView(hint)
     }
 
-    private fun createFallbackIcon(site: Site): android.graphics.Bitmap {
-        val (background, symbol) = when (site.host) {
-            "www.youtube.com" -> Color.rgb(255, 0, 0) to "▶"
-            "telegram.org" -> Color.rgb(39, 166, 222) to "➤"
-            "www.google.com" -> Color.rgb(66, 133, 244) to "G"
-            "www.whatsapp.com" -> Color.rgb(37, 211, 102) to "☎"
-            "discord.com" -> Color.rgb(88, 101, 242) to "D"
-            "www.instagram.com" -> Color.rgb(193, 53, 132) to "◎"
-            "chatgpt.com" -> Color.rgb(16, 163, 127) to "✳"
-            "claude.ai" -> Color.rgb(204, 119, 83) to "C"
-            else -> Color.rgb(48, 59, 79) to site.name.take(1)
-        }
-        val bitmap = android.graphics.Bitmap.createBitmap(96, 96, android.graphics.Bitmap.Config.ARGB_8888)
-        val canvas = android.graphics.Canvas(bitmap)
-        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
-        paint.color = background
-        if (site.host == "www.whatsapp.com") {
-            canvas.drawRoundRect(android.graphics.RectF(2f, 2f, 94f, 94f), 21f, 21f, paint)
-            paint.color = Color.WHITE
-            val bubble = android.graphics.Path().apply {
-                moveTo(48f, 13f)
-                cubicTo(28f, 13f, 13f, 28f, 13f, 47f)
-                cubicTo(13f, 54f, 15f, 60f, 20f, 66f)
-                lineTo(16f, 83f)
-                lineTo(34f, 78f)
-                cubicTo(39f, 80f, 43f, 81f, 48f, 81f)
-                cubicTo(67f, 81f, 83f, 66f, 83f, 47f)
-                cubicTo(83f, 28f, 67f, 13f, 48f, 13f)
-                close()
-            }
-            canvas.drawPath(bubble, paint)
-            paint.color = background
-            paint.textAlign = android.graphics.Paint.Align.CENTER
-            paint.typeface = Typeface.create("sans-serif", Typeface.BOLD)
-            paint.textSize = 42f
-            val baseline = 49f - (paint.ascent() + paint.descent()) / 2f
-            canvas.drawText("☎", 48f, baseline, paint)
-        } else {
-            canvas.drawCircle(48f, 48f, 46f, paint)
-            paint.color = Color.WHITE
-            paint.textAlign = android.graphics.Paint.Align.CENTER
-            paint.typeface = Typeface.create("sans-serif", Typeface.BOLD)
-            paint.textSize = if (symbol == "➤" || symbol == "▶") 53f else 50f
-            val baseline = 48f - (paint.ascent() + paint.descent()) / 2f
-            canvas.drawText(symbol, 48f, baseline, paint)
-        }
-        return bitmap
+    private fun siteIconResource(site: Site): Int = when (site.host) {
+        "www.youtube.com" -> R.drawable.ic_youtube
+        "telegram.org" -> R.drawable.ic_telegram
+        "www.google.com" -> R.drawable.ic_google
+        "www.whatsapp.com" -> R.drawable.ic_whatsapp
+        "discord.com" -> R.drawable.ic_discord
+        "www.instagram.com" -> R.drawable.ic_instagram
+        "chatgpt.com" -> R.drawable.ic_chatgpt
+        "claude.ai" -> R.drawable.ic_anthropic
+        else -> R.drawable.ic_google
     }
-
-    private fun loadSiteIcon(site: Site, target: ImageView) {
-        iconCache[site.host]?.let {
-            target.setImageBitmap(it)
-            return
-        }
-        iconExecutor.execute {
-            var connection: HttpURLConnection? = null
-            try {
-                val iconUrl = if (site.host == "www.whatsapp.com") {
-                    "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/WhatsApp_Logo_green.svg/128px-WhatsApp_Logo_green.svg.png"
-                } else {
-                    "https://www.google.com/s2/favicons?domain=${site.host}&sz=128"
-                }
-                val url = URL(iconUrl)
-                connection = (url.openConnection() as HttpURLConnection).apply {
-                    connectTimeout = 7000
-                    readTimeout = 7000
-                    useCaches = true
-                }
-                val bitmap = connection.inputStream.use { BitmapFactory.decodeStream(it) }
-                if (bitmap != null && bitmap.width > 1 && bitmap.height > 1) {
-                    iconCache[site.host] = bitmap
-                    main.post {
-                        if (!isFinishing && !isDestroyed) target.setImageBitmap(bitmap)
-                    }
-                }
-            } catch (_: Exception) {
-                // Keep the neutral placeholder if the favicon service is unavailable.
-            } finally {
-                connection?.disconnect()
-            }
-        }
-    }
-
     private fun runChecks() {
         if (running) return
         running = true
@@ -686,7 +610,6 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         executor.shutdownNow()
         timeoutExecutor.shutdownNow()
-        iconExecutor.shutdownNow()
         super.onDestroy()
     }
 }
