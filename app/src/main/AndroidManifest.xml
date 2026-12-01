@@ -8,6 +8,7 @@
         android:label="SiteCheck"
         android:usesCleartextTraffic="false">
         <activity android:name=".CountryPingActivity" android:exported="false" />
+        <activity android:name=".VpnDiagnosticsActivity" android:exported="false" />
         <activity
             android:name=".MainActivity"
             android:exported="true">
