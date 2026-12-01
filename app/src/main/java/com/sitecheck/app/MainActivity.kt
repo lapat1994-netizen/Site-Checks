@@ -86,8 +86,11 @@ class MainActivity : Activity() {
 
         val outer = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), dp(24), dp(20), dp(18))
-            setBackgroundColor(Color.rgb(16, 21, 34))
+            setPadding(dp(20), dp(22), dp(20), dp(18))
+            background = android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(7, 11, 21), Color.rgb(16, 22, 38), Color.rgb(9, 13, 24))
+            )
         }
 
         val brandRow = LinearLayout(this).apply {
@@ -108,7 +111,7 @@ class MainActivity : Activity() {
             label.setSpan(ForegroundColorSpan(Color.rgb(226, 233, 245)), 0, 4, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             label.setSpan(ForegroundColorSpan(Color.rgb(255, 75, 91)), 4, 9, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             text = label
-            textSize = 30f
+            textSize = 32f
             typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
             letterSpacing = 0.015f
         }
@@ -118,16 +121,17 @@ class MainActivity : Activity() {
         val subtitle = TextView(this).apply {
             text = "МОНИТОРИНГ СОЕДИНЕНИЯ"
             textSize = 11f
-            letterSpacing = 0.13f
-            setTextColor(Color.rgb(145, 161, 185))
-            setPadding(dp(60), dp(1), 0, dp(16))
+            letterSpacing = 0.16f
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            setTextColor(Color.rgb(151, 164, 190))
+            setPadding(dp(60), dp(1), 0, dp(18))
         }
         outer.addView(subtitle)
 
         vpnStatus = TextView(this).apply {
-            textSize = 12f
-            typeface = Typeface.DEFAULT_BOLD
-            setPadding(0, 0, 0, dp(12))
+            textSize = 14f
+            typeface = Typeface.create("sans-serif", Typeface.BOLD)
+            setPadding(0, 0, 0, dp(14))
         }
         outer.addView(vpnStatus)
         updateVpnStatus()
@@ -146,9 +150,13 @@ class MainActivity : Activity() {
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
             setTextColor(Color.WHITE)
             backgroundTintList = null
-            background = roundedBackground(Color.rgb(255, 65, 82), 14)
-            setPadding(dp(18), dp(12), dp(18), dp(12))
-            minHeight = dp(52)
+            background = gradientRoundedBackground(
+                intArrayOf(Color.rgb(255, 43, 76), Color.rgb(190, 0, 43)),
+                Color.rgb(255, 73, 102), 20
+            )
+            setPadding(dp(18), dp(13), dp(18), dp(13))
+            minHeight = dp(58)
+            elevation = dp(5).toFloat()
             stateListAnimator = null
             setOnClickListener { runChecks() }
         }
@@ -161,9 +169,10 @@ class MainActivity : Activity() {
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
             setTextColor(Color.rgb(226, 233, 245))
             backgroundTintList = null
-            background = outlinedRoundedBackground(Color.rgb(27, 35, 52), Color.rgb(65, 78, 101), 14)
-            setPadding(dp(18), dp(11), dp(18), dp(11))
-            minHeight = dp(50)
+            background = outlinedRoundedBackground(Color.rgb(13, 18, 31), Color.rgb(94, 105, 145), 20)
+            setPadding(dp(18), dp(12), dp(18), dp(12))
+            minHeight = dp(56)
+            elevation = dp(2).toFloat()
             stateListAnimator = null
             setOnClickListener { showAboutDialog() }
         }
@@ -175,7 +184,7 @@ class MainActivity : Activity() {
         val scroll = ScrollView(this)
         content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(0, dp(14), 0, dp(12))
+            setPadding(0, dp(18), 0, dp(14))
         }
         scroll.addView(content)
 
@@ -198,21 +207,33 @@ class MainActivity : Activity() {
         val footer = TextView(this).apply {
             text = "Время до первого HTTPS-ответа. Результат может зависеть от VPN и DNS."
             textSize = 12f
-            setTextColor(Color.rgb(142, 155, 178))
-            setPadding(0, dp(10), 0, dp(8))
+            gravity = Gravity.CENTER
+            setTextColor(Color.rgb(164, 174, 195))
+            setPadding(dp(8), dp(12), dp(8), dp(10))
         }
         footerBlock.addView(footer)
 
+        val authorRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+        }
+        val footerLineLeft = View(this).apply { setBackgroundColor(Color.rgb(112, 31, 51)) }
         val author = TextView(this).apply {
             text = "BY LAPAT"
-            textSize = 11f
-            letterSpacing = 0.22f
+            textSize = 12f
+            letterSpacing = 0.28f
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
             setTextColor(Color.rgb(255, 75, 91))
             gravity = Gravity.CENTER
-            setPadding(0, dp(4), 0, 0)
+            setPadding(dp(16), dp(4), dp(16), 0)
         }
-        footerBlock.addView(author, LinearLayout.LayoutParams(-1, -2))
+        val footerLineRight = View(this).apply { setBackgroundColor(Color.rgb(112, 31, 51)) }
+        authorRow.addView(footerLineLeft, LinearLayout.LayoutParams(0, dp(1), 1f))
+        authorRow.addView(author)
+        authorRow.addView(footerLineRight, LinearLayout.LayoutParams(0, dp(1), 1f))
+        footerBlock.addView(authorRow, LinearLayout.LayoutParams(-1, -2).apply {
+            topMargin = dp(8)
+        })
         outer.addView(footerBlock)
         setContentView(outer)
 
@@ -236,6 +257,7 @@ class MainActivity : Activity() {
         try {
             val request = NetworkRequest.Builder()
                 .addTransportType(NetworkCapabilities.TRANSPORT_VPN)
+                .removeCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
                 .build()
             cm.registerNetworkCallback(request, vpnNetworkCallback)
             vpnCallbackRegistered = true
@@ -276,10 +298,10 @@ class MainActivity : Activity() {
         } == true
 
         if (vpnAvailable) {
-            vpnStatus.text = "● VPN обнаружен в Android"
+            vpnStatus.text = "● VPN активен (обнаружен в Android)"
             vpnStatus.setTextColor(green)
         } else {
-            vpnStatus.text = "● Android не обнаружил VPN-сеть"
+            vpnStatus.text = "● VPN-маршрут не обнаружен для приложения"
             vpnStatus.setTextColor(yellow)
         }
     }
@@ -318,7 +340,8 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(15), dp(17), dp(15), dp(17))
-            background = roundedBackground(Color.rgb(27, 35, 52), 16)
+            background = siteCardBackground()
+            elevation = dp(2).toFloat()
         }
 
         val siteIcon = ImageView(this).apply {
@@ -343,16 +366,16 @@ class MainActivity : Activity() {
 
         val name = TextView(this).apply {
             text = site.name
-            textSize = 16f
-            typeface = Typeface.DEFAULT_BOLD
+            textSize = 17f
+            typeface = Typeface.create("sans-serif", Typeface.BOLD)
             setTextColor(Color.WHITE)
         }
         card.addView(name, LinearLayout.LayoutParams(0, -2, 1f))
 
         val status = TextView(this).apply {
             text = "Проверка..."
-            textSize = 14f
-            typeface = Typeface.DEFAULT_BOLD
+            textSize = 15f
+            typeface = Typeface.create("sans-serif", Typeface.BOLD)
             setTextColor(yellow)
             gravity = Gravity.END or Gravity.CENTER_VERTICAL
         }
@@ -509,6 +532,30 @@ class MainActivity : Activity() {
         dots[host]?.background = android.graphics.drawable.GradientDrawable().apply {
             shape = android.graphics.drawable.GradientDrawable.OVAL
             setColor(color)
+        }
+    }
+
+    private fun siteCardBackground(): android.graphics.drawable.GradientDrawable {
+        return android.graphics.drawable.GradientDrawable(
+            android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+            intArrayOf(Color.rgb(32, 29, 45), Color.rgb(24, 31, 49), Color.rgb(18, 24, 39))
+        ).apply {
+            cornerRadius = dp(19).toFloat()
+            setStroke(dp(1), Color.rgb(54, 57, 82))
+        }
+    }
+
+    private fun gradientRoundedBackground(
+        colors: IntArray,
+        strokeColor: Int,
+        radiusDp: Int
+    ): android.graphics.drawable.GradientDrawable {
+        return android.graphics.drawable.GradientDrawable(
+            android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+            colors
+        ).apply {
+            cornerRadius = dp(radiusDp).toFloat()
+            setStroke(dp(1), strokeColor)
         }
     }
 
