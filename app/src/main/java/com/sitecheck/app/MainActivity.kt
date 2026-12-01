@@ -142,6 +142,14 @@ class MainActivity : Activity() {
         checkButton = Button(this).apply {
             text = "Проверить"
             isAllCaps = false
+            textSize = 16f
+            typeface = Typeface.create("sans-serif", Typeface.BOLD)
+            setTextColor(Color.WHITE)
+            backgroundTintList = null
+            background = roundedBackground(Color.rgb(255, 65, 82), 14)
+            setPadding(dp(18), dp(12), dp(18), dp(12))
+            minHeight = dp(52)
+            stateListAnimator = null
             setOnClickListener { runChecks() }
         }
         outer.addView(checkButton)
@@ -149,7 +157,14 @@ class MainActivity : Activity() {
         val infoButton = Button(this).apply {
             text = "ⓘ  О приложении"
             isAllCaps = false
+            textSize = 15f
+            typeface = Typeface.create("sans-serif", Typeface.BOLD)
             setTextColor(Color.rgb(226, 233, 245))
+            backgroundTintList = null
+            background = outlinedRoundedBackground(Color.rgb(27, 35, 52), Color.rgb(65, 78, 101), 14)
+            setPadding(dp(18), dp(11), dp(18), dp(11))
+            minHeight = dp(50)
+            stateListAnimator = null
             setOnClickListener { showAboutDialog() }
         }
         outer.addView(infoButton, LinearLayout.LayoutParams(-1, -2).apply {
@@ -303,7 +318,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(15), dp(17), dp(15), dp(17))
-            setBackgroundColor(Color.rgb(27, 35, 52))
+            background = roundedBackground(Color.rgb(27, 35, 52), 16)
         }
 
         val siteIcon = ImageView(this).apply {
@@ -494,6 +509,27 @@ class MainActivity : Activity() {
         dots[host]?.background = android.graphics.drawable.GradientDrawable().apply {
             shape = android.graphics.drawable.GradientDrawable.OVAL
             setColor(color)
+        }
+    }
+
+    private fun roundedBackground(color: Int, radiusDp: Int): android.graphics.drawable.GradientDrawable {
+        return android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+            setColor(color)
+            cornerRadius = dp(radiusDp).toFloat()
+        }
+    }
+
+    private fun outlinedRoundedBackground(
+        fillColor: Int,
+        strokeColor: Int,
+        radiusDp: Int
+    ): android.graphics.drawable.GradientDrawable {
+        return android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+            setColor(fillColor)
+            cornerRadius = dp(radiusDp).toFloat()
+            setStroke(dp(1), strokeColor)
         }
     }
 
