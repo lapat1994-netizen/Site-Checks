@@ -135,7 +135,7 @@ class CountryPingActivity : Activity() {
             item.addView(marker, LinearLayout.LayoutParams(dp(9), dp(9)).apply { rightMargin = dp(5) })
             item.addView(TextView(this@CountryPingActivity).apply {
                 text = label
-                textSize = 11f
+                textSize = 10f
                 setTextColor(muted)
                 typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             })
@@ -153,7 +153,7 @@ class CountryPingActivity : Activity() {
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(13), dp(13), dp(13), dp(13))
+                setPadding(dp(11), dp(10), dp(11), dp(10))
                 background = GradientDrawable(
                     GradientDrawable.Orientation.LEFT_RIGHT,
                     intArrayOf(Color.rgb(32, 29, 45), Color.rgb(24, 31, 49), Color.rgb(18, 24, 39))
@@ -164,15 +164,15 @@ class CountryPingActivity : Activity() {
             }
             val flag = TextView(this).apply {
                 text = server.flag
-                textSize = 27f
+                textSize = 24f
                 gravity = Gravity.CENTER
             }
-            card.addView(flag, LinearLayout.LayoutParams(dp(42), dp(42)).apply { rightMargin = dp(8) })
+            card.addView(flag, LinearLayout.LayoutParams(dp(36), dp(36)).apply { rightMargin = dp(8) })
 
             val names = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
             val country = TextView(this).apply {
                 text = server.country
-                textSize = 16f
+                textSize = 15f
                 typeface = Typeface.create("sans-serif", Typeface.BOLD)
                 setTextColor(Color.WHITE)
             }
@@ -203,7 +203,7 @@ class CountryPingActivity : Activity() {
             card.addView(value)
             values[server.host] = value
             dots[server.host] = dot
-            list.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+            list.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(6) })
         }
 
         swipeRefresh = SwipeRefreshLayout(this).apply {
@@ -257,6 +257,7 @@ class CountryPingActivity : Activity() {
                         running = false
                         checkButton.isEnabled = true
                         checkButton.text = "Проверить снова"
+                        swipeRefresh.isRefreshing = false
                     }
                 }
             }
