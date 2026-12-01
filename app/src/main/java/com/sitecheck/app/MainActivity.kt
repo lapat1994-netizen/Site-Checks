@@ -308,10 +308,8 @@ class MainActivity : Activity() {
 
         val siteIcon = ImageView(this).apply {
             scaleType = ImageView.ScaleType.FIT_CENTER
-            setImageDrawable(android.graphics.drawable.GradientDrawable().apply {
-                shape = android.graphics.drawable.GradientDrawable.OVAL
-                setColor(Color.rgb(48, 59, 79))
-            })
+            // Show a local fallback immediately; the online favicon may replace it later.
+            setImageBitmap(createFallbackIcon(site))
         }
         card.addView(siteIcon, LinearLayout.LayoutParams(dp(34), dp(34)).apply {
             rightMargin = dp(10)
@@ -352,6 +350,32 @@ class MainActivity : Activity() {
         dots[site.host] = dot
     }
 
+    private fun createFallbackIcon(site: Site): android.graphics.Bitmap {
+        val (background, symbol) = when (site.host) {
+            "www.youtube.com" -> Color.rgb(255, 0, 0) to "▶"
+            "telegram.org" -> Color.rgb(39, 166, 222) to "➤"
+            "www.google.com" -> Color.rgb(66, 133, 244) to "G"
+            "www.whatsapp.com" -> Color.rgb(37, 211, 102) to "☎"
+            "discord.com" -> Color.rgb(88, 101, 242) to "D"
+            "www.instagram.com" -> Color.rgb(193, 53, 132) to "◎"
+            "chatgpt.com" -> Color.rgb(16, 163, 127) to "✳"
+            "claude.ai" -> Color.rgb(204, 119, 83) to "C"
+            else -> Color.rgb(48, 59, 79) to site.name.take(1)
+        }
+        val bitmap = android.graphics.Bitmap.createBitmap(96, 96, android.graphics.Bitmap.Config.ARGB_8888)
+        val canvas = android.graphics.Canvas(bitmap)
+        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        paint.color = background
+        canvas.drawCircle(48f, 48f, 46f, paint)
+        paint.color = Color.WHITE
+        paint.textAlign = android.graphics.Paint.Align.CENTER
+        paint.typeface = Typeface.create("sans-serif", Typeface.BOLD)
+        paint.textSize = if (symbol == "☎" || symbol == "➤" || symbol == "▶") 53f else 50f
+        val baseline = 48f - (paint.ascent() + paint.descent()) / 2f
+        canvas.drawText(symbol, 48f, baseline, paint)
+        return bitmap
+    }
+
     private fun loadSiteIcon(site: Site, target: ImageView) {
         iconCache[site.host]?.let {
             target.setImageBitmap(it)
@@ -367,7 +391,7 @@ class MainActivity : Activity() {
                     useCaches = true
                 }
                 val bitmap = connection.inputStream.use { BitmapFactory.decodeStream(it) }
-                if (bitmap != null) {
+                if (bitmap != null && bitmap.width > 1 && bitmap.height > 1) {
                     iconCache[site.host] = bitmap
                     main.post {
                         if (!isFinishing && !isDestroyed) target.setImageBitmap(bitmap)
