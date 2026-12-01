@@ -168,36 +168,6 @@ class MainActivity : Activity() {
         }
         outer.addView(checkButton)
 
-        val infoButton = Button(this).apply {
-            text = "ⓘ  О приложении"
-            isAllCaps = false
-            textSize = 15f
-            typeface = Typeface.create("sans-serif", Typeface.BOLD)
-            setTextColor(Color.rgb(226, 233, 245))
-            backgroundTintList = null
-            background = outlinedRoundedBackground(Color.rgb(13, 18, 31), Color.rgb(94, 105, 145), 20)
-            setPadding(dp(18), dp(12), dp(18), dp(12))
-            minHeight = dp(56)
-            elevation = dp(2).toFloat()
-            stateListAnimator = null
-            setOnClickListener { showAboutDialog() }
-        }
-        outer.addView(infoButton, LinearLayout.LayoutParams(-1, -2).apply {
-            topMargin = dp(6)
-            bottomMargin = dp(2)
-        })
-
-        val infoHint = TextView(this).apply {
-            text = "Прочтите перед использованием!"
-            textSize = 10f
-            letterSpacing = 0.02f
-            typeface = Typeface.create("sans-serif", Typeface.NORMAL)
-            setTextColor(Color.rgb(142, 155, 178))
-            gravity = Gravity.CENTER
-            setPadding(dp(4), dp(2), dp(4), dp(8))
-        }
-        outer.addView(infoHint, LinearLayout.LayoutParams(-1, -2))
-
         val scroll = ScrollView(this)
         content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -254,8 +224,9 @@ class MainActivity : Activity() {
         outer.addView(footerBlock)
         setContentView(outer)
 
-        sites.forEach { addSiteRow(it) }
         addWorldPingButton()
+        sites.forEach { addSiteRow(it) }
+        addAboutSection()
         runChecks()
     }
 
@@ -357,7 +328,7 @@ class MainActivity : Activity() {
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(15), dp(17), dp(15), dp(17))
+            setPadding(dp(13), dp(13), dp(13), dp(13))
             background = siteCardBackground()
             elevation = dp(2).toFloat()
         }
@@ -430,6 +401,36 @@ class MainActivity : Activity() {
             topMargin = dp(8)
             bottomMargin = dp(8)
         })
+    }
+
+    private fun addAboutSection() {
+        val infoButton = Button(this).apply {
+            text = "ⓘ  О приложении"
+            isAllCaps = false
+            textSize = 14f
+            typeface = Typeface.create("sans-serif", Typeface.BOLD)
+            setTextColor(Color.rgb(226, 233, 245))
+            backgroundTintList = null
+            background = outlinedRoundedBackground(Color.rgb(13, 18, 31), Color.rgb(94, 105, 145), 18)
+            setPadding(dp(16), dp(9), dp(16), dp(9))
+            minHeight = dp(48)
+            elevation = dp(2).toFloat()
+            stateListAnimator = null
+            setOnClickListener { showAboutDialog() }
+        }
+        content.addView(infoButton, LinearLayout.LayoutParams(-1, -2).apply {
+            topMargin = dp(10)
+            bottomMargin = dp(2)
+        })
+        val hint = TextView(this).apply {
+            text = "Прочтите перед использованием!"
+            textSize = 10f
+            letterSpacing = 0.02f
+            setTextColor(Color.rgb(142, 155, 178))
+            gravity = Gravity.CENTER
+            setPadding(dp(4), dp(2), dp(4), dp(8))
+        }
+        content.addView(hint)
     }
 
     private fun createFallbackIcon(site: Site): android.graphics.Bitmap {
