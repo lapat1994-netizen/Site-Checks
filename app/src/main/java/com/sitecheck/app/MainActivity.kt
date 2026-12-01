@@ -193,10 +193,10 @@ class MainActivity : Activity() {
         val throughVpn = caps?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true
 
         if (throughVpn) {
-            vpnStatus.text = "● VPN обнаружен — проверка использует текущий маршрут"
+            vpnStatus.text = "● VPN подключён — проверка использует VPN-маршрут"
             vpnStatus.setTextColor(green)
         } else {
-            vpnStatus.text = "● VPN не обнаружен — добавь SiteCheck в выбранные приложения AmneziaWG"
+            vpnStatus.text = "● VPN не обнаружен — подключите VPN и добавьте SiteCheck в список приложений для туннеля"
             vpnStatus.setTextColor(yellow)
         }
     }
