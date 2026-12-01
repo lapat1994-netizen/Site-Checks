@@ -1,0 +1,254 @@
+package com.sitecheck.app
+
+import android.app.Activity
+import android.app.AlertDialog
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.view.Gravity
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.concurrent.Executors
+
+private data class VpnSnapshot(
+    val vpn: Boolean, val ip: String?, val country: String?,
+    val times: List<Long>, val failures: Int
+) {
+    val average: Long? get() = if (times.isEmpty()) null else times.average().toLong()
+}
+
+class VpnDiagnosticsActivity : Activity() {
+    private val executor = Executors.newSingleThreadExecutor()
+    private val main = Handler(Looper.getMainLooper())
+    private val green = Color.rgb(53, 213, 138)
+    private val yellow = Color.rgb(235, 187, 80)
+    private val red = Color.rgb(241, 109, 131)
+    private val muted = Color.rgb(166, 179, 202)
+    private lateinit var route: TextView
+    private lateinit var ip: TextView
+    private lateinit var country: TextView
+    private lateinit var latency: TextView
+    private lateinit var stability: TextView
+    private lateinit var note: TextView
+    private lateinit var check: Button
+    private lateinit var comparison: TextView
+    private var latest: VpnSnapshot? = null
+    private var direct: VpnSnapshot? = null
+    private var throughVpn: VpnSnapshot? = null
+    private var busy = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        window.statusBarColor = Color.rgb(16, 21, 34)
+        window.navigationBarColor = Color.rgb(16, 21, 34)
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(18), dp(18), dp(14))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(7, 11, 21), Color.rgb(16, 22, 38), Color.rgb(9, 13, 24)))
+        }
+        val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        top.addView(TextView(this).apply {
+            text = "‹"; textSize = 36f; setTextColor(Color.WHITE); gravity = Gravity.CENTER
+            setOnClickListener { finish() }
+        }, LinearLayout.LayoutParams(dp(42), dp(48)))
+        top.addView(TextView(this).apply {
+            text = "VPN-диагностика"; textSize = 23f
+            typeface = Typeface.create("sans-serif-black", Typeface.BOLD); setTextColor(Color.WHITE)
+        })
+        root.addView(top)
+
+        val scroll = ScrollView(this)
+        val body = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(12), 0, dp(12)) }
+        scroll.addView(body)
+        body.addView(infoCard("Проверка VPN-подключения",
+            "SiteCheck проверит маршрут приложения, публичный IP и примерную страну выхода, а затем выполнит 5 HTTPS-проверок для оценки задержки и стабильности."))
+        route = metric(body, "Маршрут приложения")
+        ip = metric(body, "Внешний IP")
+        country = metric(body, "Страна выхода по IP")
+        latency = metric(body, "Время HTTPS-ответа")
+        stability = metric(body, "Стабильность")
+        note = TextView(this).apply { text = "Результаты появятся после проверки."; textSize = 12f; setTextColor(muted); setPadding(dp(4), dp(8), dp(4), dp(12)) }
+        body.addView(note)
+        check = button("Проверить VPN", true) { runCheck() }
+        body.addView(check, fullWidth())
+        body.addView(TextView(this).apply {
+            text = "Сравнение соединений"; textSize = 18f
+            typeface = Typeface.DEFAULT_BOLD; setTextColor(Color.WHITE); setPadding(dp(3), dp(20), dp(3), dp(8))
+        })
+        body.addView(TextView(this).apply {
+            text = "Сначала проверьте соединение без VPN и сохраните результат. Затем включите VPN, повторите проверку и сохраните второй результат. Не меняйте Wi-Fi или мобильную сеть."
+            textSize = 12f; setTextColor(muted); setPadding(dp(3), 0, dp(3), dp(10))
+        })
+        body.addView(button("Сохранить как «Без VPN»", false) { save(false) }, fullWidth())
+        body.addView(button("Сохранить как «С VPN»", false) { save(true) }, fullWidth().apply { topMargin = dp(8) })
+        comparison = TextView(this).apply { text = "Пока нет сохранённых результатов."; textSize = 13f; setTextColor(muted); setPadding(dp(4), dp(12), dp(4), dp(16)) }
+        body.addView(comparison)
+        body.addView(button("ⓘ  Как это работает и что означают цифры", false) { showHelp() }, fullWidth())
+        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        setContentView(root)
+    }
+
+    private fun runCheck() {
+        if (busy) return
+        busy = true
+        check.isEnabled = false
+        check.text = "Идёт проверка…"
+        route.text = "Определяется…"; ip.text = "Определяется…"
+        country.text = "Определяется…"; latency.text = "Измеряется…"; stability.text = "Измеряется…"
+        executor.execute {
+            val cm = getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager
+            val active = cm.activeNetwork
+            val vpn = active?.let { cm.getNetworkCapabilities(it) }
+                ?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true
+            var publicIp: String? = null
+            var location: String? = null
+            try {
+                val c = URL("https://ipapi.co/json/").openConnection() as HttpURLConnection
+                c.connectTimeout = 7000; c.readTimeout = 7000
+                try {
+                    if (c.responseCode in 200..299) {
+                        val j = JSONObject(c.inputStream.bufferedReader().use { it.readText() })
+                        publicIp = j.optString("ip").takeIf { it.isNotBlank() && it != "null" }
+                        location = j.optString("country_name").takeIf { it.isNotBlank() && it != "null" }
+                    }
+                } finally { c.disconnect() }
+            } catch (_: Exception) { }
+            val times = mutableListOf<Long>()
+            var failures = 0
+            repeat(5) {
+                val value = measure()
+                if (value == null) failures++ else times.add(value)
+            }
+            val result = VpnSnapshot(vpn, publicIp, location, times, failures)
+            main.post {
+                if (isFinishing || isDestroyed) return@post
+                latest = result
+                route.text = if (vpn) "VPN-маршрут обнаружен" else "VPN-маршрут не обнаружен"
+                route.setTextColor(if (vpn) green else yellow)
+                ip.text = publicIp ?: "Не удалось определить"
+                country.text = location ?: "Не удалось определить"
+                latency.text = if (times.isEmpty()) "Нет успешных ответов" else
+                    "Среднее " + result.average + " мс (мин. " + times.minOrNull() + ", макс. " + times.maxOrNull() + ")"
+                stability.text = times.size.toString() + " из 5 успешно · ошибок: " + failures
+                stability.setTextColor(if (failures == 0) green else if (failures <= 2) yellow else red)
+                note.text = if (vpn)
+                    "Android показывает VPN-транспорт для активного маршрута приложения. При раздельном туннелировании проверьте, что SiteCheck не исключён."
+                else
+                    "VPN-маршрут не обнаружен. Если VPN включён, возможно, SiteCheck исключён из туннеля или режим VPN не распознаётся Android."
+                busy = false
+                check.isEnabled = true
+                check.text = "Проверить снова"
+            }
+        }
+    }
+
+    private fun measure(): Long? {
+        var c: HttpURLConnection? = null
+        return try {
+            c = URL("https://www.google.com/generate_204").openConnection() as HttpURLConnection
+            c.connectTimeout = 5000; c.readTimeout = 5000; c.requestMethod = "GET"; c.useCaches = false
+            val start = System.nanoTime()
+            val code = c.responseCode
+            val ms = (System.nanoTime() - start) / 1_000_000
+            if (code in 200..499) ms else null
+        } catch (_: Exception) { null } finally { c?.disconnect() }
+    }
+
+    private fun save(asVpn: Boolean) {
+        val value = latest
+        if (value == null) { note.text = "Сначала выполните проверку."; return }
+        if (asVpn) throughVpn = value else direct = value
+        val a = direct; val b = throughVpn
+        if (a == null || b == null) {
+            comparison.text = "Сохранено: " + (if (a != null) "без VPN ✓" else "без VPN —") +
+                " · " + (if (b != null) "с VPN ✓" else "с VPN —") + "\nНужны оба результата."
+            return
+        }
+        val delta = if (a.average != null && b.average != null) b.average!! - a.average!! else null
+        comparison.text = "Без VPN: " + (a.average?.toString() ?: "—") + " мс; ошибок " + a.failures + "/5\n" +
+            "С VPN: " + (b.average?.toString() ?: "—") + " мс; ошибок " + b.failures + "/5\n" +
+            (if (delta == null) "Недостаточно данных для сравнения." else if (delta > 0) "С VPN медленнее на " + delta + " мс." else if (delta < 0) "С VPN быстрее на " + (-delta) + " мс." else "Среднее время одинаковое.") +
+            "\nIP без VPN: " + (a.ip ?: "—") + " · IP с VPN: " + (b.ip ?: "—") +
+            (if (a.ip != null && b.ip != null && a.ip != b.ip) "\nПубличный IP изменился." else "")
+    }
+
+    private fun showHelp() {
+        val message = """
+            ЧТО ПРОВЕРЯЕТ SITECheck
+
+            1. VPN-маршрут
+            Проверяется, сообщает ли Android, что активная сеть приложения использует VPN-транспорт. Это системный признак, а не гарантия отсутствия всех утечек.
+
+            2. Внешний IP и страна
+            Для определения страны SiteCheck обращается к ipapi.co по HTTPS. Сервис получает ваш публичный IP и возвращает его географическую оценку. Базы IP-адресов могут ошибаться; страна выхода не обязательно совпадает с физическим расположением VPN-сервера.
+
+            3. Задержка и стабильность
+            Выполняются 5 HTTPS-запросов к Google. Измеряется время до HTTP-ответа. Это не классический ICMP ping и не скорость скачивания. На результат влияют сеть, DNS, маршрут и сервер.
+
+            4. Сравнение
+            Отключите VPN, проверьте и сохраните «Без VPN». Включите VPN, повторите проверку и сохраните «С VPN». Старайтесь не менять тип подключения между тестами.
+
+            ВАЖНО
+            При раздельном туннелировании добавьте SiteCheck в список приложений, которым разрешён VPN. Если SiteCheck исключён, трафик может идти напрямую. Некоторые VPN- и прокси-режимы Android может распознавать иначе.
+
+            КОНФИДЕНЦИАЛЬНОСТЬ
+            Публичный IP передаётся ipapi.co для определения страны. Не делитесь результатами, если не хотите раскрывать свой IP.
+
+            Эта диагностика не проверяет DNS-, WebRTC- и другие утечки, не измеряет скорость скачивания и не определяет физическое местоположение VPN-сервера.
+        """.trimIndent()
+        AlertDialog.Builder(this).setTitle("Справка VPN-диагностики").setMessage(message)
+            .setPositiveButton("Понятно", null).show()
+    }
+
+    private fun metric(parent: LinearLayout, label: String): TextView {
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; setPadding(dp(13), dp(11), dp(13), dp(11)); background = cardBg()
+        }
+        box.addView(TextView(this).apply { text = label; textSize = 12f; setTextColor(muted) })
+        val value = TextView(this).apply {
+            text = "—"; textSize = 16f; typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.WHITE); setPadding(0, dp(4), 0, 0)
+        }
+        box.addView(value)
+        parent.addView(box, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+        return value
+    }
+
+    private fun infoCard(title: String, text: String) = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL; setPadding(dp(13), dp(12), dp(13), dp(12)); background = cardBg()
+        addView(TextView(this@VpnDiagnosticsActivity).apply { this.text = title; textSize = 16f; typeface = Typeface.DEFAULT_BOLD; setTextColor(Color.WHITE) })
+        addView(TextView(this@VpnDiagnosticsActivity).apply { this.text = text; textSize = 12f; setTextColor(muted); setPadding(0, dp(6), 0, 0) })
+    }.also { it.layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) } }
+
+    private fun button(label: String, primary: Boolean, action: () -> Unit) = Button(this).apply {
+        text = label; isAllCaps = false; textSize = 14f; typeface = Typeface.DEFAULT_BOLD
+        setTextColor(Color.WHITE); backgroundTintList = null
+        background = if (primary) GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+            intArrayOf(Color.rgb(255, 43, 76), Color.rgb(190, 0, 43))).apply {
+            cornerRadius = dp(18).toFloat(); setStroke(dp(1), Color.rgb(255, 73, 102))
+        } else GradientDrawable().apply {
+            setColor(Color.rgb(13, 18, 31)); cornerRadius = dp(16).toFloat()
+            setStroke(dp(1), Color.rgb(94, 105, 145))
+        }
+        setPadding(dp(12), dp(11), dp(12), dp(11)); minHeight = dp(50); stateListAnimator = null
+        setOnClickListener { action() }
+    }
+    private fun fullWidth() = LinearLayout.LayoutParams(-1, -2)
+    private fun cardBg() = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+        intArrayOf(Color.rgb(32, 29, 45), Color.rgb(24, 31, 49), Color.rgb(18, 24, 39))).apply {
+        cornerRadius = dp(17).toFloat(); setStroke(dp(1), Color.rgb(54, 57, 82))
+    }
+    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+    override fun onDestroy() { executor.shutdownNow(); super.onDestroy() }
+}
