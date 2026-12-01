@@ -167,6 +167,7 @@ class MainActivity : Activity() {
             setOnClickListener { runChecks() }
         }
         outer.addView(checkButton)
+        addWorldPingButton(outer)
 
         val scroll = ScrollView(this)
         content = LinearLayout(this).apply {
@@ -224,7 +225,6 @@ class MainActivity : Activity() {
         outer.addView(footerBlock)
         setContentView(outer)
 
-        addWorldPingButton()
         sites.forEach { addSiteRow(it) }
         addAboutSection()
         runChecks()
@@ -377,7 +377,7 @@ class MainActivity : Activity() {
         dots[site.host] = dot
     }
 
-    private fun addWorldPingButton() {
+    private fun addWorldPingButton(parent: LinearLayout) {
         val button = Button(this).apply {
             text = "🌍  Пинг до серверов стран мира"
             isAllCaps = false
@@ -397,9 +397,8 @@ class MainActivity : Activity() {
                 startActivity(android.content.Intent(this@MainActivity, CountryPingActivity::class.java))
             }
         }
-        content.addView(button, LinearLayout.LayoutParams(-1, -2).apply {
-            topMargin = dp(8)
-            bottomMargin = dp(8)
+        parent.addView(button, LinearLayout.LayoutParams(-1, -2).apply {
+            topMargin = dp(10)
         })
     }
 
