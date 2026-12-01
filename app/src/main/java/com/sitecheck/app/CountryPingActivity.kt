@@ -12,6 +12,8 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+import androidx.core.view.WindowCompat
 import java.net.InetSocketAddress
 import java.net.Socket
 import java.util.concurrent.Executors
@@ -21,7 +23,7 @@ private data class RegionServer(val flag: String, val country: String, val regio
 
 class CountryPingActivity : Activity() {
     private val servers = listOf(
-        RegionServer("🇫🇮", "Финляндия", "Стокгольм / Северная Европа", "ec2.eu-north-1.amazonaws.com"),
+        RegionServer("🇸🇪", "Швеция", "Стокгольм / Северная Европа", "ec2.eu-north-1.amazonaws.com"),
         RegionServer("🇩🇪", "Германия", "Франкфурт", "ec2.eu-central-1.amazonaws.com"),
         RegionServer("🇫🇷", "Франция", "Париж", "ec2.eu-west-3.amazonaws.com"),
         RegionServer("🇬🇧", "Великобритания", "Лондон", "ec2.eu-west-2.amazonaws.com"),
@@ -45,10 +47,12 @@ class CountryPingActivity : Activity() {
     private val values = mutableMapOf<String, TextView>()
     private val dots = mutableMapOf<String, android.view.View>()
     private lateinit var checkButton: Button
+    private lateinit var swipeRefresh: SwipeRefreshLayout
     private var running = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, true)
         window.statusBarColor = Color.rgb(16, 21, 34)
         window.navigationBarColor = Color.rgb(16, 21, 34)
 
@@ -112,12 +116,34 @@ class CountryPingActivity : Activity() {
         }
         root.addView(checkButton)
 
-        val legend = TextView(this).apply {
-            text = "● Быстро   ● Средне   ● Медленно / нет ответа"
-            textSize = 11f
-            setTextColor(muted)
+        val legend = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(4), dp(12), dp(4), dp(8))
         }
+        fun addLegendItem(label: String, color: Int) {
+            val item = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+            }
+            val marker = android.view.View(this@CountryPingActivity).apply {
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(color)
+                }
+            }
+            item.addView(marker, LinearLayout.LayoutParams(dp(9), dp(9)).apply { rightMargin = dp(5) })
+            item.addView(TextView(this@CountryPingActivity).apply {
+                text = label
+                textSize = 11f
+                setTextColor(muted)
+                typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            })
+            legend.addView(item, LinearLayout.LayoutParams(0, -2, 1f))
+        }
+        addLegendItem("Быстро", green)
+        addLegendItem("Средне", yellow)
+        addLegendItem("Медленно", red)
         root.addView(legend)
 
         val scroll = ScrollView(this)
@@ -180,7 +206,14 @@ class CountryPingActivity : Activity() {
             list.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
         }
 
-        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        swipeRefresh = SwipeRefreshLayout(this).apply {
+            setColorSchemeColors(green, yellow, red)
+            setOnRefreshListener {
+                if (running) isRefreshing = false else runChecks()
+            }
+            addView(scroll, -1, -1)
+        }
+        root.addView(swipeRefresh, LinearLayout.LayoutParams(-1, 0, 1f))
         val note = TextView(this).apply {
             text = "Измеряется время TCP-подключения к HTTPS-порту регионального узла AWS. Это ориентировочная задержка, не ICMP ping; фактическое размещение и маршрут зависят от провайдера и VPN."
             textSize = 10f
