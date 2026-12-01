@@ -36,7 +36,8 @@ class MainActivity : Activity() {
         Site("WhatsApp", "www.whatsapp.com"),
         Site("Discord", "discord.com"),
         Site("Instagram", "www.instagram.com"),
-        Site("X", "x.com")
+        Site("ChatGPT", "chatgpt.com"),
+        Site("Claude Code", "claude.ai")
     )
 
     private val executor = Executors.newFixedThreadPool(4)
@@ -204,7 +205,7 @@ class MainActivity : Activity() {
         val message = """
             SiteCheck проверяет доступность популярных интернет-сервисов.
 
-            • YouTube, Telegram, Google, WhatsApp, Discord, Instagram и X.
+            • YouTube, Telegram, Google, WhatsApp, Discord, Instagram, ChatGPT и Claude Code.
             • Показывает время до первого ответа сайта по защищённому HTTPS-соединению.
             • Цветной индикатор помогает быстро оценить результат:
               зелёный — быстро, жёлтый — медленнее, красный — очень медленно или нет соединения.
