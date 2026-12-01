@@ -15,6 +15,9 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
@@ -49,6 +52,7 @@ class VpnDiagnosticsActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         window.statusBarColor = Color.rgb(16, 21, 34)
         window.navigationBarColor = Color.rgb(16, 21, 34)
         val root = LinearLayout(this).apply {
@@ -56,6 +60,11 @@ class VpnDiagnosticsActivity : Activity() {
             setPadding(dp(18), dp(18), dp(18), dp(14))
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
                 intArrayOf(Color.rgb(7, 11, 21), Color.rgb(16, 22, 38), Color.rgb(9, 13, 24)))
+        }
+        ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            view.setPadding(dp(18), dp(18) + systemBars.top, dp(18), dp(14) + systemBars.bottom)
+            insets
         }
         val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         top.addView(TextView(this).apply {
