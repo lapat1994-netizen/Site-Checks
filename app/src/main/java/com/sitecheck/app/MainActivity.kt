@@ -5,12 +5,16 @@ import android.os.Bundle
 import android.view.Gravity
 import android.view.View
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import android.graphics.Color
 import android.graphics.Typeface
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
 import android.os.Handler
 import android.os.Looper
 import java.net.HttpURLConnection
@@ -57,21 +61,46 @@ class MainActivity : Activity() {
             setBackgroundColor(Color.rgb(16, 21, 34))
         }
 
-        val title = TextView(this).apply {
-            text = "SiteCheck"
-            textSize = 29f
-            setTextColor(Color.WHITE)
-            typeface = Typeface.DEFAULT_BOLD
+        val brandRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
         }
-        outer.addView(title)
+
+        val brandMark = ImageView(this).apply {
+            setImageResource(R.drawable.logo_header)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+        }
+        brandRow.addView(brandMark, LinearLayout.LayoutParams(dp(48), dp(48)).apply {
+            rightMargin = dp(12)
+        })
+
+        val brandText = TextView(this).apply {
+            val label = SpannableString("SiteCheck")
+            label.setSpan(ForegroundColorSpan(Color.rgb(226, 233, 245)), 0, 4, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            label.setSpan(ForegroundColorSpan(Color.rgb(255, 75, 91)), 4, 9, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            text = label
+            textSize = 30f
+            typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
+            letterSpacing = 0.015f
+        }
+        brandRow.addView(brandText)
+        outer.addView(brandRow)
 
         val subtitle = TextView(this).apply {
-            text = "Задержка соединения"
-            textSize = 14f
-            setTextColor(muted)
-            setPadding(0, dp(6), 0, dp(18))
+            text = "МОНИТОРИНГ СОЕДИНЕНИЯ"
+            textSize = 11f
+            letterSpacing = 0.13f
+            setTextColor(Color.rgb(145, 161, 185))
+            setPadding(dp(60), dp(1), 0, dp(16))
         }
         outer.addView(subtitle)
+
+        val accent = View(this).apply {
+            setBackgroundColor(Color.rgb(255, 65, 82))
+        }
+        outer.addView(accent, LinearLayout.LayoutParams(dp(42), dp(3)).apply {
+            bottomMargin = dp(14)
+        })
 
         checkButton = Button(this).apply {
             text = "Проверить"
