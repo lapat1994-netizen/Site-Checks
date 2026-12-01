@@ -1,0 +1,258 @@
+package com.sitecheck.app
+
+import android.app.Activity
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.view.Gravity
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import java.net.InetSocketAddress
+import java.net.Socket
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+
+private data class RegionServer(val flag: String, val country: String, val region: String, val host: String)
+
+class CountryPingActivity : Activity() {
+    private val servers = listOf(
+        RegionServer("🇫🇮", "Финляндия", "Стокгольм / Северная Европа", "ec2.eu-north-1.amazonaws.com"),
+        RegionServer("🇩🇪", "Германия", "Франкфурт", "ec2.eu-central-1.amazonaws.com"),
+        RegionServer("🇫🇷", "Франция", "Париж", "ec2.eu-west-3.amazonaws.com"),
+        RegionServer("🇬🇧", "Великобритания", "Лондон", "ec2.eu-west-2.amazonaws.com"),
+        RegionServer("🇮🇪", "Ирландия", "Дублин", "ec2.eu-west-1.amazonaws.com"),
+        RegionServer("🇺🇸", "США", "Северная Вирджиния", "ec2.us-east-1.amazonaws.com"),
+        RegionServer("🇨🇦", "Канада", "Центральный регион", "ec2.ca-central-1.amazonaws.com"),
+        RegionServer("🇧🇷", "Бразилия", "Сан-Паулу", "ec2.sa-east-1.amazonaws.com"),
+        RegionServer("🇸🇬", "Сингапур", "Сингапур", "ec2.ap-southeast-1.amazonaws.com"),
+        RegionServer("🇯🇵", "Япония", "Токио", "ec2.ap-northeast-1.amazonaws.com"),
+        RegionServer("🇰🇷", "Южная Корея", "Сеул", "ec2.ap-northeast-2.amazonaws.com"),
+        RegionServer("🇮🇳", "Индия", "Мумбаи", "ec2.ap-south-1.amazonaws.com"),
+        RegionServer("🇦🇺", "Австралия", "Сидней", "ec2.ap-southeast-2.amazonaws.com")
+    )
+
+    private val executor = Executors.newFixedThreadPool(6)
+    private val main = Handler(Looper.getMainLooper())
+    private val green = Color.rgb(53, 213, 138)
+    private val yellow = Color.rgb(235, 187, 80)
+    private val red = Color.rgb(241, 109, 131)
+    private val muted = Color.rgb(166, 179, 202)
+    private val values = mutableMapOf<String, TextView>()
+    private val dots = mutableMapOf<String, android.view.View>()
+    private lateinit var checkButton: Button
+    private var running = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        window.statusBarColor = Color.rgb(16, 21, 34)
+        window.navigationBarColor = Color.rgb(16, 21, 34)
+
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(18), dp(18), dp(14))
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(7, 11, 21), Color.rgb(16, 22, 38), Color.rgb(9, 13, 24))
+            )
+        }
+
+        val top = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val back = TextView(this).apply {
+            text = "‹"
+            textSize = 36f
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER
+            setPadding(0, 0, dp(12), 0)
+            setOnClickListener { finish() }
+        }
+        top.addView(back, LinearLayout.LayoutParams(dp(42), dp(48)))
+        val title = TextView(this).apply {
+            text = "Серверы стран мира"
+            textSize = 23f
+            typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
+            setTextColor(Color.WHITE)
+        }
+        top.addView(title)
+        root.addView(top)
+
+        val subtitle = TextView(this).apply {
+            text = "Задержка до региональных серверов"
+            textSize = 13f
+            setTextColor(muted)
+            setPadding(dp(42), 0, 0, dp(14))
+        }
+        root.addView(subtitle)
+
+        checkButton = Button(this).apply {
+            text = "Проверить все серверы"
+            isAllCaps = false
+            textSize = 15f
+            typeface = Typeface.create("sans-serif", Typeface.BOLD)
+            setTextColor(Color.WHITE)
+            backgroundTintList = null
+            background = GradientDrawable(
+                GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(Color.rgb(255, 43, 76), Color.rgb(190, 0, 43))
+            ).apply {
+                cornerRadius = dp(18).toFloat()
+                setStroke(dp(1), Color.rgb(255, 73, 102))
+            }
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+            minHeight = dp(54)
+            stateListAnimator = null
+            setOnClickListener { runChecks() }
+        }
+        root.addView(checkButton)
+
+        val legend = TextView(this).apply {
+            text = "● Быстро   ● Средне   ● Медленно / нет ответа"
+            textSize = 11f
+            setTextColor(muted)
+            setPadding(dp(4), dp(12), dp(4), dp(8))
+        }
+        root.addView(legend)
+
+        val scroll = ScrollView(this)
+        val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        scroll.addView(list)
+        servers.forEach { server ->
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(13), dp(13), dp(13), dp(13))
+                background = GradientDrawable(
+                    GradientDrawable.Orientation.LEFT_RIGHT,
+                    intArrayOf(Color.rgb(32, 29, 45), Color.rgb(24, 31, 49), Color.rgb(18, 24, 39))
+                ).apply {
+                    cornerRadius = dp(17).toFloat()
+                    setStroke(dp(1), Color.rgb(54, 57, 82))
+                }
+            }
+            val flag = TextView(this).apply {
+                text = server.flag
+                textSize = 27f
+                gravity = Gravity.CENTER
+            }
+            card.addView(flag, LinearLayout.LayoutParams(dp(42), dp(42)).apply { rightMargin = dp(8) })
+
+            val names = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+            val country = TextView(this).apply {
+                text = server.country
+                textSize = 16f
+                typeface = Typeface.create("sans-serif", Typeface.BOLD)
+                setTextColor(Color.WHITE)
+            }
+            val region = TextView(this).apply {
+                text = server.region
+                textSize = 11f
+                setTextColor(muted)
+            }
+            names.addView(country)
+            names.addView(region)
+            card.addView(names, LinearLayout.LayoutParams(0, -2, 1f))
+
+            val dot = android.view.View(this).apply {
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(muted)
+                }
+            }
+            card.addView(dot, LinearLayout.LayoutParams(dp(8), dp(8)).apply { rightMargin = dp(7) })
+
+            val value = TextView(this).apply {
+                text = "— мс"
+                textSize = 14f
+                typeface = Typeface.create("sans-serif", Typeface.BOLD)
+                setTextColor(muted)
+                gravity = Gravity.END or Gravity.CENTER_VERTICAL
+            }
+            card.addView(value)
+            values[server.host] = value
+            dots[server.host] = dot
+            list.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+        }
+
+        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        val note = TextView(this).apply {
+            text = "Измеряется время TCP-подключения к HTTPS-порту регионального узла AWS. Это ориентировочная задержка, не ICMP ping; фактическое размещение и маршрут зависят от провайдера и VPN."
+            textSize = 10f
+            setTextColor(muted)
+            setPadding(dp(4), dp(8), dp(4), 0)
+        }
+        root.addView(note)
+        setContentView(root)
+    }
+
+    private fun runChecks() {
+        if (running) return
+        running = true
+        checkButton.isEnabled = false
+        checkButton.text = "Проверка..."
+        servers.forEach { server ->
+            values[server.host]?.apply {
+                text = "Проверка"
+                setTextColor(yellow)
+            }
+            setDot(server.host, yellow)
+            executor.execute {
+                val result = measure(server.host)
+                main.post {
+                    if (isFinishing || isDestroyed) return@post
+                    val (label, color) = if (result == null) {
+                        "Нет связи" to red
+                    } else {
+                        "$result мс" to when {
+                            result < 100 -> green
+                            result < 250 -> yellow
+                            else -> red
+                        }
+                    }
+                    values[server.host]?.apply {
+                        text = label
+                        setTextColor(color)
+                    }
+                    setDot(server.host, color)
+                    if (servers.all { values[it.host]?.text != "Проверка" }) {
+                        running = false
+                        checkButton.isEnabled = true
+                        checkButton.text = "Проверить снова"
+                    }
+                }
+            }
+        }
+    }
+
+    private fun measure(host: String): Long? {
+        val start = System.nanoTime()
+        return try {
+            Socket().use { socket ->
+                socket.connect(InetSocketAddress(host, 443), 4000)
+            }
+            TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start)
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun setDot(host: String, color: Int) {
+        dots[host]?.background = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(color)
+        }
+    }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
+    override fun onDestroy() {
+        executor.shutdownNow()
+        super.onDestroy()
+    }
+}
