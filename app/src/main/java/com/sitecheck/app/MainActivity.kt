@@ -43,7 +43,7 @@ class MainActivity : Activity() {
 
     private val executor = Executors.newFixedThreadPool(4)
     private val iconExecutor = Executors.newFixedThreadPool(3)
-    private val iconCache = mutableMapOf<String, android.graphics.Bitmap>()
+    private val iconCache = java.util.concurrent.ConcurrentHashMap<String, android.graphics.Bitmap>()
     private val main = Handler(Looper.getMainLooper())
     private lateinit var content: LinearLayout
     private lateinit var checkButton: Button
@@ -296,7 +296,7 @@ class MainActivity : Activity() {
                 }
                 val bitmap = connection.inputStream.use { BitmapFactory.decodeStream(it) }
                 if (bitmap != null) {
-                    synchronized(iconCache) { iconCache[site.host] = bitmap }
+                    iconCache[site.host] = bitmap
                     main.post {
                         if (!isFinishing && !isDestroyed) target.setImageBitmap(bitmap)
                     }
