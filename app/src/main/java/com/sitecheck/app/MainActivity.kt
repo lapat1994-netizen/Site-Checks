@@ -137,7 +137,7 @@ class MainActivity : Activity() {
                     runChecks()
                 }
             }
-            addView(scroll, SwipeRefreshLayout.LayoutParams(-1, -1))
+            addView(scroll, -1, -1)
         }
         outer.addView(swipeRefresh, LinearLayout.LayoutParams(-1, 0, 1f))
 
