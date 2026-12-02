@@ -1,3 +1,4 @@
+<img width="1672" height="941" alt="a_sleek_tech_themed_logo_banner_dark_metallic_f" src="https://github.com/user-attachments/assets/eb93ece6-27a8-44b0-ba20-ac5abdd8087d" />
 <div align="center">
 
 # SiteCheck
