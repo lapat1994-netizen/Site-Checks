@@ -19,6 +19,11 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import android.graphics.Color
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.drawable.BitmapDrawable
+import java.io.File
+import java.io.FileOutputStream
 import android.graphics.Typeface
 import android.text.SpannableString
 import android.text.Spanned
@@ -50,6 +55,7 @@ class MainActivity : Activity() {
 
     private val executor = Executors.newFixedThreadPool(8)
     private val timeoutExecutor = Executors.newSingleThreadScheduledExecutor()
+    private val iconExecutor = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
     private lateinit var content: LinearLayout
     private lateinit var checkButton: Button
@@ -57,6 +63,7 @@ class MainActivity : Activity() {
     private lateinit var swipeRefresh: SwipeRefreshLayout
     private val rows = mutableMapOf<String, TextView>()
     private val dots = mutableMapOf<String, View>()
+    private val iconViews = mutableMapOf<String, ImageView>()
     private var running = false
     private var vpnCallbackRegistered = false
 
@@ -225,6 +232,7 @@ class MainActivity : Activity() {
         setContentView(outer)
 
         sites.forEach { addSiteRow(it) }
+        loadCachedAndRefreshIcons()
         addAboutSection()
         runChecks()
     }
@@ -376,6 +384,7 @@ class MainActivity : Activity() {
 
         rows[site.host] = status
         dots[site.host] = dot
+        iconViews[site.host] = siteIcon
     }
 
     private fun addWorldPingButton(parent: LinearLayout) {
@@ -457,6 +466,85 @@ class MainActivity : Activity() {
             setPadding(dp(4), dp(2), dp(4), dp(8))
         }
         content.addView(hint)
+    }
+
+    // Icons are always bundled in the APK. Cached online versions are applied when available.
+    // Refresh successful icons every 7 days; retry failed updates after 1 hour.
+    private fun loadCachedAndRefreshIcons() {
+        val prefs = getSharedPreferences("site_icon_updates", MODE_PRIVATE)
+        val cacheDir = File(filesDir, "site-icons").apply { mkdirs() }
+
+        sites.forEach { site ->
+            val cached = File(cacheDir, "${site.host.replace('.', '_')}.png")
+            if (cached.isFile) {
+                val bitmap = BitmapFactory.decodeFile(cached.absolutePath)
+                if (bitmap != null) {
+                    iconViews[site.host]?.setImageDrawable(BitmapDrawable(resources, bitmap))
+                }
+            }
+
+            val lastAttempt = prefs.getLong("attempt_${site.host}", 0L)
+            val retryDelay = if (cached.exists()) TimeUnit.DAYS.toMillis(7) else TimeUnit.HOURS.toMillis(1)
+            if (System.currentTimeMillis() - lastAttempt >= retryDelay) {
+                iconExecutor.execute {
+                    val bitmap = downloadServiceIcon(site.host)
+                    if (bitmap != null) {
+                        val target = File(cacheDir, "${site.host.replace('.', '_')}.png")
+                        val temp = File(cacheDir, target.name + ".tmp")
+                        try {
+                            FileOutputStream(temp).use { output ->
+                                bitmap.compress(Bitmap.CompressFormat.PNG, 100, output)
+                                output.flush()
+                            }
+                            if (temp.renameTo(target)) {
+                                main.post {
+                                    if (!isFinishing && !isDestroyed) {
+                                        iconViews[site.host]?.setImageDrawable(BitmapDrawable(resources, bitmap))
+                                    }
+                                }
+                            } else {
+                                temp.delete()
+                            }
+                        } catch (_: Exception) {
+                            temp.delete()
+                        }
+                    }
+                    prefs.edit().putLong("attempt_${site.host}", System.currentTimeMillis()).apply()
+                }
+            }
+        }
+    }
+
+    private fun downloadServiceIcon(host: String): Bitmap? {
+        val urls = listOf(
+            "https://$host/favicon.ico",
+            "https://www.google.com/s2/favicons?domain_url=https%3A%2F%2F$host&sz=128"
+        )
+        for (address in urls) {
+            var connection: HttpURLConnection? = null
+            try {
+                connection = (URL(address).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 7000
+                    readTimeout = 7000
+                    instanceFollowRedirects = true
+                    useCaches = false
+                    setRequestProperty("User-Agent", "SiteCheck-Android/1.0")
+                    setRequestProperty("Accept", "image/avif,image/webp,image/png,image/*,*/*;q=0.8")
+                }
+                if (connection.responseCode !in 200..299) continue
+                val bytes = connection.inputStream.use { input ->
+                    val data = input.readBytes()
+                    if (data.size > 512 * 1024) null else data
+                } ?: continue
+                val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                if (bitmap != null && bitmap.width > 0 && bitmap.height > 0) return bitmap
+            } catch (_: Exception) {
+                // Keep the APK-bundled icon if the service or network is unavailable.
+            } finally {
+                connection?.disconnect()
+            }
+        }
+        return null
     }
 
     private fun siteIconResource(site: Site): Int = when (site.host) {
@@ -633,6 +721,7 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         executor.shutdownNow()
         timeoutExecutor.shutdownNow()
+        iconExecutor.shutdownNow()
         super.onDestroy()
     }
 }
