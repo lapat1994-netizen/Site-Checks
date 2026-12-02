@@ -207,6 +207,30 @@ class MainActivity : Activity() {
         }
         footerBlock.addView(footer)
 
+        val supportButton = Button(this).apply {
+            text = "❤️  Поддержать разработчика"
+            isAllCaps = false
+            textSize = 16f
+            typeface = Typeface.create("sans-serif", Typeface.BOLD)
+            setTextColor(Color.WHITE)
+            backgroundTintList = null
+            background = gradientRoundedBackground(
+                intArrayOf(Color.rgb(255, 67, 91), Color.rgb(178, 0, 48)),
+                Color.rgb(255, 112, 130), 20
+            )
+            setPadding(dp(18), dp(12), dp(18), dp(12))
+            minHeight = dp(56)
+            elevation = dp(5).toFloat()
+            stateListAnimator = null
+            setOnClickListener {
+                startActivity(android.content.Intent(this@MainActivity, SupportActivity::class.java))
+            }
+        }
+        footerBlock.addView(supportButton, LinearLayout.LayoutParams(-1, -2).apply {
+            topMargin = dp(4)
+            bottomMargin = dp(8)
+        })
+
         val authorRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
@@ -321,11 +345,7 @@ class MainActivity : Activity() {
             .setTitle("О приложении SiteCheck")
             .setMessage(message)
             .setNeutralButton("Поддержать разработчика") { _, _ ->
-                AlertDialog.Builder(this)
-                    .setTitle("Поддержать SiteCheck")
-                    .setMessage("Спасибо за интерес к проекту! Для безопасной поддержки используйте платёжную ссылку, которую разработчик передаст лично. Не размещайте полный номер банковской карты в открытом доступе.")
-                    .setPositiveButton("Понятно", null)
-                    .show()
+                startActivity(android.content.Intent(this, SupportActivity::class.java))
             }
             .setPositiveButton("Понятно", null)
             .show()
