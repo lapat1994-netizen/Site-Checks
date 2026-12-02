@@ -147,13 +147,6 @@ class MainActivity : Activity() {
         outer.addView(vpnStatus)
         updateVpnStatus()
 
-        val accent = View(this).apply {
-            setBackgroundColor(Color.rgb(255, 65, 82))
-        }
-        outer.addView(accent, LinearLayout.LayoutParams(dp(42), dp(3)).apply {
-            bottomMargin = dp(14)
-        })
-
         checkButton = Button(this).apply {
             text = "Проверить"
             isAllCaps = false
@@ -341,6 +334,9 @@ class MainActivity : Activity() {
 
         val siteIcon = ImageView(this).apply {
             scaleType = ImageView.ScaleType.FIT_CENTER
+            // Clear any inherited tint so brand vector drawables keep their original colors.
+            imageTintList = null
+            clearColorFilter()
             setImageResource(siteIconResource(site))
             contentDescription = site.name + " icon"
         }
