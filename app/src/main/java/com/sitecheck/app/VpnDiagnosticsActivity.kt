@@ -18,6 +18,7 @@ import android.widget.TextView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
@@ -45,6 +46,16 @@ class VpnDiagnosticsActivity : Activity() {
     private lateinit var note: TextView
     private lateinit var check: Button
     private lateinit var comparison: TextView
+    private lateinit var swipeRefresh: SwipeRefreshLayout
+    private val refreshIntervalMs = 60_000L
+    private val periodicRefresh = object : Runnable {
+        override fun run() {
+            if (!isFinishing && !isDestroyed) {
+                if (!busy) runCheck()
+                main.postDelayed(this, refreshIntervalMs)
+            }
+        }
+    }
     private var latest: VpnSnapshot? = null
     private var direct: VpnSnapshot? = null
     private var throughVpn: VpnSnapshot? = null
@@ -104,8 +115,27 @@ class VpnDiagnosticsActivity : Activity() {
         comparison = TextView(this).apply { text = "Пока нет сохранённых результатов."; textSize = 13f; setTextColor(muted); setPadding(dp(4), dp(12), dp(4), dp(16)) }
         body.addView(comparison)
         body.addView(button("ⓘ  Как это работает и что означают цифры", false) { showHelp() }, fullWidth())
-        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        swipeRefresh = SwipeRefreshLayout(this).apply {
+            setColorSchemeColors(green, yellow, red)
+            setOnRefreshListener {
+                if (busy) isRefreshing = false else runCheck()
+            }
+            addView(scroll, -1, -1)
+        }
+        root.addView(swipeRefresh, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(root)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        runCheck()
+        main.removeCallbacks(periodicRefresh)
+        main.postDelayed(periodicRefresh, refreshIntervalMs)
+    }
+
+    override fun onPause() {
+        main.removeCallbacks(periodicRefresh)
+        super.onPause()
     }
 
     private fun runCheck() {
@@ -150,6 +180,7 @@ class VpnDiagnosticsActivity : Activity() {
                 busy = false
                 check.isEnabled = true
                 check.text = "Проверить снова"
+                swipeRefresh.isRefreshing = false
             }
         }
     }
@@ -307,5 +338,5 @@ class VpnDiagnosticsActivity : Activity() {
         cornerRadius = dp(17).toFloat(); setStroke(dp(1), Color.rgb(54, 57, 82))
     }
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
-    override fun onDestroy() { executor.shutdownNow(); super.onDestroy() }
+    override fun onDestroy() { main.removeCallbacks(periodicRefresh); executor.shutdownNow(); super.onDestroy() }
 }
