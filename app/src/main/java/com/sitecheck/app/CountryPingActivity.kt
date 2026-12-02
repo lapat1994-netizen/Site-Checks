@@ -53,6 +53,15 @@ class CountryPingActivity : Activity() {
     private lateinit var checkButton: Button
     private lateinit var swipeRefresh: SwipeRefreshLayout
     private var running = false
+    private val refreshIntervalMs = 30_000L
+    private val periodicRefresh = object : Runnable {
+        override fun run() {
+            if (!isFinishing && !isDestroyed) {
+                if (!running) runChecks()
+                main.postDelayed(this, refreshIntervalMs)
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -235,6 +244,18 @@ class CountryPingActivity : Activity() {
         setContentView(root)
     }
 
+    override fun onResume() {
+        super.onResume()
+        runChecks()
+        main.removeCallbacks(periodicRefresh)
+        main.postDelayed(periodicRefresh, refreshIntervalMs)
+    }
+
+    override fun onPause() {
+        main.removeCallbacks(periodicRefresh)
+        super.onPause()
+    }
+
     private fun runChecks() {
         if (running) return
         running = true
@@ -313,6 +334,7 @@ class CountryPingActivity : Activity() {
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     override fun onDestroy() {
+        main.removeCallbacks(periodicRefresh)
         executor.shutdownNow()
         super.onDestroy()
     }
