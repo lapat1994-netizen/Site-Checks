@@ -19,7 +19,7 @@ class SettingsActivity : Activity() {
     private var page = "menu"
     private val ink = Color.rgb(232, 238, 248)
     private val muted = Color.rgb(158, 173, 198)
-    private val accent = Color.rgb(255, 75, 91)
+    private val accent: Int get() = AppSettings.accent(this)[0]
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
