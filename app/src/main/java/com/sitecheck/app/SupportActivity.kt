@@ -50,13 +50,13 @@ class SupportActivity : Activity() {
 
         body.addView(TextView(this).apply {
             text = "❤️"
-            textSize = 48f
+            textSize = UiScale.sp(resources, 48f)
             gravity = Gravity.CENTER
         }, LinearLayout.LayoutParams(-1, -2))
 
         body.addView(TextView(this).apply {
             text = "Поддержать SiteCheck"
-            textSize = 27f
+            textSize = UiScale.sp(resources, 27f)
             typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
             setTextColor(Color.rgb(226, 233, 245))
             gravity = Gravity.CENTER
@@ -65,7 +65,7 @@ class SupportActivity : Activity() {
 
         body.addView(TextView(this).apply {
             text = "SiteCheck развивается благодаря интересу пользователей. Если приложение оказалось полезным, вы можете добровольно поддержать его дальнейшую разработку.\n\nВаша поддержка помогает исправлять ошибки, улучшать приложение и добавлять новые возможности."
-            textSize = 16f
+            textSize = UiScale.sp(resources, 16f)
             setTextColor(Color.rgb(164, 174, 195))
             gravity = Gravity.CENTER
             setLineSpacing(dp(5).toFloat(), 1f)
@@ -84,7 +84,7 @@ class SupportActivity : Activity() {
         }
         card.addView(TextView(this).apply {
             text = "ПЕРЕВОД ЧЕРЕЗ Т-БАНК"
-            textSize = 13f
+            textSize = UiScale.sp(resources, 13f)
             letterSpacing = 0.12f
             typeface = Typeface.create("sans-serif-bold", Typeface.BOLD)
             setTextColor(Color.rgb(255, 143, 157))
@@ -94,7 +94,7 @@ class SupportActivity : Activity() {
         card.addView(Button(this).apply {
             text = "❤️  ПОДДЕРЖАТЬ ПРОЕКТ"
             isAllCaps = false
-            textSize = 17f
+            textSize = UiScale.sp(resources, 17f)
             typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
             setTextColor(Color.WHITE)
             backgroundTintList = null
@@ -120,7 +120,7 @@ class SupportActivity : Activity() {
 
         card.addView(TextView(this).apply {
             text = "Откроется платёжная ссылка Т-Банка."
-            textSize = 12f
+            textSize = UiScale.sp(resources, 12f)
             setTextColor(Color.rgb(164, 174, 195))
             gravity = Gravity.CENTER
             setPadding(0, dp(12), 0, 0)
@@ -129,7 +129,7 @@ class SupportActivity : Activity() {
 
         body.addView(TextView(this).apply {
             text = "Спасибо, что помогаете SiteCheck развиваться!"
-            textSize = 14f
+            textSize = UiScale.sp(resources, 14f)
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             setTextColor(Color.rgb(226, 233, 245))
             gravity = Gravity.CENTER
@@ -139,7 +139,7 @@ class SupportActivity : Activity() {
         body.addView(Button(this).apply {
             text = "←  Назад"
             isAllCaps = false
-            textSize = 15f
+            textSize = UiScale.sp(resources, 15f)
             setTextColor(Color.rgb(226, 233, 245))
             backgroundTintList = null
             background = android.graphics.drawable.GradientDrawable().apply {
@@ -154,5 +154,5 @@ class SupportActivity : Activity() {
         setContentView(root)
     }
 
-    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+    private fun dp(value: Int): Int = UiScale.dp(resources, value)
 }
