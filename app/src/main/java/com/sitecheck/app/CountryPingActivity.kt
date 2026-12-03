@@ -53,7 +53,7 @@ class CountryPingActivity : Activity() {
     private lateinit var checkButton: Button
     private lateinit var swipeRefresh: SwipeRefreshLayout
     private var running = false
-    private val refreshIntervalMs = 30_000L
+    private val refreshIntervalMs: Long get() = AppSettings.intervalSeconds(this) * 1000L
     private val periodicRefresh = object : Runnable {
         override fun run() {
             if (!isFinishing && !isDestroyed) {
@@ -172,7 +172,7 @@ class CountryPingActivity : Activity() {
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(11), dp(10), dp(11), dp(10))
+                setPadding(dp(9), dp(7), dp(9), dp(7))
                 background = GradientDrawable(
                     GradientDrawable.Orientation.LEFT_RIGHT,
                     intArrayOf(Color.rgb(32, 29, 45), Color.rgb(24, 31, 49), Color.rgb(18, 24, 39))
@@ -186,12 +186,12 @@ class CountryPingActivity : Activity() {
                 textSize = 24f
                 gravity = Gravity.CENTER
             }
-            card.addView(flag, LinearLayout.LayoutParams(dp(36), dp(36)).apply { rightMargin = dp(8) })
+            card.addView(flag, LinearLayout.LayoutParams(dp(30), dp(30)).apply { rightMargin = dp(8) })
 
             val names = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
             val country = TextView(this).apply {
                 text = server.country
-                textSize = 15f
+                textSize = 14f
                 typeface = Typeface.create("sans-serif", Typeface.BOLD)
                 setTextColor(Color.WHITE)
             }
@@ -223,7 +223,7 @@ class CountryPingActivity : Activity() {
             values[server.host] = value
             dots[server.host] = dot
             cards[server.host] = card
-            serverList.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(6) })
+            serverList.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(4) })
         }
 
         swipeRefresh = SwipeRefreshLayout(this).apply {
