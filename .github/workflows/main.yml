@@ -1,4 +1,3 @@
-
 name: Build SiteCheck APK
 
 on:
@@ -12,8 +11,12 @@ permissions:
 
 jobs:
   build:
-    name: Build Android APK
+    name: Build signed Android APK
     runs-on: ubuntu-latest
+
+    env:
+      VERSION_CODE: ${{ github.run_number }}
+      VERSION_NAME: 1.0.${{ github.run_number }}
 
     steps:
       - name: Checkout repository
@@ -26,19 +29,38 @@ jobs:
           java-version: '17'
           cache: gradle
 
+      - name: Restore release signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          test -n "$KEYSTORE_BASE64" || (echo "KEYSTORE_BASE64 secret is missing" && exit 1)
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/sitecheck-release.jks"
+          chmod 600 "$RUNNER_TEMP/sitecheck-release.jks"
+          echo "KEYSTORE_PATH=$RUNNER_TEMP/sitecheck-release.jks" >> "$GITHUB_ENV"
+
       - name: Make Gradle executable
         run: chmod +x ./gradlew
 
-      - name: Build Debug APK
-        run: ./gradlew --no-daemon assembleDebug
+      - name: Build signed Release APK
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew --no-daemon assembleRelease
+
+      - name: Verify APK signature
+        run: |
+          APK="app/build/outputs/apk/release/app-release.apk"
+          test -f "$APK"
+          apksigner verify --verbose "$APK"
 
       - name: Rename APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/SiteCheck.apk
+        run: cp app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/SiteCheck.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v7
         with:
-          name: SiteCheck-APK
-          path: app/build/outputs/apk/debug/SiteCheck.apk
+          name: SiteCheck-Release-APK
+          path: app/build/outputs/apk/release/SiteCheck.apk
           if-no-files-found: error
           retention-days: 14
