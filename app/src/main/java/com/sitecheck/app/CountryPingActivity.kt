@@ -74,7 +74,7 @@ class CountryPingActivity : Activity() {
             setPadding(dp(18), dp(18), dp(18), dp(14))
             background = GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(7, 11, 21), Color.rgb(16, 22, 38), Color.rgb(9, 13, 24))
+                AppSettings.background(this)
             )
         }
 
@@ -123,10 +123,10 @@ class CountryPingActivity : Activity() {
             backgroundTintList = null
             background = GradientDrawable(
                 GradientDrawable.Orientation.LEFT_RIGHT,
-                intArrayOf(Color.rgb(255, 43, 76), Color.rgb(190, 0, 43))
+                AppSettings.accent(this)
             ).apply {
                 cornerRadius = dp(18).toFloat()
-                setStroke(dp(1), Color.rgb(255, 73, 102))
+                setStroke(dp(1), AppSettings.accent(this)[0])
             }
             setPadding(dp(14), dp(12), dp(14), dp(12))
             minHeight = dp(54)
@@ -175,7 +175,7 @@ class CountryPingActivity : Activity() {
                 setPadding(dp(9), dp(7), dp(9), dp(7))
                 background = GradientDrawable(
                     GradientDrawable.Orientation.LEFT_RIGHT,
-                    intArrayOf(Color.rgb(32, 29, 45), Color.rgb(24, 31, 49), Color.rgb(18, 24, 39))
+                    AppSettings.cards(this)
                 ).apply {
                     cornerRadius = dp(17).toFloat()
                     setStroke(dp(1), Color.rgb(54, 57, 82))
