@@ -5,6 +5,7 @@ import android.content.Context
 object AppText {
     private val translations = mapOf(
         "English" to mapOf(
+            "МОНИТОРИНГ СОЕДИНЕНИЯ" to "CONNECTION MONITOR",
             "Настройки" to "Settings", "Язык интерфейса" to "Interface language",
             "Интервал обновления" to "Refresh interval", "Тема оформления" to "Appearance",
             "Выберите язык приложения" to "Choose the app language",
@@ -29,6 +30,7 @@ object AppText {
             "Понятно" to "OK"
         ),
         "Deutsch" to mapOf(
+            "МОНИТОРИНГ СОЕДИНЕНИЯ" to "VERBINDUNGSMONITOR",
             "Настройки" to "Einstellungen", "Язык интерфейса" to "Anzeigesprache",
             "Интервал обновления" to "Aktualisierungsintervall", "Тема оформления" to "Design",
             "Выберите язык приложения" to "App-Sprache auswählen",
@@ -53,6 +55,7 @@ object AppText {
             "Понятно" to "Verstanden"
         ),
         "Español" to mapOf(
+            "МОНИТОРИНГ СОЕДИНЕНИЯ" to "MONITOR DE CONEXIÓN",
             "Настройки" to "Ajustes", "Язык интерфейса" to "Idioma",
             "Интервал обновления" to "Intervalo de actualización", "Тема оформления" to "Tema",
             "Выберите язык приложения" to "Elige el idioma de la aplicación",
@@ -77,6 +80,7 @@ object AppText {
             "Понятно" to "Entendido"
         ),
         "Français" to mapOf(
+            "МОНИТОРИНГ СОЕДИНЕНИЯ" to "SURVEILLANCE DE CONNEXION",
             "Настройки" to "Paramètres", "Язык интерфейса" to "Langue",
             "Интервал обновления" to "Intervalle d’actualisation", "Тема оформления" to "Thème",
             "Выберите язык приложения" to "Choisissez la langue de l’application",
