@@ -67,20 +67,10 @@ class MainActivity : Activity() {
     private var running = false
     private var vpnCallbackRegistered = false
 
-    // Listen for VPN network appearing/disappearing while the app is open.
     private val vpnNetworkCallback = object : ConnectivityManager.NetworkCallback() {
-        override fun onAvailable(network: Network) {
-            main.post { if (::vpnStatus.isInitialized) updateVpnStatus() }
-        }
-
-        override fun onLost(network: Network) {
-            main.post { if (::vpnStatus.isInitialized) updateVpnStatus() }
-        }
-
-        override fun onCapabilitiesChanged(
-            network: Network,
-            networkCapabilities: NetworkCapabilities
-        ) {
+        override fun onAvailable(network: Network) { main.post { if (::vpnStatus.isInitialized) updateVpnStatus() } }
+        override fun onLost(network: Network) { main.post { if (::vpnStatus.isInitialized) updateVpnStatus() } }
+        override fun onCapabilitiesChanged(network: Network, networkCapabilities: NetworkCapabilities) {
             main.post { if (::vpnStatus.isInitialized) updateVpnStatus() }
         }
     }
@@ -98,7 +88,7 @@ class MainActivity : Activity() {
 
         val outer = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), dp(22), dp(20), dp(18))
+            setPadding(dp(16), dp(14), dp(16), dp(12))
             background = android.graphics.drawable.GradientDrawable(
                 android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
                 AppSettings.background(this@MainActivity)
@@ -107,29 +97,19 @@ class MainActivity : Activity() {
 
         ViewCompat.setOnApplyWindowInsetsListener(outer) { view, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            view.setPadding(dp(20), dp(22) + systemBars.top, dp(20), dp(18) + systemBars.bottom)
+            view.setPadding(dp(16), dp(14) + systemBars.top, dp(16), dp(12) + systemBars.bottom)
             insets
         }
 
-        val brandRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-
-        val brandMark = ImageView(this).apply {
-            setImageResource(R.drawable.logo_header)
-            scaleType = ImageView.ScaleType.FIT_CENTER
-        }
-        brandRow.addView(brandMark, LinearLayout.LayoutParams(dp(48), dp(48)).apply {
-            rightMargin = dp(12)
-        })
-
+        val brandRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        val brandMark = ImageView(this).apply { setImageResource(R.drawable.logo_header); scaleType = ImageView.ScaleType.FIT_CENTER }
+        brandRow.addView(brandMark, LinearLayout.LayoutParams(dp(42), dp(42)).apply { rightMargin = dp(10) })
         val brandText = TextView(this).apply {
             val label = SpannableString("SiteCheck")
             label.setSpan(ForegroundColorSpan(Color.rgb(226, 233, 245)), 0, 4, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             label.setSpan(ForegroundColorSpan(Color.rgb(255, 75, 91)), 4, 9, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             text = label
-            textSize = UiScale.sp(resources, 32f)
+            textSize = UiScale.sp(resources, 29f)
             typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
             letterSpacing = 0.015f
         }
@@ -138,18 +118,18 @@ class MainActivity : Activity() {
 
         val subtitle = TextView(this).apply {
             text = AppText.t(this@MainActivity, "МОНИТОРИНГ СОЕДИНЕНИЯ")
-            textSize = UiScale.sp(resources, 11f)
-            letterSpacing = 0.16f
+            textSize = UiScale.sp(resources, 10f)
+            letterSpacing = 0.14f
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             setTextColor(Color.rgb(151, 164, 190))
-            setPadding(dp(60), dp(1), 0, dp(18))
+            setPadding(dp(52), dp(1), 0, dp(12))
         }
         outer.addView(subtitle)
 
         vpnStatus = TextView(this).apply {
-            textSize = UiScale.sp(resources, 14f)
+            textSize = UiScale.sp(resources, 13f)
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
-            setPadding(0, 0, 0, dp(14))
+            setPadding(0, 0, 0, dp(9))
         }
         outer.addView(vpnStatus)
         updateVpnStatus()
@@ -157,17 +137,15 @@ class MainActivity : Activity() {
         checkButton = Button(this).apply {
             text = AppText.t(this@MainActivity, "Проверить")
             isAllCaps = false
-            textSize = UiScale.sp(resources, 16f)
+            textSize = UiScale.sp(resources, 14f)
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
             setTextColor(Color.WHITE)
             backgroundTintList = null
-            background = gradientRoundedBackground(
-                AppSettings.accent(this@MainActivity),
-                AppSettings.accent(this@MainActivity)[0], 20
-            )
-            setPadding(dp(18), dp(13), dp(18), dp(13))
-            minHeight = dp(46)
-            elevation = dp(5).toFloat()
+            background = gradientRoundedBackground(AppSettings.accent(this@MainActivity), AppSettings.accent(this@MainActivity)[0], 16)
+            setPadding(dp(14), dp(3), dp(14), dp(3))
+            minHeight = dp(38)
+            minimumHeight = dp(38)
+            elevation = dp(3).toFloat()
             stateListAnimator = null
             setOnClickListener { runChecks() }
         }
@@ -177,82 +155,57 @@ class MainActivity : Activity() {
         addSettingsButton(outer)
 
         val scroll = ScrollView(this)
-        content = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(0, dp(18), 0, dp(14))
-        }
+        content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(12), 0, dp(10)) }
         scroll.addView(content)
 
         swipeRefresh = SwipeRefreshLayout(this).apply {
             setColorSchemeColors(green, yellow)
-            setOnRefreshListener {
-                if (running) {
-                    isRefreshing = false
-                } else {
-                    runChecks()
-                }
-            }
+            setOnRefreshListener { if (running) isRefreshing = false else runChecks() }
             addView(scroll, -1, -1)
         }
         outer.addView(swipeRefresh, LinearLayout.LayoutParams(-1, 0, 1f))
 
-        val footerBlock = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-        }
+        val footerBlock = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         val footer = TextView(this).apply {
             text = AppText.t(this@MainActivity, "Время до первого HTTPS-ответа. Результат может зависеть от VPN и DNS.")
-            textSize = UiScale.sp(resources, 12f)
+            textSize = UiScale.sp(resources, 11f)
             gravity = Gravity.CENTER
             setTextColor(Color.rgb(164, 174, 195))
-            setPadding(dp(8), dp(12), dp(8), dp(10))
+            setPadding(dp(8), dp(8), dp(8), dp(7))
         }
         footerBlock.addView(footer)
-
         val supportButton = Button(this).apply {
             text = "❤️  " + AppText.t(this@MainActivity, "Поддержать разработчика")
             isAllCaps = false
-            textSize = UiScale.sp(resources, 16f)
+            textSize = UiScale.sp(resources, 15f)
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
             setTextColor(Color.WHITE)
             backgroundTintList = null
-            background = gradientRoundedBackground(
-                AppSettings.accent(this@MainActivity),
-                AppSettings.accent(this@MainActivity)[0], 20
-            )
-            setPadding(dp(18), dp(12), dp(18), dp(12))
-            minHeight = dp(56)
-            elevation = dp(5).toFloat()
+            background = gradientRoundedBackground(AppSettings.accent(this@MainActivity), AppSettings.accent(this@MainActivity)[0], 18)
+            setPadding(dp(14), dp(8), dp(14), dp(8))
+            minHeight = dp(48)
+            elevation = dp(3).toFloat()
             stateListAnimator = null
-            setOnClickListener {
-                startActivity(android.content.Intent(this@MainActivity, SupportActivity::class.java))
-            }
+            setOnClickListener { startActivity(android.content.Intent(this@MainActivity, SupportActivity::class.java)) }
         }
-        footerBlock.addView(supportButton, LinearLayout.LayoutParams(-1, -2).apply {
-            topMargin = dp(4)
-            bottomMargin = dp(8)
-        })
+        footerBlock.addView(supportButton, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(3); bottomMargin = dp(6) })
 
-        val authorRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-        }
+        val authorRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
         val footerLineLeft = View(this).apply { setBackgroundColor(Color.rgb(112, 31, 51)) }
         val author = TextView(this).apply {
             text = "BY LAPAT"
-            textSize = UiScale.sp(resources, 12f)
-            letterSpacing = 0.28f
+            textSize = UiScale.sp(resources, 11f)
+            letterSpacing = 0.26f
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
             setTextColor(Color.rgb(255, 75, 91))
             gravity = Gravity.CENTER
-            setPadding(dp(16), dp(4), dp(16), 0)
+            setPadding(dp(14), dp(3), dp(14), 0)
         }
         val footerLineRight = View(this).apply { setBackgroundColor(Color.rgb(112, 31, 51)) }
         authorRow.addView(footerLineLeft, LinearLayout.LayoutParams(0, dp(1), 1f))
         authorRow.addView(author)
         authorRow.addView(footerLineRight, LinearLayout.LayoutParams(0, dp(1), 1f))
-        footerBlock.addView(authorRow, LinearLayout.LayoutParams(-1, -2).apply {
-            topMargin = dp(8)
-        })
+        footerBlock.addView(authorRow, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
         outer.addView(footerBlock)
         setContentView(outer)
 
@@ -264,43 +217,26 @@ class MainActivity : Activity() {
         main.postDelayed(autoRefresh, AppSettings.intervalSeconds(this) * 1000L)
     }
 
-    override fun onStart() {
-        super.onStart()
-        registerVpnNetworkListener()
-    }
-
-    override fun onStop() {
-        main.removeCallbacks(autoRefresh)
-        unregisterVpnNetworkListener()
-        super.onStop()
-    }
+    override fun onStart() { super.onStart(); registerVpnNetworkListener() }
+    override fun onStop() { main.removeCallbacks(autoRefresh); unregisterVpnNetworkListener(); super.onStop() }
 
     private fun registerVpnNetworkListener() {
         if (vpnCallbackRegistered) return
         val cm = getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager
         try {
-            val request = NetworkRequest.Builder()
-                .addTransportType(NetworkCapabilities.TRANSPORT_VPN)
-                .removeCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
-                .build()
+            val request = NetworkRequest.Builder().addTransportType(NetworkCapabilities.TRANSPORT_VPN)
+                .removeCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN).build()
             cm.registerNetworkCallback(request, vpnNetworkCallback)
             vpnCallbackRegistered = true
             updateVpnStatus()
-        } catch (_: Exception) {
-            // Keep the last known status; onResume will retry the snapshot check.
-        }
+        } catch (_: Exception) { }
     }
 
     private fun unregisterVpnNetworkListener() {
         if (!vpnCallbackRegistered) return
         val cm = getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager
-        try {
-            cm.unregisterNetworkCallback(vpnNetworkCallback)
-        } catch (_: Exception) {
-            // The callback may already have been removed by the system.
-        } finally {
-            vpnCallbackRegistered = false
-        }
+        try { cm.unregisterNetworkCallback(vpnNetworkCallback) } catch (_: Exception) { }
+        finally { vpnCallbackRegistered = false }
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: android.content.Intent?) {
@@ -317,17 +253,11 @@ class MainActivity : Activity() {
 
     private fun updateVpnStatus() {
         val cm = getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager
-
-        // activeNetwork не всегда указывает на VPN-сеть при split tunneling.
-        // Проверяем все сети, известные Android, а затем дополнительно default network.
         val vpnAvailable = cm.allNetworks.any { network ->
-            cm.getNetworkCapabilities(network)
-                ?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true
+            cm.getNetworkCapabilities(network)?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true
         } || cm.activeNetwork?.let { network ->
-            cm.getNetworkCapabilities(network)
-                ?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true
+            cm.getNetworkCapabilities(network)?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true
         } == true
-
         if (vpnAvailable) {
             vpnStatus.text = AppText.t(this, "● VPN активен (обнаружен в Android)")
             vpnStatus.setTextColor(green)
@@ -351,68 +281,51 @@ class MainActivity : Activity() {
 
             BY LAPAT
         """.trimIndent()
-
-        AlertDialog.Builder(this)
-            .setTitle("О приложении SiteCheck")
-            .setMessage(message)
+        AlertDialog.Builder(this).setTitle("О приложении SiteCheck").setMessage(message)
             .setNeutralButton("Поддержать разработчика") { _, _ ->
-                startActivity(android.content.Intent(this, SupportActivity::class.java))
-            }
-            .setPositiveButton("Понятно", null)
-            .show()
+                startActivity(android.content.Intent(this@MainActivity, SupportActivity::class.java))
+            }.setPositiveButton("Понятно", null).show()
     }
 
     private fun addSiteRow(site: Site) {
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(8), dp(4), dp(8), dp(4))
+            setPadding(dp(7), dp(2), dp(7), dp(2))
             background = siteCardBackground()
-            elevation = dp(2).toFloat()
+            elevation = dp(1).toFloat()
         }
-
         val siteIcon = ImageView(this).apply {
             scaleType = ImageView.ScaleType.FIT_CENTER
-            // Clear any inherited tint so brand vector drawables keep their original colors.
             imageTintList = null
             clearColorFilter()
             setImageResource(siteIconResource(site))
             contentDescription = site.name + " icon"
         }
-        card.addView(siteIcon, LinearLayout.LayoutParams(dp(22), dp(22)).apply {
-            rightMargin = dp(7)
-        })
-
+        card.addView(siteIcon, LinearLayout.LayoutParams(dp(19), dp(19)).apply { rightMargin = dp(6) })
         val dot = View(this).apply {
             background = android.graphics.drawable.GradientDrawable().apply {
                 shape = android.graphics.drawable.GradientDrawable.OVAL
                 setColor(muted)
             }
         }
-        card.addView(dot, LinearLayout.LayoutParams(dp(7), dp(7)).apply {
-            rightMargin = dp(7)
-        })
-
+        card.addView(dot, LinearLayout.LayoutParams(dp(6), dp(6)).apply { rightMargin = dp(6) })
         val name = TextView(this).apply {
             text = site.name
-            textSize = UiScale.sp(resources, 13f)
+            textSize = UiScale.sp(resources, 12f)
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
             setTextColor(Color.WHITE)
         }
         card.addView(name, LinearLayout.LayoutParams(0, -2, 1f))
-
         val status = TextView(this).apply {
             text = AppText.t(this@MainActivity, "Проверка...")
-            textSize = UiScale.sp(resources, 13f)
+            textSize = UiScale.sp(resources, 12f)
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
             setTextColor(yellow)
             gravity = Gravity.END or Gravity.CENTER_VERTICAL
         }
         card.addView(status)
-        content.addView(card, LinearLayout.LayoutParams(-1, -2).apply {
-            bottomMargin = dp(4)
-        })
-
+        content.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(3) })
         rows[site.host] = status
         dots[site.host] = dot
         iconViews[site.host] = siteIcon
@@ -422,68 +335,56 @@ class MainActivity : Activity() {
         val button = Button(this).apply {
             text = "🌍  " + AppText.t(this@MainActivity, "Пинг до серверов стран мира")
             isAllCaps = false
-            textSize = UiScale.sp(resources, 15f)
+            textSize = UiScale.sp(resources, 13f)
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
             setTextColor(Color.WHITE)
             backgroundTintList = null
-            background = gradientRoundedBackground(
-                intArrayOf(Color.rgb(118, 34, 79), Color.rgb(67, 37, 91)),
-                Color.rgb(210, 77, 128), 20
-            )
-            setPadding(dp(12), dp(6), dp(12), dp(6))
-            minHeight = dp(58)
-            elevation = dp(4).toFloat()
+            background = gradientRoundedBackground(intArrayOf(Color.rgb(118, 34, 79), Color.rgb(67, 37, 91)), Color.rgb(210, 77, 128), 16)
+            setPadding(dp(10), dp(2), dp(10), dp(2))
+            minHeight = dp(42)
+            minimumHeight = dp(42)
+            elevation = dp(3).toFloat()
             stateListAnimator = null
-            setOnClickListener {
-                startActivity(android.content.Intent(this@MainActivity, CountryPingActivity::class.java))
-            }
+            setOnClickListener { startActivity(android.content.Intent(this@MainActivity, CountryPingActivity::class.java)) }
         }
-        parent.addView(button, LinearLayout.LayoutParams(-1, -2).apply {
-            topMargin = dp(5)
-        })
+        parent.addView(button, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
     }
-
 
     private fun addVpnDiagnosticsButton(parent: LinearLayout) {
         val button = Button(this).apply {
             text = "🛡  " + AppText.t(this@MainActivity, "VPN-диагностика")
             isAllCaps = false
-            textSize = UiScale.sp(resources, 15f)
+            textSize = UiScale.sp(resources, 13f)
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
             setTextColor(Color.WHITE)
             backgroundTintList = null
-            background = gradientRoundedBackground(
-                intArrayOf(Color.rgb(37, 87, 112), Color.rgb(35, 53, 91)),
-                Color.rgb(73, 142, 177), 20
-            )
-            setPadding(dp(12), dp(6), dp(12), dp(6))
-            minHeight = dp(58)
-            elevation = dp(4).toFloat()
+            background = gradientRoundedBackground(intArrayOf(Color.rgb(37, 87, 112), Color.rgb(35, 53, 91)), Color.rgb(73, 142, 177), 16)
+            setPadding(dp(10), dp(2), dp(10), dp(2))
+            minHeight = dp(42)
+            minimumHeight = dp(42)
+            elevation = dp(3).toFloat()
             stateListAnimator = null
-            setOnClickListener {
-                startActivity(android.content.Intent(this@MainActivity, VpnDiagnosticsActivity::class.java))
-            }
+            setOnClickListener { startActivity(android.content.Intent(this@MainActivity, VpnDiagnosticsActivity::class.java)) }
         }
-        parent.addView(button, LinearLayout.LayoutParams(-1, -2).apply {
-            topMargin = dp(10)
-        })
+        parent.addView(button, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
     }
 
     private fun addSettingsButton(parent: LinearLayout) {
         val button = Button(this).apply {
             text = "⚙  " + AppText.t(this@MainActivity, "Настройки")
             isAllCaps = false
-            textSize = UiScale.sp(resources, 14f)
+            textSize = UiScale.sp(resources, 13f)
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.WHITE)
             backgroundTintList = null
-            background = outlinedRoundedBackground(Color.rgb(13, 18, 31), Color.rgb(94, 105, 145), 16)
-            setPadding(dp(12), dp(6), dp(12), dp(6))
-            minHeight = dp(36)
+            background = outlinedRoundedBackground(Color.rgb(13, 18, 31), Color.rgb(94, 105, 145), 14)
+            setPadding(dp(10), dp(1), dp(10), dp(1))
+            minHeight = dp(32)
+            minimumHeight = dp(32)
             stateListAnimator = null
             setOnClickListener { startActivityForResult(android.content.Intent(this@MainActivity, SettingsActivity::class.java), 41) }
         }
-        parent.addView(button, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(5) })
+        parent.addView(button, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
     }
 
     private val autoRefresh = object : Runnable {
@@ -494,51 +395,43 @@ class MainActivity : Activity() {
             }
         }
     }
+
     private fun addAboutSection(parent: LinearLayout) {
         val infoButton = Button(this).apply {
             text = "ⓘ  " + AppText.t(this@MainActivity, "О приложении")
             isAllCaps = false
-            textSize = UiScale.sp(resources, 14f)
+            textSize = UiScale.sp(resources, 13f)
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
             setTextColor(Color.rgb(226, 233, 245))
             backgroundTintList = null
-            background = outlinedRoundedBackground(Color.rgb(13, 18, 31), Color.rgb(94, 105, 145), 18)
-            setPadding(dp(16), dp(9), dp(16), dp(9))
-            minHeight = dp(48)
-            elevation = dp(2).toFloat()
+            background = outlinedRoundedBackground(Color.rgb(13, 18, 31), Color.rgb(94, 105, 145), 16)
+            setPadding(dp(14), dp(6), dp(14), dp(6))
+            minHeight = dp(40)
+            elevation = dp(1).toFloat()
             stateListAnimator = null
             setOnClickListener { showAboutDialog() }
         }
-        parent.addView(infoButton, LinearLayout.LayoutParams(-1, -2).apply {
-            topMargin = dp(10)
-            bottomMargin = dp(2)
-        })
+        parent.addView(infoButton, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(7); bottomMargin = dp(1) })
         val hint = TextView(this).apply {
             text = AppText.t(this@MainActivity, "Прочтите перед использованием!")
-            textSize = UiScale.sp(resources, 10f)
+            textSize = UiScale.sp(resources, 9f)
             letterSpacing = 0.02f
             setTextColor(Color.rgb(142, 155, 178))
             gravity = Gravity.CENTER
-            setPadding(dp(4), dp(2), dp(4), dp(8))
+            setPadding(dp(4), dp(1), dp(4), dp(5))
         }
         parent.addView(hint)
     }
 
-    // Icons are always bundled in the APK. Cached online versions are applied when available.
-    // Refresh successful icons every 7 days; retry failed updates after 1 hour.
     private fun loadCachedAndRefreshIcons() {
         val prefs = getSharedPreferences("site_icon_updates", MODE_PRIVATE)
         val cacheDir = File(filesDir, "site-icons").apply { mkdirs() }
-
         sites.forEach { site ->
             val cached = File(cacheDir, "${site.host.replace('.', '_')}.png")
             if (cached.isFile) {
                 val bitmap = BitmapFactory.decodeFile(cached.absolutePath)
-                if (bitmap != null) {
-                    iconViews[site.host]?.setImageDrawable(BitmapDrawable(resources, bitmap))
-                }
+                if (bitmap != null) iconViews[site.host]?.setImageDrawable(BitmapDrawable(resources, bitmap))
             }
-
             val lastAttempt = prefs.getLong("attempt_${site.host}", 0L)
             val retryDelay = if (cached.exists()) TimeUnit.DAYS.toMillis(7) else TimeUnit.HOURS.toMillis(1)
             if (System.currentTimeMillis() - lastAttempt >= retryDelay) {
@@ -552,18 +445,10 @@ class MainActivity : Activity() {
                                 bitmap.compress(Bitmap.CompressFormat.PNG, 100, output)
                                 output.flush()
                             }
-                            if (temp.renameTo(target)) {
-                                main.post {
-                                    if (!isFinishing && !isDestroyed) {
-                                        iconViews[site.host]?.setImageDrawable(BitmapDrawable(resources, bitmap))
-                                    }
-                                }
-                            } else {
-                                temp.delete()
-                            }
-                        } catch (_: Exception) {
-                            temp.delete()
-                        }
+                            if (temp.renameTo(target)) main.post {
+                                if (!isFinishing && !isDestroyed) iconViews[site.host]?.setImageDrawable(BitmapDrawable(resources, bitmap))
+                            } else temp.delete()
+                        } catch (_: Exception) { temp.delete() }
                     }
                     prefs.edit().putLong("attempt_${site.host}", System.currentTimeMillis()).apply()
                 }
@@ -572,33 +457,21 @@ class MainActivity : Activity() {
     }
 
     private fun downloadServiceIcon(host: String): Bitmap? {
-        val urls = listOf(
-            "https://$host/favicon.ico",
-            "https://www.google.com/s2/favicons?domain_url=https%3A%2F%2F$host&sz=128"
-        )
+        val urls = listOf("https://$host/favicon.ico", "https://www.google.com/s2/favicons?domain_url=https%3A%2F%2F$host&sz=128")
         for (address in urls) {
             var connection: HttpURLConnection? = null
             try {
                 connection = (URL(address).openConnection() as HttpURLConnection).apply {
-                    connectTimeout = 7000
-                    readTimeout = 7000
-                    instanceFollowRedirects = true
-                    useCaches = false
+                    connectTimeout = 7000; readTimeout = 7000; instanceFollowRedirects = true; useCaches = false
                     setRequestProperty("User-Agent", "SiteCheck-Android/1.0")
                     setRequestProperty("Accept", "image/avif,image/webp,image/png,image/*,*/*;q=0.8")
                 }
                 if (connection.responseCode !in 200..299) continue
-                val bytes = connection.inputStream.use { input ->
-                    val data = input.readBytes()
-                    if (data.size > 512 * 1024) null else data
-                } ?: continue
+                val bytes = connection.inputStream.use { input -> val data = input.readBytes(); if (data.size > 512 * 1024) null else data } ?: continue
                 val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
                 if (bitmap != null && bitmap.width > 0 && bitmap.height > 0) return bitmap
             } catch (_: Exception) {
-                // Keep the APK-bundled icon if the service or network is unavailable.
-            } finally {
-                connection?.disconnect()
-            }
+            } finally { connection?.disconnect() }
         }
         return null
     }
@@ -614,44 +487,35 @@ class MainActivity : Activity() {
         "claude.ai" -> R.drawable.ic_anthropic
         else -> R.drawable.ic_google
     }
+
     private fun runChecks() {
         if (running) return
         running = true
         checkButton.isEnabled = false
         checkButton.text = AppText.t(this@MainActivity, "Проверка...")
-
         sites.forEach { site ->
-            rows[site.host]?.apply {
-                text = AppText.t(this@MainActivity, "Проверка...")
-                setTextColor(yellow)
-            }
+            rows[site.host]?.apply { text = AppText.t(this@MainActivity, "Проверка..."); setTextColor(yellow) }
             setDotColor(site.host, yellow)
         }
-
         val pending = AtomicInteger(sites.size)
         sites.forEach { site ->
             val completed = AtomicBoolean(false)
             lateinit var worker: Future<*>
-
             val timeout = timeoutExecutor.schedule({
                 main.post {
                     if (completed.compareAndSet(false, true)) {
-                        // Stop this site's request after the 15-second limit.
                         worker.cancel(true)
                         showResult(site.host, Result(null, false))
                         finishOneCheck(pending)
                     }
                 }
             }, 15, TimeUnit.SECONDS)
-
             worker = executor.submit {
                 val result = check(site.host)
                 main.post {
                     if (isFinishing || isDestroyed) return@post
                     if (completed.compareAndSet(false, true)) {
-                        timeout.cancel(false)
-                        showResult(site.host, result)
-                        finishOneCheck(pending)
+                        timeout.cancel(false); showResult(site.host, result); finishOneCheck(pending)
                     }
                 }
             }
@@ -667,39 +531,22 @@ class MainActivity : Activity() {
         }
     }
 
-    /*
-     * Uses HTTPS GET instead of HEAD because some sites/CDNs do not handle
-     * HEAD consistently. Timing is connect + time to first response/body byte,
-     * not an ICMP ping.
-     */
     private fun check(host: String): Result {
         var connection: HttpURLConnection? = null
         return try {
             connection = (URL("https://$host/").openConnection() as HttpURLConnection).apply {
-                requestMethod = "GET"
-                connectTimeout = 14000
-                readTimeout = 14000
-                instanceFollowRedirects = true
-                useCaches = false
-                setRequestProperty("User-Agent", "SiteCheck-Android/1.0")
-                setRequestProperty("Accept", "text/html,*/*")
+                requestMethod = "GET"; connectTimeout = 14000; readTimeout = 14000; instanceFollowRedirects = true; useCaches = false
+                setRequestProperty("User-Agent", "SiteCheck-Android/1.0"); setRequestProperty("Accept", "text/html,*/*")
             }
-
             val start = System.nanoTime()
             connection.connect()
             val code = connection.responseCode
             val stream = if (code >= 400) connection.errorStream else connection.inputStream
-            stream?.use { input ->
-                val buffer = ByteArray(256)
-                input.read(buffer)
-            }
+            stream?.use { input -> input.read(ByteArray(256)) }
             val elapsed = (System.nanoTime() - start) / 1_000_000
             Result(elapsed, code in 200..499)
-        } catch (_: Exception) {
-            Result(null, false)
-        } finally {
-            connection?.disconnect()
-        }
+        } catch (_: Exception) { Result(null, false) }
+        finally { connection?.disconnect() }
     }
 
     private fun showResult(host: String, result: Result) {
@@ -710,74 +557,41 @@ class MainActivity : Activity() {
             result.ping < 250 -> yellow
             else -> red
         }
-
-        view.text = if (result.reachable && result.ping != null) {
-            "${result.ping} мс"
-        } else {
-            AppText.t(this@MainActivity, "Нет связи")
-        }
+        view.text = if (result.reachable && result.ping != null) "${result.ping} мс" else AppText.t(this@MainActivity, "Нет связи")
         view.setTextColor(color)
         setDotColor(host, color)
     }
 
     private fun setDotColor(host: String, color: Int) {
-        dots[host]?.background = android.graphics.drawable.GradientDrawable().apply {
-            shape = android.graphics.drawable.GradientDrawable.OVAL
-            setColor(color)
-        }
+        dots[host]?.background = android.graphics.drawable.GradientDrawable().apply { shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(color) }
     }
 
     private fun siteCardBackground(): android.graphics.drawable.GradientDrawable {
-        return android.graphics.drawable.GradientDrawable(
-            android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
-            AppSettings.cards(this)
-        ).apply {
-            cornerRadius = dp(13).toFloat()
-            setStroke(dp(1), Color.rgb(54, 57, 82))
+        return android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT, AppSettings.cards(this)).apply {
+            cornerRadius = dp(11).toFloat(); setStroke(dp(1), Color.rgb(54, 57, 82))
         }
     }
 
-    private fun gradientRoundedBackground(
-        colors: IntArray,
-        strokeColor: Int,
-        radiusDp: Int
-    ): android.graphics.drawable.GradientDrawable {
-        return android.graphics.drawable.GradientDrawable(
-            android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
-            colors
-        ).apply {
-            cornerRadius = dp(radiusDp).toFloat()
-            setStroke(dp(1), strokeColor)
+    private fun gradientRoundedBackground(colors: IntArray, strokeColor: Int, radiusDp: Int): android.graphics.drawable.GradientDrawable {
+        return android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT, colors).apply {
+            cornerRadius = dp(radiusDp).toFloat(); setStroke(dp(1), strokeColor)
         }
     }
 
     private fun roundedBackground(color: Int, radiusDp: Int): android.graphics.drawable.GradientDrawable {
-        return android.graphics.drawable.GradientDrawable().apply {
-            shape = android.graphics.drawable.GradientDrawable.RECTANGLE
-            setColor(color)
-            cornerRadius = dp(radiusDp).toFloat()
-        }
+        return android.graphics.drawable.GradientDrawable().apply { shape = android.graphics.drawable.GradientDrawable.RECTANGLE; setColor(color); cornerRadius = dp(radiusDp).toFloat() }
     }
 
-    private fun outlinedRoundedBackground(
-        fillColor: Int,
-        strokeColor: Int,
-        radiusDp: Int
-    ): android.graphics.drawable.GradientDrawable {
+    private fun outlinedRoundedBackground(fillColor: Int, strokeColor: Int, radiusDp: Int): android.graphics.drawable.GradientDrawable {
         return android.graphics.drawable.GradientDrawable().apply {
-            shape = android.graphics.drawable.GradientDrawable.RECTANGLE
-            setColor(fillColor)
-            cornerRadius = dp(radiusDp).toFloat()
-            setStroke(dp(1), strokeColor)
+            shape = android.graphics.drawable.GradientDrawable.RECTANGLE; setColor(fillColor); cornerRadius = dp(radiusDp).toFloat(); setStroke(dp(1), strokeColor)
         }
     }
 
     private fun dp(v: Int): Int = UiScale.dp(resources, v)
 
     override fun onDestroy() {
-        executor.shutdownNow()
-        timeoutExecutor.shutdownNow()
-        iconExecutor.shutdownNow()
+        executor.shutdownNow(); timeoutExecutor.shutdownNow(); iconExecutor.shutdownNow()
         super.onDestroy()
     }
 }
