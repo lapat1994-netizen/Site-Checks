@@ -70,7 +70,7 @@ class VpnDiagnosticsActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(18), dp(18), dp(18), dp(14))
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                AppSettings.background(this))
+                AppSettings.background(this@VpnDiagnosticsActivity))
         }
         ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -323,8 +323,8 @@ class VpnDiagnosticsActivity : Activity() {
         text = label; isAllCaps = false; textSize = 14f; typeface = Typeface.DEFAULT_BOLD
         setTextColor(Color.WHITE); backgroundTintList = null
         background = if (primary) GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-            AppSettings.accent(this)).apply {
-            cornerRadius = dp(18).toFloat(); setStroke(dp(1), AppSettings.accent(this)[0])
+            AppSettings.accent(this@VpnDiagnosticsActivity)).apply {
+            cornerRadius = dp(18).toFloat(); setStroke(dp(1), AppSettings.accent(this@VpnDiagnosticsActivity)[0])
         } else GradientDrawable().apply {
             setColor(Color.rgb(13, 18, 31)); cornerRadius = dp(16).toFloat()
             setStroke(dp(1), Color.rgb(94, 105, 145))
