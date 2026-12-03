@@ -101,65 +101,125 @@ class MainActivity : Activity() {
             insets
         }
 
-        val brandRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        val brandMark = ImageView(this).apply { setImageResource(R.drawable.logo_header); scaleType = ImageView.ScaleType.FIT_CENTER }
+        val brandRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val brandMark = ImageView(this).apply {
+            setImageResource(R.drawable.logo_header)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+        }
         brandRow.addView(brandMark, LinearLayout.LayoutParams(dp(42), dp(42)).apply { rightMargin = dp(10) })
         val brandText = TextView(this).apply {
             val label = SpannableString("SiteCheck")
             label.setSpan(ForegroundColorSpan(Color.rgb(226, 233, 245)), 0, 4, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            label.setSpan(ForegroundColorSpan(Color.rgb(255, 75, 91)), 4, 9, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            label.setSpan(ForegroundColorSpan(Color.rgb(255, 55, 78)), 4, 9, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             text = label
-            textSize = UiScale.sp(resources, 29f)
+            textSize = UiScale.sp(resources, 28f)
             typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
             letterSpacing = 0.015f
         }
-        brandRow.addView(brandText)
+        brandRow.addView(brandText, LinearLayout.LayoutParams(0, -2, 1f))
+        val settingsIcon = TextView(this).apply {
+            text = "⚙"
+            textSize = UiScale.sp(resources, 25f)
+            gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+            background = outlinedRoundedBackground(Color.rgb(30, 13, 21), Color.rgb(145, 35, 57), 14)
+            setOnClickListener { startActivityForResult(android.content.Intent(this@MainActivity, SettingsActivity::class.java), 41) }
+        }
+        brandRow.addView(settingsIcon, LinearLayout.LayoutParams(dp(46), dp(42)))
         outer.addView(brandRow)
 
         val subtitle = TextView(this).apply {
-            text = AppText.t(this@MainActivity, "МОНИТОРИНГ СОЕДИНЕНИЯ")
+            text = "МОНИТОРИНГ СОЕДИНЕНИЯ"
             textSize = UiScale.sp(resources, 10f)
             letterSpacing = 0.14f
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             setTextColor(Color.rgb(151, 164, 190))
-            setPadding(dp(52), dp(1), 0, dp(12))
+            setPadding(dp(52), dp(1), 0, dp(10))
         }
         outer.addView(subtitle)
 
         vpnStatus = TextView(this).apply {
-            textSize = UiScale.sp(resources, 13f)
+            textSize = UiScale.sp(resources, 12f)
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
-            setPadding(0, 0, 0, dp(9))
+            setPadding(dp(2), 0, 0, dp(4))
         }
-        outer.addView(vpnStatus)
         updateVpnStatus()
 
+        val scroll = ScrollView(this)
+        content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, dp(8), 0, dp(10))
+        }
+        scroll.addView(content)
+
+        val servicesTitle = TextView(this).apply {
+            text = "Связь с сервисами"
+            textSize = UiScale.sp(resources, 20f)
+            typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
+            setTextColor(Color.WHITE)
+            setPadding(dp(2), dp(2), 0, dp(3))
+        }
+        content.addView(servicesTitle)
+        val servicesHint = TextView(this).apply {
+            text = "Проверка доступности популярных сервисов"
+            textSize = UiScale.sp(resources, 11f)
+            setTextColor(Color.rgb(164, 174, 195))
+            setPadding(dp(2), 0, 0, dp(10))
+        }
+        content.addView(servicesHint)
+
+        val servicesPanel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(10), dp(10), dp(10), dp(8))
+            background = android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(39, 17, 27), Color.rgb(24, 17, 25), Color.rgb(17, 17, 23))
+            ).apply {
+                cornerRadius = dp(20).toFloat()
+                setStroke(dp(1), Color.rgb(111, 35, 55))
+            }
+            elevation = dp(3).toFloat()
+        }
+        content.addView(servicesPanel, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
+
+        val serviceRows = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        servicesPanel.addView(serviceRows)
+        sites.forEach { addSiteRow(it, serviceRows) }
+
         checkButton = Button(this).apply {
-            text = AppText.t(this@MainActivity, "Проверить")
+            text = "⟳  Проверить снова"
             isAllCaps = false
             textSize = UiScale.sp(resources, 14f)
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
             setTextColor(Color.WHITE)
             backgroundTintList = null
-            background = gradientRoundedBackground(AppSettings.accent(this@MainActivity), AppSettings.accent(this@MainActivity)[0], 16)
+            background = gradientRoundedBackground(intArrayOf(Color.rgb(235, 32, 65), Color.rgb(151, 12, 42)), Color.rgb(255, 73, 96), 15)
             setPadding(dp(14), dp(3), dp(14), dp(3))
-            minHeight = dp(38)
-            minimumHeight = dp(38)
-            elevation = dp(3).toFloat()
+            minHeight = dp(44)
+            minimumHeight = dp(44)
+            elevation = dp(2).toFloat()
             stateListAnimator = null
             setOnClickListener { runChecks() }
         }
-        outer.addView(checkButton)
-        addWorldPingButton(outer)
-        addVpnDiagnosticsButton(outer)
-        addSettingsButton(outer)
+        servicesPanel.addView(checkButton, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
 
-        val scroll = ScrollView(this)
-        content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(12), 0, dp(10)) }
-        scroll.addView(content)
+        val featureRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        content.addView(featureRow, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
+        addFeatureCard(featureRow, "🌍", "Страны мира", "Пинг и доступность", true) {
+            startActivity(android.content.Intent(this@MainActivity, CountryPingActivity::class.java))
+        }
+        addFeatureCard(featureRow, "🛡", "VPN-диагностика", "Проверка подключения", false) {
+            startActivity(android.content.Intent(this@MainActivity, VpnDiagnosticsActivity::class.java))
+        }
 
         swipeRefresh = SwipeRefreshLayout(this).apply {
-            setColorSchemeColors(green, yellow)
+            setColorSchemeColors(Color.rgb(255, 55, 78), green)
             setOnRefreshListener { if (running) isRefreshing = false else runChecks() }
             addView(scroll, -1, -1)
         }
@@ -167,49 +227,30 @@ class MainActivity : Activity() {
 
         val footerBlock = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         val footer = TextView(this).apply {
-            text = AppText.t(this@MainActivity, "Время до первого HTTPS-ответа. Результат может зависеть от VPN и DNS.")
-            textSize = UiScale.sp(resources, 11f)
+            text = "Потяните вниз для обновления"
+            textSize = UiScale.sp(resources, 10f)
             gravity = Gravity.CENTER
             setTextColor(Color.rgb(164, 174, 195))
-            setPadding(dp(8), dp(8), dp(8), dp(7))
+            setPadding(dp(8), dp(5), dp(8), dp(4))
         }
         footerBlock.addView(footer)
         val supportButton = Button(this).apply {
-            text = "❤️  " + AppText.t(this@MainActivity, "Поддержать разработчика")
+            text = "♥  Поддержать разработчика"
             isAllCaps = false
-            textSize = UiScale.sp(resources, 15f)
+            textSize = UiScale.sp(resources, 13f)
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
             setTextColor(Color.WHITE)
             backgroundTintList = null
-            background = gradientRoundedBackground(AppSettings.accent(this@MainActivity), AppSettings.accent(this@MainActivity)[0], 18)
-            setPadding(dp(14), dp(8), dp(14), dp(8))
-            minHeight = dp(48)
-            elevation = dp(3).toFloat()
+            background = gradientRoundedBackground(intArrayOf(Color.rgb(83, 18, 37), Color.rgb(48, 17, 30)), Color.rgb(132, 35, 57), 14)
+            setPadding(dp(12), dp(4), dp(12), dp(4))
+            minHeight = dp(40)
             stateListAnimator = null
             setOnClickListener { startActivity(android.content.Intent(this@MainActivity, SupportActivity::class.java)) }
         }
-        footerBlock.addView(supportButton, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(3); bottomMargin = dp(6) })
-
-        val authorRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
-        val footerLineLeft = View(this).apply { setBackgroundColor(Color.rgb(112, 31, 51)) }
-        val author = TextView(this).apply {
-            text = "BY LAPAT"
-            textSize = UiScale.sp(resources, 11f)
-            letterSpacing = 0.26f
-            typeface = Typeface.create("sans-serif", Typeface.BOLD)
-            setTextColor(Color.rgb(255, 75, 91))
-            gravity = Gravity.CENTER
-            setPadding(dp(14), dp(3), dp(14), 0)
-        }
-        val footerLineRight = View(this).apply { setBackgroundColor(Color.rgb(112, 31, 51)) }
-        authorRow.addView(footerLineLeft, LinearLayout.LayoutParams(0, dp(1), 1f))
-        authorRow.addView(author)
-        authorRow.addView(footerLineRight, LinearLayout.LayoutParams(0, dp(1), 1f))
-        footerBlock.addView(authorRow, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
+        footerBlock.addView(supportButton, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(4) })
         outer.addView(footerBlock)
         setContentView(outer)
 
-        sites.forEach { addSiteRow(it) }
         loadCachedAndRefreshIcons()
         addAboutSection(footerBlock)
         runChecks()
@@ -287,7 +328,51 @@ class MainActivity : Activity() {
             }.setPositiveButton("Понятно", null).show()
     }
 
-    private fun addSiteRow(site: Site) {
+    private fun addFeatureCard(parent: LinearLayout, icon: String, title: String, subtitle: String, redTone: Boolean, action: () -> Unit) {
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(8), dp(15), dp(8), dp(15))
+            background = android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                if (redTone) intArrayOf(Color.rgb(75, 20, 39), Color.rgb(35, 18, 30))
+                else intArrayOf(Color.rgb(48, 25, 36), Color.rgb(27, 20, 29))
+            ).apply {
+                cornerRadius = dp(18).toFloat()
+                setStroke(dp(1), if (redTone) Color.rgb(174, 43, 68) else Color.rgb(112, 48, 66))
+            }
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { action() }
+        }
+        val symbol = TextView(this).apply {
+            text = icon
+            textSize = UiScale.sp(resources, 25f)
+            gravity = Gravity.CENTER
+        }
+        card.addView(symbol)
+        val heading = TextView(this).apply {
+            text = title
+            textSize = UiScale.sp(resources, 13f)
+            typeface = Typeface.create("sans-serif-bold", Typeface.BOLD)
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER
+            setPadding(0, dp(7), 0, dp(3))
+        }
+        card.addView(heading)
+        val detail = TextView(this).apply {
+            text = subtitle
+            textSize = UiScale.sp(resources, 10f)
+            setTextColor(Color.rgb(190, 174, 184))
+            gravity = Gravity.CENTER
+        }
+        card.addView(detail)
+        parent.addView(card, LinearLayout.LayoutParams(0, dp(126), 1f).apply {
+            if (redTone) rightMargin = dp(6) else leftMargin = dp(6)
+        })
+    }
+
+    private fun addSiteRow(site: Site, parent: LinearLayout = content) {
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -325,7 +410,7 @@ class MainActivity : Activity() {
             gravity = Gravity.END or Gravity.CENTER_VERTICAL
         }
         card.addView(status)
-        content.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(3) })
+        parent.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(5) })
         rows[site.host] = status
         dots[site.host] = dot
         iconViews[site.host] = siteIcon
@@ -333,7 +418,7 @@ class MainActivity : Activity() {
 
     private fun addWorldPingButton(parent: LinearLayout) {
         val button = Button(this).apply {
-            text = "🌍  " + AppText.t(this@MainActivity, "Пинг до серверов стран мира")
+            text = "🌍  " + AppText.t(this@MainActivity, "Пинг стран мира")
             isAllCaps = false
             textSize = UiScale.sp(resources, 13f)
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
