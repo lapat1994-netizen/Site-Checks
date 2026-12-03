@@ -101,7 +101,7 @@ class MainActivity : Activity() {
             setPadding(dp(20), dp(22), dp(20), dp(18))
             background = android.graphics.drawable.GradientDrawable(
                 android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-                if (AppSettings.theme(this) == "Синяя") intArrayOf(Color.rgb(5, 14, 28), Color.rgb(12, 31, 52), Color.rgb(7, 17, 32)) else intArrayOf(Color.rgb(7, 11, 21), Color.rgb(16, 22, 38), Color.rgb(9, 13, 24))
+                AppSettings.background(this@MainActivity)
             )
         }
 
@@ -162,8 +162,8 @@ class MainActivity : Activity() {
             setTextColor(Color.WHITE)
             backgroundTintList = null
             background = gradientRoundedBackground(
-                intArrayOf(Color.rgb(255, 43, 76), Color.rgb(190, 0, 43)),
-                Color.rgb(255, 73, 102), 20
+                AppSettings.accent(this),
+                AppSettings.accent(this)[0], 20
             )
             setPadding(dp(18), dp(13), dp(18), dp(13))
             minHeight = dp(58)
@@ -216,8 +216,8 @@ class MainActivity : Activity() {
             setTextColor(Color.WHITE)
             backgroundTintList = null
             background = gradientRoundedBackground(
-                intArrayOf(Color.rgb(255, 67, 91), Color.rgb(178, 0, 48)),
-                Color.rgb(255, 112, 130), 20
+                AppSettings.accent(this),
+                AppSettings.accent(this)[0], 20
             )
             setPadding(dp(18), dp(12), dp(18), dp(12))
             minHeight = dp(56)
@@ -503,7 +503,7 @@ class MainActivity : Activity() {
                             }.setNegativeButton("Отмена", null).show()
                     }
                     1 -> {
-                        val values = arrayOf("Красная", "Синяя")
+                        val values = AppSettings.themes
                         val selected = values.indexOf(AppSettings.theme(this)).coerceAtLeast(0)
                         AlertDialog.Builder(this).setTitle("Тема оформления")
                             .setSingleChoiceItems(values, selected) { dialog, index ->
@@ -513,14 +513,13 @@ class MainActivity : Activity() {
                             }.setNegativeButton("Отмена", null).show()
                     }
                     2 -> {
-                        val values = arrayOf("Русский", "English", "Deutsch")
+                        val values = AppSettings.languages
                         val selected = values.indexOf(AppSettings.language(this)).coerceAtLeast(0)
                         AlertDialog.Builder(this).setTitle("Язык интерфейса")
                             .setSingleChoiceItems(values, selected) { dialog, index ->
                                 AppSettings.setLanguage(this, values[index])
                                 dialog.dismiss()
-                                AlertDialog.Builder(this).setMessage("Выбор сохранён. Полный перевод экранов будет добавлен отдельно.")
-                                    .setPositiveButton("Понятно", null).show()
+                                recreate()
                             }.setNegativeButton("Отмена", null).show()
                     }
                 }
@@ -771,7 +770,7 @@ class MainActivity : Activity() {
     private fun siteCardBackground(): android.graphics.drawable.GradientDrawable {
         return android.graphics.drawable.GradientDrawable(
             android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
-            intArrayOf(Color.rgb(32, 29, 45), Color.rgb(24, 31, 49), Color.rgb(18, 24, 39))
+            AppSettings.cards(this)
         ).apply {
             cornerRadius = dp(19).toFloat()
             setStroke(dp(1), Color.rgb(54, 57, 82))
