@@ -79,11 +79,11 @@ class VpnDiagnosticsActivity : Activity() {
         }
         val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         top.addView(TextView(this).apply {
-            text = "‹"; textSize = 36f; setTextColor(Color.WHITE); gravity = Gravity.CENTER
+            text = "‹"; textSize = UiScale.sp(resources, 36f); setTextColor(Color.WHITE); gravity = Gravity.CENTER
             setOnClickListener { finish() }
         }, LinearLayout.LayoutParams(dp(42), dp(48)))
         top.addView(TextView(this).apply {
-            text = "VPN-диагностика"; textSize = 23f
+            text = "VPN-диагностика"; textSize = UiScale.sp(resources, 23f)
             typeface = Typeface.create("sans-serif-black", Typeface.BOLD); setTextColor(Color.WHITE)
         })
         root.addView(top)
@@ -98,21 +98,21 @@ class VpnDiagnosticsActivity : Activity() {
         country = metric(body, "Страна выхода по IP")
         latency = metric(body, "Время HTTPS-ответа")
         stability = metric(body, "Стабильность")
-        note = TextView(this).apply { text = "Результаты появятся после проверки."; textSize = 12f; setTextColor(muted); setPadding(dp(4), dp(8), dp(4), dp(12)) }
+        note = TextView(this).apply { text = "Результаты появятся после проверки."; textSize = UiScale.sp(resources, 12f); setTextColor(muted); setPadding(dp(4), dp(8), dp(4), dp(12)) }
         body.addView(note)
         check = button("Проверить VPN", true) { runCheck() }
         body.addView(check, fullWidth())
         body.addView(TextView(this).apply {
-            text = "Сравнение соединений"; textSize = 18f
+            text = "Сравнение соединений"; textSize = UiScale.sp(resources, 18f)
             typeface = Typeface.DEFAULT_BOLD; setTextColor(Color.WHITE); setPadding(dp(3), dp(20), dp(3), dp(8))
         })
         body.addView(TextView(this).apply {
             text = "Сначала проверьте соединение без VPN и сохраните результат. Затем включите VPN, повторите проверку и сохраните второй результат. Не меняйте Wi-Fi или мобильную сеть."
-            textSize = 12f; setTextColor(muted); setPadding(dp(3), 0, dp(3), dp(10))
+            textSize = UiScale.sp(resources, 12f); setTextColor(muted); setPadding(dp(3), 0, dp(3), dp(10))
         })
         body.addView(button("Сохранить как «Без VPN»", false) { save(false) }, fullWidth())
         body.addView(button("Сохранить как «С VPN»", false) { save(true) }, fullWidth().apply { topMargin = dp(8) })
-        comparison = TextView(this).apply { text = "Пока нет сохранённых результатов."; textSize = 13f; setTextColor(muted); setPadding(dp(4), dp(12), dp(4), dp(16)) }
+        comparison = TextView(this).apply { text = "Пока нет сохранённых результатов."; textSize = UiScale.sp(resources, 13f); setTextColor(muted); setPadding(dp(4), dp(12), dp(4), dp(16)) }
         body.addView(comparison)
         body.addView(button("ⓘ  Как это работает и что означают цифры", false) { showHelp() }, fullWidth())
         swipeRefresh = SwipeRefreshLayout(this).apply {
@@ -303,9 +303,9 @@ class VpnDiagnosticsActivity : Activity() {
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; setPadding(dp(11), dp(8), dp(11), dp(8)); background = cardBg()
         }
-        box.addView(TextView(this).apply { text = label; textSize = 12f; setTextColor(muted) })
+        box.addView(TextView(this).apply { text = label; textSize = UiScale.sp(resources, 12f); setTextColor(muted) })
         val value = TextView(this).apply {
-            text = "—"; textSize = 16f; typeface = Typeface.DEFAULT_BOLD
+            text = "—"; textSize = UiScale.sp(resources, 16f); typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.WHITE); setPadding(0, dp(4), 0, 0)
         }
         box.addView(value)
@@ -315,12 +315,12 @@ class VpnDiagnosticsActivity : Activity() {
 
     private fun infoCard(title: String, text: String) = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL; setPadding(dp(11), dp(9), dp(11), dp(9)); background = cardBg()
-        addView(TextView(this@VpnDiagnosticsActivity).apply { this.text = title; textSize = 16f; typeface = Typeface.DEFAULT_BOLD; setTextColor(Color.WHITE) })
-        addView(TextView(this@VpnDiagnosticsActivity).apply { this.text = text; textSize = 12f; setTextColor(muted); setPadding(0, dp(6), 0, 0) })
+        addView(TextView(this@VpnDiagnosticsActivity).apply { this.text = title; textSize = UiScale.sp(resources, 16f); typeface = Typeface.DEFAULT_BOLD; setTextColor(Color.WHITE) })
+        addView(TextView(this@VpnDiagnosticsActivity).apply { this.text = text; textSize = UiScale.sp(resources, 12f); setTextColor(muted); setPadding(0, dp(6), 0, 0) })
     }.also { it.layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(7) } }
 
     private fun button(label: String, primary: Boolean, action: () -> Unit) = Button(this).apply {
-        text = label; isAllCaps = false; textSize = 14f; typeface = Typeface.DEFAULT_BOLD
+        text = label; isAllCaps = false; textSize = UiScale.sp(resources, 14f); typeface = Typeface.DEFAULT_BOLD
         setTextColor(Color.WHITE); backgroundTintList = null
         background = if (primary) GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
             AppSettings.accent(this@VpnDiagnosticsActivity)).apply {
@@ -337,6 +337,6 @@ class VpnDiagnosticsActivity : Activity() {
         AppSettings.cards(this)).apply {
         cornerRadius = dp(17).toFloat(); setStroke(dp(1), Color.rgb(54, 57, 82))
     }
-    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+    private fun dp(v: Int) = UiScale.dp(resources, v)
     override fun onDestroy() { main.removeCallbacks(periodicRefresh); executor.shutdownNow(); super.onDestroy() }
 }
