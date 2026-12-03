@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -61,10 +61,19 @@ jobs:
       - name: Rename APK
         run: cp app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/SiteCheck.apk
 
-      - name: Upload APK
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v7
         with:
           name: SiteCheck-Release-APK
           path: app/build/outputs/apk/release/SiteCheck.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Publish APK release for in-app updater
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ env.VERSION_NAME }}
+        run: |
+          gh release create "$TAG" app/build/outputs/apk/release/SiteCheck.apk#SiteCheck.apk \
+            --title "SiteCheck $TAG" \
+            --notes "Signed SiteCheck Android release."
