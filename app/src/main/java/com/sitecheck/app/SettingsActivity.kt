@@ -7,6 +7,9 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.View
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -20,17 +23,23 @@ class SettingsActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         renderMenu()
     }
 
     private fun renderBase(title: String, subtitle: String) {
         root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), dp(24), dp(20), dp(20))
+            setPadding(dp(20), dp(12), dp(20), dp(20))
             background = GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
                 AppSettings.background(this@SettingsActivity)
             )
+        }
+        ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            view.setPadding(dp(20), dp(12) + bars.top, dp(20), dp(20) + bars.bottom)
+            insets
         }
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -68,34 +77,36 @@ class SettingsActivity : Activity() {
 
     private fun renderMenu() {
         page = "menu"
-        renderBase("Настройки", "НАСТРОЙТЕ SITE CHECK ПОД СЕБЯ")
-        addCategory("🌐", "Язык интерфейса", AppSettings.language(this), "Выберите язык приложения") {
-            renderChoices("Язык интерфейса", AppSettings.languages, AppSettings.language(this)) { value ->
+        renderBase(AppText.t(this, "Настройки"), AppText.t(this, "НАСТРОЙТЕ SITE CHECK ПОД СЕБЯ"))
+        addCategory("🌐", AppText.t(this, "Язык интерфейса"), AppText.t(this, AppSettings.language(this)), AppText.t(this, "Выберите язык приложения")) {
+            renderChoices(AppText.t(this, "Язык интерфейса"), AppSettings.languages.map { AppText.t(this, it) }.toTypedArray(), AppText.t(this, AppSettings.language(this))) { shown ->
+                val value = AppSettings.languages.firstOrNull { AppText.t(this, it) == shown } ?: shown
                 AppSettings.setLanguage(this, value)
                 setResult(RESULT_OK)
                 renderMenu()
             }
         }
-        addCategory("⏱", "Интервал обновления", "${AppSettings.intervalSeconds(this)} секунд", "Как часто проверять сайты автоматически") {
+        addCategory("⏱", AppText.t(this, "Интервал обновления"), "${AppSettings.intervalSeconds(this)} " + AppText.t(this, "секунд"), AppText.t(this, "Как часто проверять сайты автоматически")) {
             val labels = arrayOf("5 секунд", "10 секунд", "15 секунд", "20 секунд", "30 секунд", "60 секунд")
             val values = intArrayOf(5, 10, 15, 20, 30, 60)
             val selected = values.indexOf(AppSettings.intervalSeconds(this)).coerceAtLeast(0)
-            renderChoices("Интервал обновления", labels, labels[selected]) { value ->
-                val index = labels.indexOf(value)
+            renderChoices(AppText.t(this, "Интервал обновления"), labels.map { it.replace(" секунд", " " + AppText.t(this, "секунд")) }.toTypedArray(), labels[selected].replace(" секунд", " " + AppText.t(this, "секунд"))) { value ->
+                val index = labels.indexOf(value.replace(" " + AppText.t(this, "секунд"), " секунд"))
                 if (index >= 0) AppSettings.setIntervalSeconds(this, values[index])
                 setResult(RESULT_OK)
                 renderMenu()
             }
         }
-        addCategory("🎨", "Тема оформления", AppSettings.theme(this), "Цветовая схема приложения") {
-            renderChoices("Тема оформления", AppSettings.themes, AppSettings.theme(this)) { value ->
+        addCategory("🎨", AppText.t(this, "Тема оформления"), AppText.t(this, AppSettings.theme(this)), AppText.t(this, "Цветовая схема приложения")) {
+            renderChoices(AppText.t(this, "Тема оформления"), AppSettings.themes.map { AppText.t(this, it) }.toTypedArray(), AppText.t(this, AppSettings.theme(this))) { shown ->
+                val value = AppSettings.themes.firstOrNull { AppText.t(this, it) == shown } ?: shown
                 AppSettings.setTheme(this, value)
                 setResult(RESULT_OK)
                 renderMenu()
             }
         }
         val note = TextView(this).apply {
-            text = "Изменения сохраняются автоматически"
+            text = AppText.t(this, "Изменения сохраняются автоматически")
             textSize = 12f
             gravity = Gravity.CENTER
             setTextColor(muted)
@@ -144,7 +155,7 @@ class SettingsActivity : Activity() {
 
     private fun renderChoices(title: String, options: Array<String>, selected: String, onSelect: (String) -> Unit) {
         page = title
-        renderBase(title, "ВЫБЕРИТЕ ОДИН ВАРИАНТ")
+        renderBase(title, AppText.t(this, "ВЫБЕРИТЕ ОДИН ВАРИАНТ"))
         options.forEach { option ->
             val isSelected = option == selected
             val row = LinearLayout(this).apply {
