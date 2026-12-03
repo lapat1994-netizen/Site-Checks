@@ -129,7 +129,7 @@ class MainActivity : Activity() {
             label.setSpan(ForegroundColorSpan(Color.rgb(226, 233, 245)), 0, 4, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             label.setSpan(ForegroundColorSpan(Color.rgb(255, 75, 91)), 4, 9, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             text = label
-            textSize = 32f
+            textSize = UiScale.sp(resources, 32f)
             typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
             letterSpacing = 0.015f
         }
@@ -138,7 +138,7 @@ class MainActivity : Activity() {
 
         val subtitle = TextView(this).apply {
             text = AppText.t(this@MainActivity, "МОНИТОРИНГ СОЕДИНЕНИЯ")
-            textSize = 11f
+            textSize = UiScale.sp(resources, 11f)
             letterSpacing = 0.16f
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             setTextColor(Color.rgb(151, 164, 190))
@@ -147,7 +147,7 @@ class MainActivity : Activity() {
         outer.addView(subtitle)
 
         vpnStatus = TextView(this).apply {
-            textSize = 14f
+            textSize = UiScale.sp(resources, 14f)
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
             setPadding(0, 0, 0, dp(14))
         }
@@ -157,7 +157,7 @@ class MainActivity : Activity() {
         checkButton = Button(this).apply {
             text = AppText.t(this@MainActivity, "Проверить")
             isAllCaps = false
-            textSize = 16f
+            textSize = UiScale.sp(resources, 16f)
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
             setTextColor(Color.WHITE)
             backgroundTintList = null
@@ -201,7 +201,7 @@ class MainActivity : Activity() {
         }
         val footer = TextView(this).apply {
             text = AppText.t(this@MainActivity, "Время до первого HTTPS-ответа. Результат может зависеть от VPN и DNS.")
-            textSize = 12f
+            textSize = UiScale.sp(resources, 12f)
             gravity = Gravity.CENTER
             setTextColor(Color.rgb(164, 174, 195))
             setPadding(dp(8), dp(12), dp(8), dp(10))
@@ -211,7 +211,7 @@ class MainActivity : Activity() {
         val supportButton = Button(this).apply {
             text = "❤️  " + AppText.t(this@MainActivity, "Поддержать разработчика")
             isAllCaps = false
-            textSize = 16f
+            textSize = UiScale.sp(resources, 16f)
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
             setTextColor(Color.WHITE)
             backgroundTintList = null
@@ -239,7 +239,7 @@ class MainActivity : Activity() {
         val footerLineLeft = View(this).apply { setBackgroundColor(Color.rgb(112, 31, 51)) }
         val author = TextView(this).apply {
             text = "BY LAPAT"
-            textSize = 12f
+            textSize = UiScale.sp(resources, 12f)
             letterSpacing = 0.28f
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
             setTextColor(Color.rgb(255, 75, 91))
@@ -395,7 +395,7 @@ class MainActivity : Activity() {
 
         val name = TextView(this).apply {
             text = site.name
-            textSize = 13f
+            textSize = UiScale.sp(resources, 13f)
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
             setTextColor(Color.WHITE)
         }
@@ -403,7 +403,7 @@ class MainActivity : Activity() {
 
         val status = TextView(this).apply {
             text = AppText.t(this@MainActivity, "Проверка...")
-            textSize = 13f
+            textSize = UiScale.sp(resources, 13f)
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
             setTextColor(yellow)
             gravity = Gravity.END or Gravity.CENTER_VERTICAL
@@ -422,7 +422,7 @@ class MainActivity : Activity() {
         val button = Button(this).apply {
             text = "🌍  " + AppText.t(this@MainActivity, "Пинг до серверов стран мира")
             isAllCaps = false
-            textSize = 15f
+            textSize = UiScale.sp(resources, 15f)
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
             setTextColor(Color.WHITE)
             backgroundTintList = null
@@ -448,7 +448,7 @@ class MainActivity : Activity() {
         val button = Button(this).apply {
             text = "🛡  " + AppText.t(this@MainActivity, "VPN-диагностика")
             isAllCaps = false
-            textSize = 15f
+            textSize = UiScale.sp(resources, 15f)
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
             setTextColor(Color.WHITE)
             backgroundTintList = null
@@ -473,7 +473,7 @@ class MainActivity : Activity() {
         val button = Button(this).apply {
             text = "⚙  " + AppText.t(this@MainActivity, "Настройки")
             isAllCaps = false
-            textSize = 14f
+            textSize = UiScale.sp(resources, 14f)
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.WHITE)
             backgroundTintList = null
@@ -498,7 +498,7 @@ class MainActivity : Activity() {
         val infoButton = Button(this).apply {
             text = "ⓘ  " + AppText.t(this@MainActivity, "О приложении")
             isAllCaps = false
-            textSize = 14f
+            textSize = UiScale.sp(resources, 14f)
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
             setTextColor(Color.rgb(226, 233, 245))
             backgroundTintList = null
@@ -515,7 +515,7 @@ class MainActivity : Activity() {
         })
         val hint = TextView(this).apply {
             text = AppText.t(this@MainActivity, "Прочтите перед использованием!")
-            textSize = 10f
+            textSize = UiScale.sp(resources, 10f)
             letterSpacing = 0.02f
             setTextColor(Color.rgb(142, 155, 178))
             gravity = Gravity.CENTER
@@ -772,7 +772,7 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
+    private fun dp(v: Int): Int = UiScale.dp(resources, v)
 
     override fun onDestroy() {
         executor.shutdownNow()
