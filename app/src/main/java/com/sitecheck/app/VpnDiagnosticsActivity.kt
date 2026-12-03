@@ -47,7 +47,7 @@ class VpnDiagnosticsActivity : Activity() {
     private lateinit var check: Button
     private lateinit var comparison: TextView
     private lateinit var swipeRefresh: SwipeRefreshLayout
-    private val refreshIntervalMs = 60_000L
+    private val refreshIntervalMs: Long get() = AppSettings.intervalSeconds(this) * 1000L
     private val periodicRefresh = object : Runnable {
         override fun run() {
             if (!isFinishing && !isDestroyed) {
@@ -301,7 +301,7 @@ class VpnDiagnosticsActivity : Activity() {
 
     private fun metric(parent: LinearLayout, label: String): TextView {
         val box = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; setPadding(dp(13), dp(11), dp(13), dp(11)); background = cardBg()
+            orientation = LinearLayout.VERTICAL; setPadding(dp(11), dp(8), dp(11), dp(8)); background = cardBg()
         }
         box.addView(TextView(this).apply { text = label; textSize = 12f; setTextColor(muted) })
         val value = TextView(this).apply {
@@ -309,15 +309,15 @@ class VpnDiagnosticsActivity : Activity() {
             setTextColor(Color.WHITE); setPadding(0, dp(4), 0, 0)
         }
         box.addView(value)
-        parent.addView(box, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+        parent.addView(box, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(6) })
         return value
     }
 
     private fun infoCard(title: String, text: String) = LinearLayout(this).apply {
-        orientation = LinearLayout.VERTICAL; setPadding(dp(13), dp(12), dp(13), dp(12)); background = cardBg()
+        orientation = LinearLayout.VERTICAL; setPadding(dp(11), dp(9), dp(11), dp(9)); background = cardBg()
         addView(TextView(this@VpnDiagnosticsActivity).apply { this.text = title; textSize = 16f; typeface = Typeface.DEFAULT_BOLD; setTextColor(Color.WHITE) })
         addView(TextView(this@VpnDiagnosticsActivity).apply { this.text = text; textSize = 12f; setTextColor(muted); setPadding(0, dp(6), 0, 0) })
-    }.also { it.layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) } }
+    }.also { it.layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(7) } }
 
     private fun button(label: String, primary: Boolean, action: () -> Unit) = Button(this).apply {
         text = label; isAllCaps = false; textSize = 14f; typeface = Typeface.DEFAULT_BOLD
