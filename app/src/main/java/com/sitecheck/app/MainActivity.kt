@@ -303,6 +303,11 @@ class MainActivity : Activity() {
         }
     }
 
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: android.content.Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == 41 && resultCode == RESULT_OK) recreate()
+    }
+
     override fun onResume() {
         super.onResume()
         if (::vpnStatus.isInitialized) updateVpnStatus()
@@ -361,7 +366,7 @@ class MainActivity : Activity() {
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(10), dp(7), dp(10), dp(7))
+            setPadding(dp(8), dp(4), dp(8), dp(4))
             background = siteCardBackground()
             elevation = dp(2).toFloat()
         }
@@ -374,8 +379,8 @@ class MainActivity : Activity() {
             setImageResource(siteIconResource(site))
             contentDescription = site.name + " icon"
         }
-        card.addView(siteIcon, LinearLayout.LayoutParams(dp(28), dp(28)).apply {
-            rightMargin = dp(10)
+        card.addView(siteIcon, LinearLayout.LayoutParams(dp(22), dp(22)).apply {
+            rightMargin = dp(7)
         })
 
         val dot = View(this).apply {
@@ -384,13 +389,13 @@ class MainActivity : Activity() {
                 setColor(muted)
             }
         }
-        card.addView(dot, LinearLayout.LayoutParams(dp(8), dp(8)).apply {
-            rightMargin = dp(10)
+        card.addView(dot, LinearLayout.LayoutParams(dp(7), dp(7)).apply {
+            rightMargin = dp(7)
         })
 
         val name = TextView(this).apply {
             text = site.name
-            textSize = 15f
+            textSize = 13f
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
             setTextColor(Color.WHITE)
         }
@@ -398,14 +403,14 @@ class MainActivity : Activity() {
 
         val status = TextView(this).apply {
             text = "Проверка..."
-            textSize = 15f
+            textSize = 13f
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
             setTextColor(yellow)
             gravity = Gravity.END or Gravity.CENTER_VERTICAL
         }
         card.addView(status)
         content.addView(card, LinearLayout.LayoutParams(-1, -2).apply {
-            bottomMargin = dp(6)
+            bottomMargin = dp(4)
         })
 
         rows[site.host] = status
@@ -476,54 +481,9 @@ class MainActivity : Activity() {
             setPadding(dp(12), dp(6), dp(12), dp(6))
             minHeight = dp(42)
             stateListAnimator = null
-            setOnClickListener { showSettingsDialog() }
+            setOnClickListener { startActivityForResult(android.content.Intent(this@MainActivity, SettingsActivity::class.java), 41) }
         }
         parent.addView(button, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
-    }
-
-    private fun showSettingsDialog() {
-        val items = arrayOf(
-            "Интервал автообновления: " + AppSettings.intervalSeconds(this) + " сек.",
-            "Тема оформления: " + AppSettings.theme(this),
-            "Язык интерфейса: " + AppSettings.language(this)
-        )
-        AlertDialog.Builder(this).setTitle("Настройки SiteCheck")
-            .setItems(items) { _, which ->
-                when (which) {
-                    0 -> {
-                        val labels = arrayOf("5 секунд", "10 секунд", "15 секунд", "20 секунд")
-                        val values = intArrayOf(5, 10, 15, 20)
-                        val selected = values.indexOf(AppSettings.intervalSeconds(this)).coerceAtLeast(0)
-                        AlertDialog.Builder(this).setTitle("Автообновление")
-                            .setSingleChoiceItems(labels, selected) { dialog, index ->
-                                AppSettings.setIntervalSeconds(this, values[index])
-                                dialog.dismiss()
-                                main.removeCallbacks(autoRefresh)
-                                main.postDelayed(autoRefresh, values[index] * 1000L)
-                            }.setNegativeButton("Отмена", null).show()
-                    }
-                    1 -> {
-                        val values = AppSettings.themes
-                        val selected = values.indexOf(AppSettings.theme(this)).coerceAtLeast(0)
-                        AlertDialog.Builder(this).setTitle("Тема оформления")
-                            .setSingleChoiceItems(values, selected) { dialog, index ->
-                                AppSettings.setTheme(this, values[index])
-                                dialog.dismiss()
-                                recreate()
-                            }.setNegativeButton("Отмена", null).show()
-                    }
-                    2 -> {
-                        val values = AppSettings.languages
-                        val selected = values.indexOf(AppSettings.language(this)).coerceAtLeast(0)
-                        AlertDialog.Builder(this).setTitle("Язык интерфейса")
-                            .setSingleChoiceItems(values, selected) { dialog, index ->
-                                AppSettings.setLanguage(this, values[index])
-                                dialog.dismiss()
-                                recreate()
-                            }.setNegativeButton("Отмена", null).show()
-                    }
-                }
-            }.setNegativeButton("Закрыть", null).show()
     }
 
     private val autoRefresh = object : Runnable {
@@ -772,7 +732,7 @@ class MainActivity : Activity() {
             android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
             AppSettings.cards(this)
         ).apply {
-            cornerRadius = dp(19).toFloat()
+            cornerRadius = dp(13).toFloat()
             setStroke(dp(1), Color.rgb(54, 57, 82))
         }
     }
