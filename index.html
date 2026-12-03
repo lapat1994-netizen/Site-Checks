@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SiteCheck — мониторинг доступности сайтов для Android</title>
+  <meta name="description" content="SiteCheck — Android-приложение для проверки доступности популярных сайтов и времени HTTPS-ответа в миллисекундах.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://lapat1994-netizen.github.io/Site-Checks/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SiteCheck — мониторинг соединения на Android">
+  <meta property="og:description" content="Проверяйте доступность YouTube, Telegram, Google, WhatsApp и других сервисов.">
+  <meta property="og:url" content="https://lapat1994-netizen.github.io/Site-Checks/">
+  <meta name="theme-color" content="#10141c">
+  <style>
+    :root{color-scheme:dark;--bg:#0b0f15;--panel:#141b25;--text:#f2f5f9;--muted:#aab5c4;--accent:#59d68b;--line:#263242}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1d3440 0,transparent 55%),var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+    main{width:min(920px,calc(100% - 32px));margin:0 auto;padding:56px 0 36px}
+    .hero{text-align:center;padding:30px 18px 38px}.logo{width:min(100%,620px);height:auto;border-radius:16px;border:1px solid var(--line)}
+    .tag{display:inline-block;margin:24px 0 8px;padding:5px 12px;border:1px solid #28543e;border-radius:99px;color:var(--accent);font-size:13px}
+    h1{font-size:clamp(34px,7vw,58px);line-height:1.08;margin:8px 0 14px;letter-spacing:-1.5px}
+    .lead{max-width:650px;margin:0 auto;color:var(--muted);font-size:18px}
+    .actions{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin:28px 0}
+    .btn{display:inline-block;padding:12px 19px;border-radius:10px;text-decoration:none;font-weight:700;border:1px solid var(--line);color:var(--text);background:var(--panel)}
+    .primary{background:var(--accent);color:#082012;border-color:var(--accent)}
+    section{margin:18px 0;padding:26px;background:var(--panel);border:1px solid var(--line);border-radius:16px}
+    h2{margin:0 0 14px;font-size:23px}ul{padding-left:22px;margin:0}li{margin:8px 0}
+    .note{color:var(--muted);font-size:14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+    .item{padding:15px;border-radius:12px;background:#0e141d;border:1px solid var(--line)}.item strong{display:block;margin-bottom:4px}
+    footer{text-align:center;color:var(--muted);font-size:14px;padding:22px}
+    a{color:var(--accent)}.actions a{color:inherit}.actions .primary{color:#082012}
+  </style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <img class="logo" src="https://github.com/user-attachments/assets/eb93ece6-27a8-44b0-ba20-ac5abdd8087d" alt="Логотип проекта SiteCheck">
+    <div class="tag">ANDROID · SITE MONITORING</div>
+    <h1>SiteCheck</h1>
+    <p class="lead">Проверка доступности популярных интернет-сервисов и времени HTTPS-ответа — просто, наглядно и в одном приложении.</p>
+    <div class="actions">
+      <a class="btn primary" href="https://github.com/lapat1994-netizen/Site-Checks/actions/workflows/main.yml">Скачать последнюю сборку APK</a>
+      <a class="btn" href="https://github.com/lapat1994-netizen/Site-Checks">Открыть исходный код</a>
+    </div>
+    <p class="note">В GitHub Actions откройте последний успешный запуск Build SiteCheck APK → Artifacts → SiteCheck-APK. Архив содержит APK.</p>
+  </header>
+
+  <section>
+    <h2>Что умеет SiteCheck</h2>
+    <div class="grid">
+      <div class="item"><strong>Проверка сервисов</strong><span class="note">YouTube, Telegram, Google, WhatsApp, Discord, Instagram, ChatGPT и Claude.</span></div>
+      <div class="item"><strong>Время ответа</strong><span class="note">Показывает время до первого HTTPS-ответа в миллисекундах.</span></div>
+      <div class="item"><strong>Цветовой статус</strong><span class="note">Наглядные индикаторы состояния соединения.</span></div>
+      <div class="item"><strong>Удобное обновление</strong><span class="note">Ручная проверка и обновление жестом.</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Как это работает</h2>
+    <p>Приложение отправляет HTTPS-запросы к выбранным сервисам и измеряет время до получения первого ответа. Проверка выполняется через текущий сетевой маршрут устройства, включая VPN, если настройки VPN допускают такой маршрут для приложения.</p>
+    <p class="note">Важно: миллисекунды показывают время HTTPS-ответа, а не классический ICMP ping. На результат влияют DNS, VPN, маршрут, качество сети и скорость ответа сервера.</p>
+  </section>
+
+  <section>
+    <h2>Совместимость</h2>
+    <p>Android 6.0 (API 23) и выше.</p>
+  </section>
+
+  <section>
+    <h2>Проект и разработка</h2>
+    <p>SiteCheck — проект BY LAPAT. Исходный код, история изменений и сборки доступны на GitHub.</p>
+    <p><a href="https://github.com/lapat1994-netizen/Site-Checks">Репозиторий SiteCheck на GitHub</a> · <a href="https://github.com/lapat1994-netizen/Site-Checks/actions">История сборок</a></p>
+  </section>
+
+  <footer>© 2026 SiteCheck · BY LAPAT</footer>
+</main>
+</body>
+</html>
