@@ -14,8 +14,9 @@ object AppText {
             "НАСТРОЙТЕ SITE CHECK ПОД СЕБЯ" to "CUSTOMIZE SITE CHECK",
             "ВЫБЕРИТЕ ОДИН ВАРИАНТ" to "CHOOSE ONE OPTION",
             "Изменения сохраняются автоматически" to "Changes are saved automatically",
-            "Красная" to "Red", "Синяя" to "Blue", "Изумрудная" to "Emerald",
-            "Фиолетовая" to "Purple", "Янтарная" to "Amber",
+            "Красная" to "Red", "Синяя" to "Blue", "Чёрная" to "Black",
+            "Зелёная" to "Green", "Оранжевая" to "Orange", "Фиолетовая" to "Purple",
+            "Изумрудная" to "Green", "Янтарная" to "Orange",
             "Русский" to "Russian", "English" to "English", "Deutsch" to "German",
             "Español" to "Spanish", "Français" to "French",
             "секунд" to "seconds", "Проверить" to "Check", "Проверить снова" to "Check again",
@@ -39,8 +40,9 @@ object AppText {
             "НАСТРОЙТЕ SITE CHECK ПОД СЕБЯ" to "SITE CHECK ANPASSEN",
             "ВЫБЕРИТЕ ОДИН ВАРИАНТ" to "OPTION AUSWÄHLEN",
             "Изменения сохраняются автоматически" to "Änderungen werden automatisch gespeichert",
-            "Красная" to "Rot", "Синяя" to "Blau", "Изумрудная" to "Smaragd",
-            "Фиолетовая" to "Violett", "Янтарная" to "Bernstein",
+            "Красная" to "Rot", "Синяя" to "Blau", "Чёрная" to "Schwarz",
+            "Зелёная" to "Grün", "Оранжевая" to "Orange", "Фиолетовая" to "Violett",
+            "Изумрудная" to "Smaragd", "Янтарная" to "Bernstein",
             "Русский" to "Russisch", "English" to "Englisch", "Deutsch" to "Deutsch",
             "Español" to "Spanisch", "Français" to "Französisch",
             "секунд" to "Sekunden", "Проверить" to "Prüfen", "Проверить снова" to "Erneut prüfen",
@@ -64,8 +66,9 @@ object AppText {
             "НАСТРОЙТЕ SITE CHECK ПОД СЕБЯ" to "PERSONALIZA SITE CHECK",
             "ВЫБЕРИТЕ ОДИН ВАРИАНТ" to "ELIGE UNA OPCIÓN",
             "Изменения сохраняются автоматически" to "Los cambios se guardan automáticamente",
-            "Красная" to "Rojo", "Синяя" to "Azul", "Изумрудная" to "Esmeralda",
-            "Фиолетовая" to "Violeta", "Янтарная" to "Ámbar",
+            "Красная" to "Rojo", "Синяя" to "Azul", "Чёрная" to "Negro",
+            "Зелёная" to "Verde", "Оранжевая" to "Naranja", "Фиолетовая" to "Violeta",
+            "Изумрудная" to "Esmeralda", "Янтарная" to "Ámbar",
             "Русский" to "Ruso", "English" to "Inglés", "Deutsch" to "Alemán",
             "Español" to "Español", "Français" to "Francés",
             "секунд" to "segundos", "Проверить" to "Comprobar", "Проверить снова" to "Comprobar de nuevo",
@@ -89,8 +92,9 @@ object AppText {
             "НАСТРОЙТЕ SITE CHECK ПОД СЕБЯ" to "PERSONNALISER SITE CHECK",
             "ВЫБЕРИТЕ ОДИН ВАРИАНТ" to "CHOISISSEZ UNE OPTION",
             "Изменения сохраняются автоматически" to "Les modifications sont enregistrées automatiquement",
-            "Красная" to "Rouge", "Синяя" to "Bleu", "Изумрудная" to "Émeraude",
-            "Фиолетовая" to "Violet", "Янтарная" to "Ambre",
+            "Красная" to "Rouge", "Синяя" to "Bleu", "Чёрная" to "Noir",
+            "Зелёная" to "Vert", "Оранжевая" to "Orange", "Фиолетовая" to "Violet",
+            "Изумрудная" to "Émeraude", "Янтарная" to "Ambre",
             "Русский" to "Russe", "English" to "Anglais", "Deutsch" to "Allemand",
             "Español" to "Espagnol", "Français" to "Français",
             "секунд" to "secondes", "Проверить" to "Vérifier", "Проверить снова" to "Vérifier à nouveau",
@@ -105,6 +109,7 @@ object AppText {
             "Понятно" to "Compris"
         )
     )
+
     fun t(context: Context, source: String): String {
         val language = AppSettings.language(context)
         return translations[language]?.get(source) ?: source
