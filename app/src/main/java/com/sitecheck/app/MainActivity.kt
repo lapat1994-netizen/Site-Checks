@@ -101,7 +101,7 @@ class MainActivity : Activity() {
             setPadding(dp(20), dp(22), dp(20), dp(18))
             background = android.graphics.drawable.GradientDrawable(
                 android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(7, 11, 21), Color.rgb(16, 22, 38), Color.rgb(9, 13, 24))
+                if (AppSettings.theme(this) == "Синяя") intArrayOf(Color.rgb(5, 14, 28), Color.rgb(12, 31, 52), Color.rgb(7, 17, 32)) else intArrayOf(Color.rgb(7, 11, 21), Color.rgb(16, 22, 38), Color.rgb(9, 13, 24))
             )
         }
 
