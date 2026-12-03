@@ -1,18 +1,23 @@
 package com.sitecheck.app
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.os.Bundle
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.View
+import android.content.Intent
+import android.net.Uri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.TextView
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
 
 class SettingsActivity : Activity() {
     private lateinit var root: LinearLayout
@@ -46,7 +51,7 @@ class SettingsActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
         }
         val back = TextView(this).apply {
-            text = if (page == "menu") "‹" else "‹"
+            text = "‹"
             textSize = UiScale.sp(resources, 34f)
             setTextColor(ink)
             gravity = Gravity.CENTER
@@ -105,6 +110,9 @@ class SettingsActivity : Activity() {
                 renderMenu()
             }
         }
+        addCategory("⬇", "Проверить обновление", "Текущая версия: ${packageManager.getPackageInfo(packageName, 0).versionName}", "Проверить и скачать последнюю версию SiteCheck") {
+            checkForUpdate()
+        }
         val note = TextView(this).apply {
             text = AppText.t(this@SettingsActivity, "Изменения сохраняются автоматически")
             textSize = UiScale.sp(resources, 12f)
@@ -113,6 +121,72 @@ class SettingsActivity : Activity() {
             setPadding(0, dp(24), 0, 0)
         }
         root.addView(note)
+    }
+
+    private fun checkForUpdate() {
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("Проверка обновления")
+            .setMessage("Проверяю последнюю версию SiteCheck…")
+            .setNegativeButton("Закрыть", null)
+            .create()
+        dialog.show()
+        Thread {
+            var message: String
+            var downloadUrl: String? = null
+            try {
+                val connection = (URL("https://api.github.com/repos/lapat1994-netizen/Site-Checks/releases/latest").openConnection() as HttpURLConnection).apply {
+                    requestMethod = "GET"
+                    connectTimeout = 12000
+                    readTimeout = 12000
+                    setRequestProperty("Accept", "application/vnd.github+json")
+                    setRequestProperty("User-Agent", "SiteCheck-Android")
+                }
+                val code = connection.responseCode
+                if (code == 200) {
+                    val json = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
+                    val latestTag = json.optString("tag_name")
+                    val assets = json.optJSONArray("assets")
+                    if (assets != null) {
+                        for (i in 0 until assets.length()) {
+                            val asset = assets.getJSONObject(i)
+                            if (asset.optString("name").equals("SiteCheck.apk", true)) {
+                                downloadUrl = asset.optString("browser_download_url")
+                                break
+                            }
+                        }
+                    }
+                    val current = packageManager.getPackageInfo(packageName, 0).versionName ?: ""
+                    message = when {
+                        downloadUrl.isNullOrBlank() -> "Релиз найден ($latestTag), но APK пока не прикреплён. Попробуйте позже."
+                        latestTag.removePrefix("v") == current -> "У вас установлена последняя версия SiteCheck ($current)."
+                        else -> "Доступна новая версия: $latestTag\nУстановлена версия: $current\n\nНажмите «Скачать», чтобы загрузить обновление."
+                    }
+                } else if (code == 404) {
+                    message = "Опубликованных версий пока нет. Новая версия появится здесь после следующей успешной сборки."
+                } else {
+                    message = "Не удалось проверить обновление (HTTP $code). Проверьте подключение и попробуйте ещё раз."
+                }
+                connection.disconnect()
+            } catch (_: Exception) {
+                message = "Не удалось связаться с сервером обновлений. Проверьте интернет и повторите попытку."
+            }
+            val finalMessage = message
+            val finalUrl = downloadUrl
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                dialog.dismiss()
+                val builder = AlertDialog.Builder(this)
+                    .setTitle("SiteCheck")
+                    .setMessage(finalMessage)
+                    .setNegativeButton("Закрыть", null)
+                if (!finalUrl.isNullOrBlank() && !finalMessage.startsWith("У вас установлена")) {
+                    builder.setPositiveButton("Скачать") { _, _ ->
+                        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(finalUrl)))
+                    }
+                }
+                builder.show()
+            }
+        }.start()
     }
 
     private fun addCategory(icon: String, title: String, value: String, hint: String, action: () -> Unit) {
