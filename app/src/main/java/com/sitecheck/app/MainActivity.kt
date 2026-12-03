@@ -174,6 +174,7 @@ class MainActivity : Activity() {
         outer.addView(checkButton)
         addWorldPingButton(outer)
         addVpnDiagnosticsButton(outer)
+        addSettingsButton(outer)
 
         val scroll = ScrollView(this)
         content = LinearLayout(this).apply {
@@ -259,6 +260,8 @@ class MainActivity : Activity() {
         loadCachedAndRefreshIcons()
         addAboutSection()
         runChecks()
+        main.removeCallbacks(autoRefresh)
+        main.postDelayed(autoRefresh, AppSettings.intervalSeconds(this) * 1000L)
     }
 
     override fun onStart() {
@@ -267,6 +270,7 @@ class MainActivity : Activity() {
     }
 
     override fun onStop() {
+        main.removeCallbacks(autoRefresh)
         unregisterVpnNetworkListener()
         super.onStop()
     }
@@ -355,7 +359,7 @@ class MainActivity : Activity() {
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(13), dp(13), dp(13), dp(13))
+            setPadding(dp(10), dp(7), dp(10), dp(7))
             background = siteCardBackground()
             elevation = dp(2).toFloat()
         }
@@ -368,7 +372,7 @@ class MainActivity : Activity() {
             setImageResource(siteIconResource(site))
             contentDescription = site.name + " icon"
         }
-        card.addView(siteIcon, LinearLayout.LayoutParams(dp(34), dp(34)).apply {
+        card.addView(siteIcon, LinearLayout.LayoutParams(dp(28), dp(28)).apply {
             rightMargin = dp(10)
         })
 
@@ -384,7 +388,7 @@ class MainActivity : Activity() {
 
         val name = TextView(this).apply {
             text = site.name
-            textSize = 17f
+            textSize = 15f
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
             setTextColor(Color.WHITE)
         }
@@ -399,7 +403,7 @@ class MainActivity : Activity() {
         }
         card.addView(status)
         content.addView(card, LinearLayout.LayoutParams(-1, -2).apply {
-            bottomMargin = dp(10)
+            bottomMargin = dp(6)
         })
 
         rows[site.host] = status
@@ -458,6 +462,77 @@ class MainActivity : Activity() {
         })
     }
 
+    private fun addSettingsButton(parent: LinearLayout) {
+        val button = Button(this).apply {
+            text = "⚙  Настройки"
+            isAllCaps = false
+            textSize = 14f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.WHITE)
+            backgroundTintList = null
+            background = outlinedRoundedBackground(Color.rgb(13, 18, 31), Color.rgb(94, 105, 145), 16)
+            setPadding(dp(12), dp(6), dp(12), dp(6))
+            minHeight = dp(42)
+            stateListAnimator = null
+            setOnClickListener { showSettingsDialog() }
+        }
+        parent.addView(button, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+    }
+
+    private fun showSettingsDialog() {
+        val items = arrayOf(
+            "Интервал автообновления: " + AppSettings.intervalSeconds(this) + " сек.",
+            "Тема оформления: " + AppSettings.theme(this),
+            "Язык интерфейса: " + AppSettings.language(this)
+        )
+        AlertDialog.Builder(this).setTitle("Настройки SiteCheck")
+            .setItems(items) { _, which ->
+                when (which) {
+                    0 -> {
+                        val labels = arrayOf("5 секунд", "10 секунд", "15 секунд", "20 секунд")
+                        val values = intArrayOf(5, 10, 15, 20)
+                        val selected = values.indexOf(AppSettings.intervalSeconds(this)).coerceAtLeast(0)
+                        AlertDialog.Builder(this).setTitle("Автообновление")
+                            .setSingleChoiceItems(labels, selected) { dialog, index ->
+                                AppSettings.setIntervalSeconds(this, values[index])
+                                dialog.dismiss()
+                                main.removeCallbacks(autoRefresh)
+                                main.postDelayed(autoRefresh, values[index] * 1000L)
+                            }.setNegativeButton("Отмена", null).show()
+                    }
+                    1 -> {
+                        val values = arrayOf("Красная", "Синяя")
+                        val selected = values.indexOf(AppSettings.theme(this)).coerceAtLeast(0)
+                        AlertDialog.Builder(this).setTitle("Тема оформления")
+                            .setSingleChoiceItems(values, selected) { dialog, index ->
+                                AppSettings.setTheme(this, values[index])
+                                dialog.dismiss()
+                                recreate()
+                            }.setNegativeButton("Отмена", null).show()
+                    }
+                    2 -> {
+                        val values = arrayOf("Русский", "English", "Deutsch")
+                        val selected = values.indexOf(AppSettings.language(this)).coerceAtLeast(0)
+                        AlertDialog.Builder(this).setTitle("Язык интерфейса")
+                            .setSingleChoiceItems(values, selected) { dialog, index ->
+                                AppSettings.setLanguage(this, values[index])
+                                dialog.dismiss()
+                                AlertDialog.Builder(this).setMessage("Выбор сохранён. Полный перевод экранов будет добавлен отдельно.")
+                                    .setPositiveButton("Понятно", null).show()
+                            }.setNegativeButton("Отмена", null).show()
+                    }
+                }
+            }.setNegativeButton("Закрыть", null).show()
+    }
+
+    private val autoRefresh = object : Runnable {
+        override fun run() {
+            if (!isFinishing && !isDestroyed) {
+                if (!running) runChecks()
+                main.postDelayed(this, AppSettings.intervalSeconds(this@MainActivity) * 1000L)
+            }
+        }
+    }
     private fun addAboutSection() {
         val infoButton = Button(this).apply {
             text = "ⓘ  О приложении"
