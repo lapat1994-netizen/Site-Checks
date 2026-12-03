@@ -216,8 +216,8 @@ class MainActivity : Activity() {
             setTextColor(Color.WHITE)
             backgroundTintList = null
             background = gradientRoundedBackground(
-                AppSettings.accent(this),
-                AppSettings.accent(this)[0], 20
+                AppSettings.accent(this@MainActivity),
+                AppSettings.accent(this@MainActivity)[0], 20
             )
             setPadding(dp(18), dp(12), dp(18), dp(12))
             minHeight = dp(56)
