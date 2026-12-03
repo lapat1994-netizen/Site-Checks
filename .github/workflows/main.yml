@@ -49,10 +49,14 @@ jobs:
         run: ./gradlew --no-daemon assembleRelease
 
       - name: Verify APK signature
+        shell: bash
         run: |
           APK="app/build/outputs/apk/release/app-release.apk"
           test -f "$APK"
-          apksigner verify --verbose "$APK"
+          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          APKSIGNER="$(find "$SDK_ROOT/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -n "$APKSIGNER" || (echo "apksigner was not found in Android SDK build-tools" && exit 1)
+          "$APKSIGNER" verify --verbose "$APK"
 
       - name: Rename APK
         run: cp app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/SiteCheck.apk
