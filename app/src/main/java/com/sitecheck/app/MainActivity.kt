@@ -137,7 +137,7 @@ class MainActivity : Activity() {
         outer.addView(brandRow)
 
         val subtitle = TextView(this).apply {
-            text = "МОНИТОРИНГ СОЕДИНЕНИЯ"
+            text = AppText.t(this@MainActivity, "МОНИТОРИНГ СОЕДИНЕНИЯ")
             textSize = 11f
             letterSpacing = 0.16f
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
@@ -155,7 +155,7 @@ class MainActivity : Activity() {
         updateVpnStatus()
 
         checkButton = Button(this).apply {
-            text = "Проверить"
+            text = AppText.t(this@MainActivity, "Проверить")
             isAllCaps = false
             textSize = 16f
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
@@ -166,7 +166,7 @@ class MainActivity : Activity() {
                 AppSettings.accent(this@MainActivity)[0], 20
             )
             setPadding(dp(18), dp(13), dp(18), dp(13))
-            minHeight = dp(58)
+            minHeight = dp(46)
             elevation = dp(5).toFloat()
             stateListAnimator = null
             setOnClickListener { runChecks() }
@@ -200,7 +200,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
         }
         val footer = TextView(this).apply {
-            text = "Время до первого HTTPS-ответа. Результат может зависеть от VPN и DNS."
+            text = AppText.t(this@MainActivity, "Время до первого HTTPS-ответа. Результат может зависеть от VPN и DNS.")
             textSize = 12f
             gravity = Gravity.CENTER
             setTextColor(Color.rgb(164, 174, 195))
@@ -209,7 +209,7 @@ class MainActivity : Activity() {
         footerBlock.addView(footer)
 
         val supportButton = Button(this).apply {
-            text = "❤️  Поддержать разработчика"
+            text = "❤️  " + AppText.t(this@MainActivity, "Поддержать разработчика")
             isAllCaps = false
             textSize = 16f
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
@@ -258,7 +258,7 @@ class MainActivity : Activity() {
 
         sites.forEach { addSiteRow(it) }
         loadCachedAndRefreshIcons()
-        addAboutSection()
+        addAboutSection(footerBlock)
         runChecks()
         main.removeCallbacks(autoRefresh)
         main.postDelayed(autoRefresh, AppSettings.intervalSeconds(this) * 1000L)
@@ -329,10 +329,10 @@ class MainActivity : Activity() {
         } == true
 
         if (vpnAvailable) {
-            vpnStatus.text = "● VPN активен (обнаружен в Android)"
+            vpnStatus.text = AppText.t(this, "● VPN активен (обнаружен в Android)")
             vpnStatus.setTextColor(green)
         } else {
-            vpnStatus.text = "● VPN-маршрут не обнаружен для приложения"
+            vpnStatus.text = AppText.t(this, "● VPN-маршрут не обнаружен для приложения")
             vpnStatus.setTextColor(yellow)
         }
     }
@@ -402,7 +402,7 @@ class MainActivity : Activity() {
         card.addView(name, LinearLayout.LayoutParams(0, -2, 1f))
 
         val status = TextView(this).apply {
-            text = "Проверка..."
+            text = AppText.t(this@MainActivity, "Проверка...")
             textSize = 13f
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
             setTextColor(yellow)
@@ -420,7 +420,7 @@ class MainActivity : Activity() {
 
     private fun addWorldPingButton(parent: LinearLayout) {
         val button = Button(this).apply {
-            text = "🌍  Пинг до серверов стран мира"
+            text = "🌍  " + AppText.t(this@MainActivity, "Пинг до серверов стран мира")
             isAllCaps = false
             textSize = 15f
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
@@ -430,7 +430,7 @@ class MainActivity : Activity() {
                 intArrayOf(Color.rgb(118, 34, 79), Color.rgb(67, 37, 91)),
                 Color.rgb(210, 77, 128), 20
             )
-            setPadding(dp(16), dp(14), dp(16), dp(14))
+            setPadding(dp(12), dp(6), dp(12), dp(6))
             minHeight = dp(58)
             elevation = dp(4).toFloat()
             stateListAnimator = null
@@ -439,14 +439,14 @@ class MainActivity : Activity() {
             }
         }
         parent.addView(button, LinearLayout.LayoutParams(-1, -2).apply {
-            topMargin = dp(10)
+            topMargin = dp(5)
         })
     }
 
 
     private fun addVpnDiagnosticsButton(parent: LinearLayout) {
         val button = Button(this).apply {
-            text = "🛡  VPN-диагностика"
+            text = "🛡  " + AppText.t(this@MainActivity, "VPN-диагностика")
             isAllCaps = false
             textSize = 15f
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
@@ -456,7 +456,7 @@ class MainActivity : Activity() {
                 intArrayOf(Color.rgb(37, 87, 112), Color.rgb(35, 53, 91)),
                 Color.rgb(73, 142, 177), 20
             )
-            setPadding(dp(16), dp(14), dp(16), dp(14))
+            setPadding(dp(12), dp(6), dp(12), dp(6))
             minHeight = dp(58)
             elevation = dp(4).toFloat()
             stateListAnimator = null
@@ -471,7 +471,7 @@ class MainActivity : Activity() {
 
     private fun addSettingsButton(parent: LinearLayout) {
         val button = Button(this).apply {
-            text = "⚙  Настройки"
+            text = "⚙  " + AppText.t(this@MainActivity, "Настройки")
             isAllCaps = false
             textSize = 14f
             typeface = Typeface.DEFAULT_BOLD
@@ -479,11 +479,11 @@ class MainActivity : Activity() {
             backgroundTintList = null
             background = outlinedRoundedBackground(Color.rgb(13, 18, 31), Color.rgb(94, 105, 145), 16)
             setPadding(dp(12), dp(6), dp(12), dp(6))
-            minHeight = dp(42)
+            minHeight = dp(36)
             stateListAnimator = null
             setOnClickListener { startActivityForResult(android.content.Intent(this@MainActivity, SettingsActivity::class.java), 41) }
         }
-        parent.addView(button, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        parent.addView(button, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(5) })
     }
 
     private val autoRefresh = object : Runnable {
@@ -494,9 +494,9 @@ class MainActivity : Activity() {
             }
         }
     }
-    private fun addAboutSection() {
+    private fun addAboutSection(parent: LinearLayout) {
         val infoButton = Button(this).apply {
-            text = "ⓘ  О приложении"
+            text = "ⓘ  " + AppText.t(this@MainActivity, "О приложении")
             isAllCaps = false
             textSize = 14f
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
@@ -509,19 +509,19 @@ class MainActivity : Activity() {
             stateListAnimator = null
             setOnClickListener { showAboutDialog() }
         }
-        content.addView(infoButton, LinearLayout.LayoutParams(-1, -2).apply {
+        parent.addView(infoButton, LinearLayout.LayoutParams(-1, -2).apply {
             topMargin = dp(10)
             bottomMargin = dp(2)
         })
         val hint = TextView(this).apply {
-            text = "Прочтите перед использованием!"
+            text = AppText.t(this@MainActivity, "Прочтите перед использованием!")
             textSize = 10f
             letterSpacing = 0.02f
             setTextColor(Color.rgb(142, 155, 178))
             gravity = Gravity.CENTER
             setPadding(dp(4), dp(2), dp(4), dp(8))
         }
-        content.addView(hint)
+        parent.addView(hint)
     }
 
     // Icons are always bundled in the APK. Cached online versions are applied when available.
@@ -618,11 +618,11 @@ class MainActivity : Activity() {
         if (running) return
         running = true
         checkButton.isEnabled = false
-        checkButton.text = "Проверка..."
+        checkButton.text = AppText.t(this@MainActivity, "Проверка...")
 
         sites.forEach { site ->
             rows[site.host]?.apply {
-                text = "Проверка..."
+                text = AppText.t(this@MainActivity, "Проверка...")
                 setTextColor(yellow)
             }
             setDotColor(site.host, yellow)
@@ -662,7 +662,7 @@ class MainActivity : Activity() {
         if (pending.decrementAndGet() == 0) {
             running = false
             checkButton.isEnabled = true
-            checkButton.text = "Проверить снова"
+            checkButton.text = AppText.t(this@MainActivity, "Проверить снова")
             swipeRefresh.isRefreshing = false
         }
     }
@@ -714,7 +714,7 @@ class MainActivity : Activity() {
         view.text = if (result.reachable && result.ping != null) {
             "${result.ping} мс"
         } else {
-            "Нет связи"
+            AppText.t(this@MainActivity, "Нет связи")
         }
         view.setTextColor(color)
         setDotColor(host, color)
