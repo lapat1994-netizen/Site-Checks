@@ -90,7 +90,7 @@ class CountryPingActivity : Activity() {
         }
         val back = TextView(this).apply {
             text = "‹"
-            textSize = 36f
+            textSize = UiScale.sp(resources, 36f)
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER
             setPadding(0, 0, dp(12), 0)
@@ -99,7 +99,7 @@ class CountryPingActivity : Activity() {
         top.addView(back, LinearLayout.LayoutParams(dp(42), dp(48)))
         val title = TextView(this).apply {
             text = "Серверы стран мира"
-            textSize = 23f
+            textSize = UiScale.sp(resources, 23f)
             typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
             setTextColor(Color.WHITE)
         }
@@ -108,7 +108,7 @@ class CountryPingActivity : Activity() {
 
         val subtitle = TextView(this).apply {
             text = "Задержка до региональных серверов"
-            textSize = 13f
+            textSize = UiScale.sp(resources, 13f)
             setTextColor(muted)
             setPadding(dp(42), 0, 0, dp(14))
         }
@@ -117,7 +117,7 @@ class CountryPingActivity : Activity() {
         checkButton = Button(this).apply {
             text = "Проверить все серверы"
             isAllCaps = false
-            textSize = 15f
+            textSize = UiScale.sp(resources, 15f)
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
             setTextColor(Color.WHITE)
             backgroundTintList = null
@@ -154,7 +154,7 @@ class CountryPingActivity : Activity() {
             item.addView(marker, LinearLayout.LayoutParams(dp(9), dp(9)).apply { rightMargin = dp(5) })
             item.addView(TextView(this@CountryPingActivity).apply {
                 text = label
-                textSize = 10f
+                textSize = UiScale.sp(resources, 10f)
                 setTextColor(muted)
                 typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             })
@@ -183,7 +183,7 @@ class CountryPingActivity : Activity() {
             }
             val flag = TextView(this).apply {
                 text = server.flag
-                textSize = 24f
+                textSize = UiScale.sp(resources, 24f)
                 gravity = Gravity.CENTER
             }
             card.addView(flag, LinearLayout.LayoutParams(dp(30), dp(30)).apply { rightMargin = dp(8) })
@@ -191,13 +191,13 @@ class CountryPingActivity : Activity() {
             val names = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
             val country = TextView(this).apply {
                 text = server.country
-                textSize = 14f
+                textSize = UiScale.sp(resources, 14f)
                 typeface = Typeface.create("sans-serif", Typeface.BOLD)
                 setTextColor(Color.WHITE)
             }
             val region = TextView(this).apply {
                 text = server.region
-                textSize = 11f
+                textSize = UiScale.sp(resources, 11f)
                 setTextColor(muted)
             }
             names.addView(country)
@@ -214,7 +214,7 @@ class CountryPingActivity : Activity() {
 
             val value = TextView(this).apply {
                 text = "— мс"
-                textSize = 14f
+                textSize = UiScale.sp(resources, 14f)
                 typeface = Typeface.create("sans-serif", Typeface.BOLD)
                 setTextColor(muted)
                 gravity = Gravity.END or Gravity.CENTER_VERTICAL
@@ -236,7 +236,7 @@ class CountryPingActivity : Activity() {
         root.addView(swipeRefresh, LinearLayout.LayoutParams(-1, 0, 1f))
         val note = TextView(this).apply {
             text = "Измеряется время TCP-подключения к HTTPS-порту регионального узла AWS. Это ориентировочная задержка, не ICMP ping; фактическое размещение и маршрут зависят от провайдера и VPN."
-            textSize = 10f
+            textSize = UiScale.sp(resources, 10f)
             setTextColor(muted)
             setPadding(dp(4), dp(8), dp(4), 0)
         }
@@ -331,7 +331,7 @@ class CountryPingActivity : Activity() {
         }
     }
 
-    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+    private fun dp(value: Int): Int = UiScale.dp(resources, value)
 
     override fun onDestroy() {
         main.removeCallbacks(periodicRefresh)
