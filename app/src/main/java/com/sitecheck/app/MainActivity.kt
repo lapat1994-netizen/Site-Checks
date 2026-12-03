@@ -83,8 +83,8 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        window.statusBarColor = Color.rgb(16, 21, 34)
-        window.navigationBarColor = Color.rgb(16, 21, 34)
+        window.statusBarColor = Color.rgb(20, 10, 34)
+        window.navigationBarColor = Color.rgb(20, 10, 34)
 
         val outer = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -112,8 +112,8 @@ class MainActivity : Activity() {
         brandRow.addView(brandMark, LinearLayout.LayoutParams(dp(42), dp(42)).apply { rightMargin = dp(10) })
         val brandText = TextView(this).apply {
             val label = SpannableString("SiteCheck")
-            label.setSpan(ForegroundColorSpan(Color.rgb(226, 233, 245)), 0, 4, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            label.setSpan(ForegroundColorSpan(Color.rgb(77, 196, 215)), 4, 9, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            label.setSpan(ForegroundColorSpan(Color.rgb(239, 230, 255)), 0, 4, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            label.setSpan(ForegroundColorSpan(Color.rgb(190, 125, 255)), 4, 9, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             text = label
             textSize = UiScale.sp(resources, 28f)
             typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
@@ -125,7 +125,7 @@ class MainActivity : Activity() {
             textSize = UiScale.sp(resources, 25f)
             gravity = Gravity.CENTER
             setTextColor(Color.WHITE)
-            background = outlinedRoundedBackground(Color.rgb(23, 42, 57), Color.rgb(54, 116, 139), 14)
+            background = outlinedRoundedBackground(Color.rgb(48, 25, 76), Color.rgb(139, 76, 204), 14)
             setOnClickListener { startActivityForResult(android.content.Intent(this@MainActivity, SettingsActivity::class.java), 41) }
         }
         brandRow.addView(settingsIcon, LinearLayout.LayoutParams(dp(46), dp(42)))
@@ -176,10 +176,10 @@ class MainActivity : Activity() {
             setPadding(dp(10), dp(10), dp(10), dp(8))
             background = android.graphics.drawable.GradientDrawable(
                 android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(32, 57, 75), Color.rgb(24, 42, 59), Color.rgb(17, 29, 43))
+                intArrayOf(Color.rgb(58, 31, 88), Color.rgb(39, 22, 63), Color.rgb(25, 14, 43))
             ).apply {
                 cornerRadius = dp(20).toFloat()
-                setStroke(dp(1), Color.rgb(52, 111, 133))
+                setStroke(dp(1), Color.rgb(139, 76, 204))
             }
             elevation = dp(3).toFloat()
         }
@@ -196,7 +196,7 @@ class MainActivity : Activity() {
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
             setTextColor(Color.WHITE)
             backgroundTintList = null
-            background = gradientRoundedBackground(intArrayOf(Color.rgb(39, 151, 178), Color.rgb(23, 91, 122)), Color.rgb(83, 190, 208), 15)
+            background = gradientRoundedBackground(intArrayOf(Color.rgb(155, 76, 230), Color.rgb(91, 42, 150)), Color.rgb(198, 139, 255), 15)
             setPadding(dp(14), dp(3), dp(14), dp(3))
             minHeight = dp(44)
             minimumHeight = dp(44)
@@ -219,7 +219,7 @@ class MainActivity : Activity() {
         }
 
         swipeRefresh = SwipeRefreshLayout(this).apply {
-            setColorSchemeColors(Color.rgb(77, 196, 215), green)
+            setColorSchemeColors(Color.rgb(190, 125, 255), green)
             setOnRefreshListener { if (running) isRefreshing = false else runChecks() }
             addView(scroll, -1, -1)
         }
@@ -241,7 +241,7 @@ class MainActivity : Activity() {
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
             setTextColor(Color.WHITE)
             backgroundTintList = null
-            background = gradientRoundedBackground(intArrayOf(Color.rgb(34, 72, 91), Color.rgb(23, 43, 59)), Color.rgb(54, 112, 135), 14)
+            background = gradientRoundedBackground(intArrayOf(Color.rgb(67, 37, 99), Color.rgb(39, 22, 61)), Color.rgb(126, 72, 184), 14)
             setPadding(dp(12), dp(4), dp(12), dp(4))
             minHeight = dp(40)
             stateListAnimator = null
@@ -487,7 +487,7 @@ class MainActivity : Activity() {
             isAllCaps = false
             textSize = UiScale.sp(resources, 13f)
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
-            setTextColor(Color.rgb(226, 233, 245))
+            setTextColor(Color.rgb(239, 230, 255))
             backgroundTintList = null
             background = outlinedRoundedBackground(Color.rgb(13, 18, 31), Color.rgb(94, 105, 145), 16)
             setPadding(dp(14), dp(6), dp(14), dp(6))
@@ -653,7 +653,7 @@ class MainActivity : Activity() {
 
     private fun siteCardBackground(): android.graphics.drawable.GradientDrawable {
         return android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT, AppSettings.cards(this)).apply {
-            cornerRadius = dp(11).toFloat(); setStroke(dp(1), Color.rgb(54, 57, 82))
+            cornerRadius = dp(11).toFloat(); setStroke(dp(1), Color.rgb(102, 65, 145))
         }
     }
 
