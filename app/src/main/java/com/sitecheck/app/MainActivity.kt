@@ -113,7 +113,7 @@ class MainActivity : Activity() {
         val brandText = TextView(this).apply {
             val label = SpannableString("SiteCheck")
             label.setSpan(ForegroundColorSpan(Color.rgb(226, 233, 245)), 0, 4, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            label.setSpan(ForegroundColorSpan(Color.rgb(255, 55, 78)), 4, 9, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            label.setSpan(ForegroundColorSpan(Color.rgb(77, 196, 215)), 4, 9, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             text = label
             textSize = UiScale.sp(resources, 28f)
             typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
@@ -125,7 +125,7 @@ class MainActivity : Activity() {
             textSize = UiScale.sp(resources, 25f)
             gravity = Gravity.CENTER
             setTextColor(Color.WHITE)
-            background = outlinedRoundedBackground(Color.rgb(30, 13, 21), Color.rgb(145, 35, 57), 14)
+            background = outlinedRoundedBackground(Color.rgb(23, 42, 57), Color.rgb(54, 116, 139), 14)
             setOnClickListener { startActivityForResult(android.content.Intent(this@MainActivity, SettingsActivity::class.java), 41) }
         }
         brandRow.addView(settingsIcon, LinearLayout.LayoutParams(dp(46), dp(42)))
@@ -176,10 +176,10 @@ class MainActivity : Activity() {
             setPadding(dp(10), dp(10), dp(10), dp(8))
             background = android.graphics.drawable.GradientDrawable(
                 android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(39, 17, 27), Color.rgb(24, 17, 25), Color.rgb(17, 17, 23))
+                intArrayOf(Color.rgb(32, 57, 75), Color.rgb(24, 42, 59), Color.rgb(17, 29, 43))
             ).apply {
                 cornerRadius = dp(20).toFloat()
-                setStroke(dp(1), Color.rgb(111, 35, 55))
+                setStroke(dp(1), Color.rgb(52, 111, 133))
             }
             elevation = dp(3).toFloat()
         }
@@ -196,7 +196,7 @@ class MainActivity : Activity() {
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
             setTextColor(Color.WHITE)
             backgroundTintList = null
-            background = gradientRoundedBackground(intArrayOf(Color.rgb(235, 32, 65), Color.rgb(151, 12, 42)), Color.rgb(255, 73, 96), 15)
+            background = gradientRoundedBackground(intArrayOf(Color.rgb(39, 151, 178), Color.rgb(23, 91, 122)), Color.rgb(83, 190, 208), 15)
             setPadding(dp(14), dp(3), dp(14), dp(3))
             minHeight = dp(44)
             minimumHeight = dp(44)
@@ -219,7 +219,7 @@ class MainActivity : Activity() {
         }
 
         swipeRefresh = SwipeRefreshLayout(this).apply {
-            setColorSchemeColors(Color.rgb(255, 55, 78), green)
+            setColorSchemeColors(Color.rgb(77, 196, 215), green)
             setOnRefreshListener { if (running) isRefreshing = false else runChecks() }
             addView(scroll, -1, -1)
         }
@@ -241,7 +241,7 @@ class MainActivity : Activity() {
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
             setTextColor(Color.WHITE)
             backgroundTintList = null
-            background = gradientRoundedBackground(intArrayOf(Color.rgb(83, 18, 37), Color.rgb(48, 17, 30)), Color.rgb(132, 35, 57), 14)
+            background = gradientRoundedBackground(intArrayOf(Color.rgb(34, 72, 91), Color.rgb(23, 43, 59)), Color.rgb(54, 112, 135), 14)
             setPadding(dp(12), dp(4), dp(12), dp(4))
             minHeight = dp(40)
             stateListAnimator = null
@@ -335,11 +335,11 @@ class MainActivity : Activity() {
             setPadding(dp(8), dp(15), dp(8), dp(15))
             background = android.graphics.drawable.GradientDrawable(
                 android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-                if (redTone) intArrayOf(Color.rgb(75, 20, 39), Color.rgb(35, 18, 30))
-                else intArrayOf(Color.rgb(48, 25, 36), Color.rgb(27, 20, 29))
+                if (redTone) intArrayOf(Color.rgb(37, 75, 94), Color.rgb(25, 46, 63))
+                else intArrayOf(Color.rgb(34, 61, 79), Color.rgb(24, 43, 59))
             ).apply {
                 cornerRadius = dp(18).toFloat()
-                setStroke(dp(1), if (redTone) Color.rgb(174, 43, 68) else Color.rgb(112, 48, 66))
+                setStroke(dp(1), if (redTone) Color.rgb(57, 133, 155) else Color.rgb(48, 104, 128))
             }
             isClickable = true
             isFocusable = true
