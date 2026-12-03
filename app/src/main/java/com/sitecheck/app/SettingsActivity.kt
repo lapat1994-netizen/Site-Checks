@@ -47,7 +47,7 @@ class SettingsActivity : Activity() {
         }
         val back = TextView(this).apply {
             text = if (page == "menu") "‹" else "‹"
-            textSize = 34f
+            textSize = UiScale.sp(resources, 34f)
             setTextColor(ink)
             gravity = Gravity.CENTER
             setOnClickListener { if (page == "menu") finish() else renderMenu() }
@@ -56,13 +56,13 @@ class SettingsActivity : Activity() {
         val titleBlock = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         titleBlock.addView(TextView(this).apply {
             text = title
-            textSize = 25f
+            textSize = UiScale.sp(resources, 25f)
             typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
             setTextColor(ink)
         })
         titleBlock.addView(TextView(this).apply {
             text = subtitle
-            textSize = 11f
+            textSize = UiScale.sp(resources, 11f)
             letterSpacing = 0.08f
             setTextColor(muted)
         })
@@ -107,7 +107,7 @@ class SettingsActivity : Activity() {
         }
         val note = TextView(this).apply {
             text = AppText.t(this@SettingsActivity, "Изменения сохраняются автоматически")
-            textSize = 12f
+            textSize = UiScale.sp(resources, 12f)
             gravity = Gravity.CENTER
             setTextColor(muted)
             setPadding(0, dp(24), 0, 0)
@@ -127,26 +127,26 @@ class SettingsActivity : Activity() {
         }
         val symbol = TextView(this).apply {
             text = icon
-            textSize = 23f
+            textSize = UiScale.sp(resources, 23f)
             gravity = Gravity.CENTER
         }
         card.addView(symbol, LinearLayout.LayoutParams(dp(42), dp(46)))
         val labels = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         labels.addView(TextView(this).apply {
-            text = title; textSize = 15f
+            text = title; textSize = UiScale.sp(resources, 15f)
             typeface = Typeface.DEFAULT_BOLD; setTextColor(ink)
         })
         labels.addView(TextView(this).apply {
-            text = value; textSize = 13f; setTextColor(accent)
+            text = value; textSize = UiScale.sp(resources, 13f); setTextColor(accent)
             setPadding(0, dp(3), 0, 0)
         })
         labels.addView(TextView(this).apply {
-            text = hint; textSize = 11f; setTextColor(muted)
+            text = hint; textSize = UiScale.sp(resources, 11f); setTextColor(muted)
             setPadding(0, dp(3), 0, 0)
         })
         card.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
         card.addView(TextView(this).apply {
-            text = "›"; textSize = 28f; setTextColor(muted)
+            text = "›"; textSize = UiScale.sp(resources, 28f); setTextColor(muted)
         })
         root.addView(card, LinearLayout.LayoutParams(-1, -2).apply {
             bottomMargin = dp(12)
@@ -168,12 +168,12 @@ class SettingsActivity : Activity() {
                 setOnClickListener { onSelect(option) }
             }
             row.addView(TextView(this).apply {
-                text = option; textSize = 15f
+                text = option; textSize = UiScale.sp(resources, 15f)
                 setTextColor(ink); typeface = if (isSelected) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
             }, LinearLayout.LayoutParams(0, -2, 1f))
             row.addView(TextView(this).apply {
                 text = if (isSelected) "●" else "○"
-                textSize = 20f
+                textSize = UiScale.sp(resources, 20f)
                 setTextColor(if (isSelected) accent else muted)
             })
             root.addView(row, LinearLayout.LayoutParams(-1, -2).apply {
@@ -188,5 +188,5 @@ class SettingsActivity : Activity() {
         setStroke(dp(1), Color.rgb(75, 87, 119))
     }
 
-    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+    private fun dp(value: Int): Int = UiScale.dp(resources, value)
 }
