@@ -306,6 +306,8 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         if (::vpnStatus.isInitialized) updateVpnStatus()
+        main.removeCallbacks(autoRefresh)
+        main.postDelayed(autoRefresh, AppSettings.intervalSeconds(this) * 1000L)
     }
 
     private fun updateVpnStatus() {
