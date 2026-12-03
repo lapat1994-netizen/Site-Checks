@@ -70,7 +70,7 @@ class VpnDiagnosticsActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(18), dp(18), dp(18), dp(14))
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(7, 11, 21), Color.rgb(16, 22, 38), Color.rgb(9, 13, 24)))
+                AppSettings.background(this))
         }
         ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -323,8 +323,8 @@ class VpnDiagnosticsActivity : Activity() {
         text = label; isAllCaps = false; textSize = 14f; typeface = Typeface.DEFAULT_BOLD
         setTextColor(Color.WHITE); backgroundTintList = null
         background = if (primary) GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-            intArrayOf(Color.rgb(255, 43, 76), Color.rgb(190, 0, 43))).apply {
-            cornerRadius = dp(18).toFloat(); setStroke(dp(1), Color.rgb(255, 73, 102))
+            AppSettings.accent(this)).apply {
+            cornerRadius = dp(18).toFloat(); setStroke(dp(1), AppSettings.accent(this)[0])
         } else GradientDrawable().apply {
             setColor(Color.rgb(13, 18, 31)); cornerRadius = dp(16).toFloat()
             setStroke(dp(1), Color.rgb(94, 105, 145))
@@ -334,7 +334,7 @@ class VpnDiagnosticsActivity : Activity() {
     }
     private fun fullWidth() = LinearLayout.LayoutParams(-1, -2)
     private fun cardBg() = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-        intArrayOf(Color.rgb(32, 29, 45), Color.rgb(24, 31, 49), Color.rgb(18, 24, 39))).apply {
+        AppSettings.cards(this)).apply {
         cornerRadius = dp(17).toFloat(); setStroke(dp(1), Color.rgb(54, 57, 82))
     }
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
