@@ -106,7 +106,7 @@ class SettingsActivity : Activity() {
             }
         }
         val note = TextView(this).apply {
-            text = AppText.t(this, "Изменения сохраняются автоматически")
+            text = AppText.t(this@SettingsActivity, "Изменения сохраняются автоматически")
             textSize = 12f
             gravity = Gravity.CENTER
             setTextColor(muted)
