@@ -10,6 +10,7 @@
         <activity android:name=".CountryPingActivity" android:exported="false" />
         <activity android:name=".VpnDiagnosticsActivity" android:exported="false" />
         <activity android:name=".SupportActivity" android:exported="false" />
+        <activity android:name=".SettingsActivity" android:exported="false" />
         <activity
             android:name=".MainActivity"
             android:exported="true">
