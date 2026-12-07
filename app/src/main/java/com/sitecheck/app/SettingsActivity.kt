@@ -146,7 +146,11 @@ class SettingsActivity : Activity() {
             background = if (grouped) null else SiteCheckUi.softPanel(this@SettingsActivity, 17)
             isClickable = true
             isFocusable = true
-            contentDescription = "setting:$title"
+            contentDescription = when (title) {
+                "Тема приложения" -> "setting:$title;value:${AppSettings.theme(this@SettingsActivity)}"
+                "Интервал проверки" -> "setting:$title;value:${AppSettings.intervalSeconds(this@SettingsActivity)}"
+                else -> "setting:$title"
+            }
             setOnClickListener { action() }
         }
         val icon = ImageView(this).apply {
