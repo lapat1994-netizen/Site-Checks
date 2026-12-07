@@ -4,6 +4,9 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
 import android.graphics.Color
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.content.Context
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
@@ -45,7 +48,7 @@ class CountryPingActivity : Activity() {
     private val executor = Executors.newFixedThreadPool(6)
     private val main = Handler(Looper.getMainLooper())
     private val values = mutableMapOf<String, TextView>()
-    private val dots = mutableMapOf<String, TextView>()
+    private val dots = mutableMapOf<String, SignalBars>()
     private val cards = mutableMapOf<String, View>()
     private lateinit var serverList: LinearLayout
     private lateinit var swipeRefresh: SwipeRefreshLayout
@@ -91,6 +94,9 @@ class CountryPingActivity : Activity() {
             }
         }
 
+        // Leave the mountain-and-aurora header visible before the country list.
+        root.addView(View(this), LinearLayout.LayoutParams(-1, dp(106)))
+
         val intro = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         intro.addView(SiteCheckUi.label(this, "Проверка стран", 21f, Color.WHITE, true))
         intro.addView(SiteCheckUi.label(this, "Задержка (ping) до серверов", 12f, muted).apply {
@@ -123,11 +129,6 @@ class CountryPingActivity : Activity() {
             addView(scroll, -1, -1)
         }
         root.addView(swipeRefresh, LinearLayout.LayoutParams(-1, 0, 1f))
-        root.addView(SiteCheckUi.label(
-            this,
-            "Время TCP-подключения к HTTPS-узлам. Это ориентировочная задержка, не ICMP ping; CDN, DNS и маршрут могут отличаться от физического расположения страны.",
-            10f, muted
-        ).apply { setPadding(dp(3), dp(7), dp(3), dp(2)) })
         setContentView(root)
     }
 
@@ -137,7 +138,7 @@ class CountryPingActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
         }
         val mark = ImageView(this).apply {
-            setImageResource(R.drawable.ic_logo_png)
+            setImageResource(R.drawable.ic_header_globe_ref)
             scaleType = ImageView.ScaleType.FIT_CENTER
         }
         header.addView(mark, LinearLayout.LayoutParams(dp(38), dp(38)).apply { rightMargin = dp(8) })
@@ -193,8 +194,8 @@ class CountryPingActivity : Activity() {
             setPadding(0, dp(2), 0, 0)
         })
         card.addView(names, LinearLayout.LayoutParams(0, -2, 1f))
-        val signal = SiteCheckUi.label(this, "▂▄▆█", 15f, green, true, Gravity.CENTER)
-        card.addView(signal, LinearLayout.LayoutParams(dp(43), -2).apply { rightMargin = dp(5) })
+        val signal = SignalBars(this)
+        card.addView(signal, LinearLayout.LayoutParams(dp(42), dp(24)).apply { rightMargin = dp(5) })
         val value = SiteCheckUi.label(this, "— мс", 14f, muted, true, Gravity.END or Gravity.CENTER_VERTICAL)
         card.addView(value, LinearLayout.LayoutParams(dp(64), -2))
         values[server.host] = value
@@ -261,12 +262,8 @@ class CountryPingActivity : Activity() {
     }
 
     private fun applyResult(host: String, result: Long?) {
-        val color = when {
-            result == null -> red
-            result < 100 -> green
-            result < 250 -> yellow
-            else -> red
-        }
+        // Reachable regional nodes use the reference green state; failures are red.
+        val color = if (result == null) red else green
         values[host]?.apply {
             text = result?.let { "$it мс" } ?: AppText.t(this@CountryPingActivity, "Нет связи")
             setTextColor(color)
@@ -275,9 +272,36 @@ class CountryPingActivity : Activity() {
     }
 
     private fun setSignal(host: String, color: Int, available: Boolean) {
-        dots[host]?.apply {
-            setTextColor(color)
-            text = if (available) "▂▄▆█" else "▂▄▆"
+        dots[host]?.setState(color, available)
+    }
+
+    private inner class SignalBars(context: Context) : View(context) {
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        private var barColor = green
+        private var available = false
+
+        fun setState(color: Int, isAvailable: Boolean) {
+            barColor = color
+            available = isAvailable
+            invalidate()
+        }
+
+        override fun onDraw(canvas: Canvas) {
+            super.onDraw(canvas)
+            paint.color = barColor
+            val barWidth = dp(4).toFloat()
+            val gap = dp(4).toFloat()
+            val heights = intArrayOf(7, 11, 16, 21)
+            val total = barWidth * 4 + gap * 3
+            val start = (width - total) / 2f
+            val bottom = height - dp(2).toFloat()
+            for (i in heights.indices) {
+                val h = dp(heights[i]).toFloat()
+                val left = start + i * (barWidth + gap)
+                val top = bottom - h
+                paint.alpha = if (available || i < 3) 255 else 90
+                canvas.drawRoundRect(left, top, left + barWidth, bottom, dp(1).toFloat(), dp(1).toFloat(), paint)
+            }
         }
     }
 
