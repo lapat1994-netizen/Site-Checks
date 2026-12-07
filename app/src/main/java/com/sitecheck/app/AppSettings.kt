@@ -2,21 +2,30 @@ package com.sitecheck.app
 
 import android.content.Context
 import android.graphics.Color
+import android.graphics.BitmapFactory
+import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
+import android.view.Gravity
 
 object AppSettings {
     private const val PREFS = "sitecheck_settings"
     private const val KEY_INTERVAL = "refresh_interval_seconds"
     private const val KEY_THEME = "theme"
     private const val KEY_LANGUAGE = "language"
+    private const val KEY_BACKGROUND = "wallpaper"
+    private const val KEY_AUTO_REFRESH = "auto_refresh_enabled"
 
     val themes = arrayOf("Фиолетовая", "Изумрудная", "Красная", "Синяя", "Чёрная", "Зелёная", "Оранжевая")
     val languages = arrayOf("Русский", "English", "Deutsch", "Español", "Français")
+    val wallpapers = arrayOf("aurora", "sunset", "forest", "city")
 
     fun intervalSeconds(context: Context): Int =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY_INTERVAL, 30)
 
     fun setIntervalSeconds(context: Context, seconds: Int) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt(KEY_INTERVAL, seconds).apply()
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt(KEY_INTERVAL, seconds.coerceIn(5, 300)).apply()
     }
 
     fun theme(context: Context): String =
@@ -31,6 +40,52 @@ object AppSettings {
 
     fun setLanguage(context: Context, value: String) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_LANGUAGE, value).apply()
+    }
+
+    fun wallpaper(context: Context): String =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_BACKGROUND, "aurora") ?: "aurora"
+
+    fun setWallpaper(context: Context, value: String) {
+        val safe = if (value in wallpapers) value else "aurora"
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_BACKGROUND, safe).apply()
+    }
+
+    fun autoRefreshEnabled(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_AUTO_REFRESH, true)
+
+    fun setAutoRefreshEnabled(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_AUTO_REFRESH, enabled).apply()
+    }
+
+    fun wallpaperResource(context: Context): Int = when (wallpaper(context)) {
+        "sunset" -> R.drawable.bg_sunset
+        "forest" -> R.drawable.bg_forest
+        "city" -> R.drawable.bg_city
+        else -> R.drawable.bg_aurora
+    }
+
+    fun wallpaperResource(key: String): Int = when (key) {
+        "sunset" -> R.drawable.bg_sunset
+        "forest" -> R.drawable.bg_forest
+        "city" -> R.drawable.bg_city
+        else -> R.drawable.bg_aurora
+    }
+
+    fun wallpaperLabel(key: String): String = when (key) {
+        "sunset" -> "Закат"
+        "forest" -> "Лесное озеро"
+        "city" -> "Ночной город"
+        else -> "Северное сияние"
+    }
+
+    fun backgroundDrawable(context: Context): Drawable {
+        val bitmap = BitmapFactory.decodeResource(context.resources, wallpaperResource(context))
+        val image = BitmapDrawable(context.resources, bitmap).apply { gravity = Gravity.FILL }
+        val overlay = GradientDrawable(
+            GradientDrawable.Orientation.TL_BR,
+            intArrayOf(Color.argb(125, 4, 7, 18), Color.argb(145, 8, 8, 26), Color.argb(170, 5, 7, 18))
+        )
+        return LayerDrawable(arrayOf(image, overlay))
     }
 
     fun background(context: Context): IntArray = when (theme(context)) {
@@ -54,12 +109,12 @@ object AppSettings {
     }
 
     fun accent(context: Context): IntArray = when (theme(context)) {
-        "Красная" -> intArrayOf(Color.rgb(255, 43, 76), Color.rgb(190, 0, 43))
-        "Синяя" -> intArrayOf(Color.rgb(30, 136, 229), Color.rgb(13, 71, 161))
-        "Чёрная" -> intArrayOf(Color.rgb(105, 117, 139), Color.rgb(49, 56, 70))
-        "Зелёная", "Изумрудная" -> intArrayOf(Color.rgb(0, 176, 112), Color.rgb(0, 105, 67))
-        "Оранжевая", "Янтарная" -> intArrayOf(Color.rgb(245, 130, 32), Color.rgb(180, 75, 8))
-        "Фиолетовая" -> intArrayOf(Color.rgb(177, 92, 255), Color.rgb(112, 48, 190))
-        else -> intArrayOf(Color.rgb(0, 176, 112), Color.rgb(0, 105, 67))
+        "Красная" -> intArrayOf(Color.rgb(255, 75, 108), Color.rgb(190, 0, 43))
+        "Синяя" -> intArrayOf(Color.rgb(70, 160, 255), Color.rgb(13, 71, 161))
+        "Чёрная" -> intArrayOf(Color.rgb(165, 177, 200), Color.rgb(49, 56, 70))
+        "Зелёная", "Изумрудная" -> intArrayOf(Color.rgb(0, 205, 137), Color.rgb(0, 105, 67))
+        "Оранжевая", "Янтарная" -> intArrayOf(Color.rgb(255, 157, 70), Color.rgb(180, 75, 8))
+        "Фиолетовая" -> intArrayOf(Color.rgb(190, 105, 255), Color.rgb(112, 48, 190))
+        else -> intArrayOf(Color.rgb(0, 205, 137), Color.rgb(0, 105, 67))
     }
 }
