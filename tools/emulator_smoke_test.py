@@ -176,7 +176,7 @@ def main():
     wait_node(desc="wallpaper:sunset")
     wait_node(desc="setting:Тема приложения;value:Фиолетовая")
     wait_node(desc="setting:Интервал проверки;value:60")
-    persisted_toggle = wait_node(desc="Автообновление")
+    persisted_toggle = wait_node(desc="toggle:auto-refresh", exact=True)
     persisted_auto = persisted_toggle.attrib.get("checked", "false").lower() == "true"
     if persisted_auto != changed_auto:
         raise AssertionError("Auto-refresh setting was not persisted")
@@ -186,7 +186,7 @@ def main():
     tap_desc("wallpaper:aurora")
     tap_text("Интервал проверки")
     tap_text("30 секунд", exact=True)
-    current_toggle = wait_node(desc="Автообновление")
+    current_toggle = wait_node(desc="toggle:auto-refresh", exact=True)
     current_auto = current_toggle.attrib.get("checked", "false").lower() == "true"
     if current_auto != original_auto:
         tap_node(current_toggle, "restore auto-refresh")
@@ -209,7 +209,7 @@ def main():
         "screenshots": sorted(p.name for p in OUT.glob("*.png")),
         "checks": [
             "main screen and service list",
-            "expand/collapse extra services",
+            "scrollable full service list",
             "countries screen and country details",
             "settings controls",
             "wallpaper selection persistence",
