@@ -2,18 +2,21 @@ package com.sitecheck.app
 
 import android.app.Activity
 import android.app.AlertDialog
-import android.os.Bundle
+import android.content.Intent
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.net.Uri
+import android.os.Bundle
 import android.view.Gravity
 import android.view.View
-import android.content.Intent
-import android.net.Uri
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
+import android.widget.FrameLayout
+import android.widget.HorizontalScrollView
+import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.Switch
 import android.widget.TextView
 import org.json.JSONObject
 import java.net.HttpURLConnection
@@ -21,106 +24,264 @@ import java.net.URL
 
 class SettingsActivity : Activity() {
     private lateinit var root: LinearLayout
-    private var page = "menu"
-    private val ink = Color.rgb(232, 238, 248)
-    private val muted = Color.rgb(158, 173, 198)
+    private val ink = Color.rgb(246, 245, 255)
+    private val muted = Color.rgb(188, 190, 211)
     private val accent: Int get() = AppSettings.accent(this)[0]
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        WindowCompat.setDecorFitsSystemWindows(window, false)
-        renderMenu()
+        render()
+        if (intent.getBooleanExtra("open_updates", false)) checkForUpdate()
     }
 
-    private fun renderBase(title: String, subtitle: String) {
+    private fun render() {
         root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), dp(12), dp(20), dp(20))
-            background = GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                AppSettings.background(this@SettingsActivity)
-            )
+            setPadding(dp(16), dp(8), dp(16), dp(10))
+            background = AppSettings.backgroundDrawable(this@SettingsActivity)
         }
-        ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            view.setPadding(dp(20), dp(12) + bars.top, dp(20), dp(20) + bars.bottom)
+        androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.statusBarColor = Color.rgb(5, 8, 24)
+        window.navigationBarColor = Color.rgb(5, 8, 24)
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
+            val bars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+            view.setPadding(dp(16), dp(8) + bars.top, dp(16), dp(10) + bars.bottom)
             insets
         }
+
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        val back = TextView(this).apply {
-            text = "‹"
-            textSize = UiScale.sp(resources, 34f)
-            setTextColor(ink)
-            gravity = Gravity.CENTER
-            setOnClickListener { if (page == "menu") finish() else renderMenu() }
+        header.addView(SiteCheckUi.label(this, "‹", 38f, ink, false, Gravity.CENTER).apply {
+            isClickable = true
+            setOnClickListener { finish() }
+        }, LinearLayout.LayoutParams(dp(42), dp(50)))
+        header.addView(SiteCheckUi.label(this, "Настройки", 25f, ink, true),
+            LinearLayout.LayoutParams(0, -2, 1f))
+        root.addView(header, LinearLayout.LayoutParams(-1, dp(54)))
+
+        val scroll = ScrollView(this).apply { clipToPadding = false }
+        val body = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, dp(12), 0, dp(20))
         }
-        header.addView(back, LinearLayout.LayoutParams(dp(42), dp(48)))
-        val titleBlock = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        titleBlock.addView(TextView(this).apply {
-            text = title
-            textSize = UiScale.sp(resources, 25f)
-            typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
-            setTextColor(ink)
+        scroll.addView(body)
+        body.addView(SiteCheckUi.label(this, "Оформление", 17f, ink, true).apply {
+            setPadding(dp(3), dp(5), 0, dp(9))
         })
-        titleBlock.addView(TextView(this).apply {
-            text = subtitle
-            textSize = UiScale.sp(resources, 11f)
-            letterSpacing = 0.08f
-            setTextColor(muted)
+        addSettingRow(body, "◉", "Тема приложения", "Выберите цветовую схему", AppSettings.theme(this)) {
+            chooseTheme()
+        }
+        addSettingRow(body, "▧", "Фон приложения", "Выберите фон из коллекции", AppSettings.wallpaperLabel(AppSettings.wallpaper(this))) {
+            scroll.post { scroll.smoothScrollTo(0, wallpaperSectionTop(body)) }
+        }
+
+        body.addView(buildWallpaperPicker(), LinearLayout.LayoutParams(-1, -2).apply {
+            topMargin = dp(2)
+            bottomMargin = dp(16)
         })
-        header.addView(titleBlock)
-        root.addView(header)
-        val divider = View(this).apply { setBackgroundColor(Color.rgb(82, 91, 120)) }
-        root.addView(divider, LinearLayout.LayoutParams(-1, dp(1)).apply {
-            topMargin = dp(18); bottomMargin = dp(18)
+
+        addSettingRow(body, "◎", "Язык", AppText.t(this, AppSettings.language(this)), "") {
+            chooseLanguage()
+        }
+        body.addView(buildAutoRefreshRow(), LinearLayout.LayoutParams(-1, -2).apply {
+            topMargin = dp(10)
         })
+        addSettingRow(body, "◷", "Интервал проверки", "${AppSettings.intervalSeconds(this)} секунд", "") {
+            chooseInterval()
+        }
+        val version = try { packageManager.getPackageInfo(packageName, 0).versionName ?: "2.0.0" } catch (_: Exception) { "2.0.0" }
+        addSettingRow(body, "ⓘ", "О приложении", "Версия $version", "") {
+            showAbout()
+        }
+
+        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(root)
     }
 
-    private fun renderMenu() {
-        page = "menu"
-        renderBase(AppText.t(this, "Настройки"), AppText.t(this, "НАСТРОЙТЕ SITE CHECK ПОД СЕБЯ"))
-        addCategory("🌐", AppText.t(this, "Язык интерфейса"), AppText.t(this, AppSettings.language(this)), AppText.t(this, "Выберите язык приложения")) {
-            renderChoices(AppText.t(this, "Язык интерфейса"), AppSettings.languages.map { AppText.t(this, it) }.toTypedArray(), AppText.t(this, AppSettings.language(this))) { shown ->
-                val value = AppSettings.languages.firstOrNull { AppText.t(this, it) == shown } ?: shown
-                AppSettings.setLanguage(this, value)
+    private fun wallpaperSectionTop(body: LinearLayout): Int {
+        var top = 0
+        for (i in 0 until body.childCount) {
+            val child = body.getChildAt(i)
+            if (child.tag == "wallpaper_picker") return top
+            top += child.height + (child.layoutParams as? LinearLayout.LayoutParams)?.topMargin.orZero()
+        }
+        return top
+    }
+
+    private fun Int?.orZero(): Int = this ?: 0
+
+    private fun addSettingRow(
+        parent: LinearLayout,
+        icon: String,
+        title: String,
+        subtitle: String,
+        value: String,
+        action: () -> Unit
+    ) {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+            background = SiteCheckUi.softPanel(this@SettingsActivity, 17)
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { action() }
+        }
+        row.addView(SiteCheckUi.label(this, icon, 23f, ink, false, Gravity.CENTER),
+            LinearLayout.LayoutParams(dp(48), dp(45)).apply { rightMargin = dp(7) })
+        val labels = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        labels.addView(SiteCheckUi.label(this, title, 14f, ink, true))
+        labels.addView(SiteCheckUi.label(this, subtitle, 11f, muted).apply {
+            setPadding(0, dp(3), 0, 0)
+        })
+        row.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
+        if (value.isNotBlank()) {
+            row.addView(SiteCheckUi.label(this, value, 11f, accent, true, Gravity.END or Gravity.CENTER_VERTICAL),
+                LinearLayout.LayoutParams(-2, -2).apply { rightMargin = dp(6) })
+        }
+        row.addView(SiteCheckUi.label(this, "›", 28f, ink, false, Gravity.CENTER))
+        parent.addView(row, LinearLayout.LayoutParams(-1, dp(66)).apply {
+            bottomMargin = dp(8)
+        })
+    }
+
+    private fun buildWallpaperPicker(): View {
+        val container = HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            tag = "wallpaper_picker"
+        }
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(dp(2), dp(1), dp(2), dp(3))
+        }
+        val keys = AppSettings.wallpapers
+        keys.forEach { key ->
+            val selected = AppSettings.wallpaper(this) == key
+            val frame = FrameLayout(this)
+            val image = ImageView(this).apply {
+                setImageResource(AppSettings.wallpaperResource(key))
+                scaleType = ImageView.ScaleType.CENTER_CROP
+                background = GradientDrawable().apply {
+                    cornerRadius = dp(16).toFloat()
+                    setStroke(dp(if (selected) 2 else 1), if (selected) SiteCheckUi.purple else Color.argb(150, 135, 125, 165))
+                    setColor(Color.rgb(12, 14, 30))
+                }
+                clipToOutline = true
+                isClickable = true
+                setOnClickListener {
+                    AppSettings.setWallpaper(this@SettingsActivity, key)
+                    setResult(RESULT_OK)
+                    render()
+                }
+            }
+            frame.addView(image, FrameLayout.LayoutParams(dp(79), dp(112)))
+            if (selected) {
+                val check = SiteCheckUi.label(this, "✓", 14f, Color.WHITE, true, Gravity.CENTER).apply {
+                    background = GradientDrawable().apply {
+                        shape = GradientDrawable.OVAL
+                        setColor(SiteCheckUi.purple)
+                    }
+                }
+                frame.addView(check, FrameLayout.LayoutParams(dp(24), dp(24), Gravity.TOP or Gravity.END).apply {
+                    topMargin = dp(5); rightMargin = dp(5)
+                })
+            }
+            row.addView(frame, LinearLayout.LayoutParams(dp(79), dp(112)).apply {
+                rightMargin = dp(9)
+            })
+        }
+        container.addView(row)
+        return container
+    }
+
+    private fun buildAutoRefreshRow(): View {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+            background = SiteCheckUi.softPanel(this@SettingsActivity, 17)
+        }
+        row.addView(SiteCheckUi.label(this, "⟳", 24f, ink, false, Gravity.CENTER),
+            LinearLayout.LayoutParams(dp(48), dp(45)).apply { rightMargin = dp(7) })
+        val labels = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_VERTICAL }
+        labels.addView(SiteCheckUi.label(this, "Автообновление", 14f, ink, true))
+        labels.addView(SiteCheckUi.label(this, "Автоматическая проверка сайтов", 11f, muted).apply {
+            setPadding(0, dp(3), 0, 0)
+        })
+        row.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
+        val toggle = Switch(this).apply {
+            isChecked = AppSettings.autoRefreshEnabled(this@SettingsActivity)
+            thumbTintList = ColorStateList.valueOf(Color.WHITE)
+            trackTintList = ColorStateList.valueOf(if (isChecked) SiteCheckUi.purple else Color.rgb(88, 88, 108))
+            setOnCheckedChangeListener { _, checked ->
+                AppSettings.setAutoRefreshEnabled(this@SettingsActivity, checked)
+                trackTintList = ColorStateList.valueOf(if (checked) SiteCheckUi.purple else Color.rgb(88, 88, 108))
                 setResult(RESULT_OK)
-                renderMenu()
             }
         }
-        addCategory("⏱", AppText.t(this, "Интервал обновления"), "${AppSettings.intervalSeconds(this)} " + AppText.t(this, "секунд"), AppText.t(this, "Как часто проверять сайты автоматически")) {
-            val labels = arrayOf("5 секунд", "10 секунд", "15 секунд", "20 секунд", "30 секунд", "60 секунд")
-            val values = intArrayOf(5, 10, 15, 20, 30, 60)
-            val selected = values.indexOf(AppSettings.intervalSeconds(this)).coerceAtLeast(0)
-            renderChoices(AppText.t(this, "Интервал обновления"), labels.map { it.replace(" секунд", " " + AppText.t(this, "секунд")) }.toTypedArray(), labels[selected].replace(" секунд", " " + AppText.t(this, "секунд"))) { value ->
-                val index = labels.indexOf(value.replace(" " + AppText.t(this, "секунд"), " секунд"))
-                if (index >= 0) AppSettings.setIntervalSeconds(this, values[index])
+        row.addView(toggle)
+        return row
+    }
+
+    private fun chooseTheme() {
+        val current = AppSettings.theme(this)
+        val index = AppSettings.themes.indexOf(current).coerceAtLeast(0)
+        AlertDialog.Builder(this)
+            .setTitle("Тема приложения")
+            .setSingleChoiceItems(AppSettings.themes, index) { dialog, which ->
+                AppSettings.setTheme(this, AppSettings.themes[which])
                 setResult(RESULT_OK)
-                renderMenu()
+                dialog.dismiss()
+                render()
             }
-        }
-        addCategory("🎨", AppText.t(this, "Тема оформления"), AppText.t(this, AppSettings.theme(this)), AppText.t(this, "Цветовая схема приложения")) {
-            renderChoices(AppText.t(this, "Тема оформления"), AppSettings.themes.map { AppText.t(this, it) }.toTypedArray(), AppText.t(this, AppSettings.theme(this))) { shown ->
-                val value = AppSettings.themes.firstOrNull { AppText.t(this, it) == shown } ?: shown
-                AppSettings.setTheme(this, value)
+            .setNegativeButton("Отмена", null)
+            .show()
+    }
+
+    private fun chooseLanguage() {
+        val current = AppSettings.language(this)
+        val index = AppSettings.languages.indexOf(current).coerceAtLeast(0)
+        AlertDialog.Builder(this)
+            .setTitle("Язык")
+            .setSingleChoiceItems(AppSettings.languages, index) { dialog, which ->
+                AppSettings.setLanguage(this, AppSettings.languages[which])
                 setResult(RESULT_OK)
-                renderMenu()
+                dialog.dismiss()
+                render()
             }
-        }
-        addCategory("⬇", "Проверить обновление", "Текущая версия: ${packageManager.getPackageInfo(packageName, 0).versionName}", "Проверить и скачать последнюю версию SiteCheck") {
-            checkForUpdate()
-        }
-        val note = TextView(this).apply {
-            text = AppText.t(this@SettingsActivity, "Изменения сохраняются автоматически")
-            textSize = UiScale.sp(resources, 12f)
-            gravity = Gravity.CENTER
-            setTextColor(muted)
-            setPadding(0, dp(24), 0, 0)
-        }
-        root.addView(note)
+            .setNegativeButton("Отмена", null)
+            .show()
+    }
+
+    private fun chooseInterval() {
+        val values = intArrayOf(5, 10, 15, 20, 30, 60)
+        val labels = values.map { "$it секунд" }.toTypedArray()
+        val index = values.indexOf(AppSettings.intervalSeconds(this)).coerceAtLeast(0)
+        AlertDialog.Builder(this)
+            .setTitle("Интервал проверки")
+            .setSingleChoiceItems(labels, index) { dialog, which ->
+                AppSettings.setIntervalSeconds(this, values[which])
+                setResult(RESULT_OK)
+                dialog.dismiss()
+                render()
+            }
+            .setNegativeButton("Отмена", null)
+            .show()
+    }
+
+    private fun showAbout() {
+        val version = try { packageManager.getPackageInfo(packageName, 0).versionName ?: "2.0.0" } catch (_: Exception) { "2.0.0" }
+        AlertDialog.Builder(this)
+            .setTitle("SiteCheck")
+            .setMessage("Версия $version\n\nМониторинг доступности сайтов, измерение сетевой задержки и диагностика VPN-подключения.\n\nBY LAPAT")
+            .setPositiveButton("Понятно", null)
+            .setNeutralButton("Проверить обновления") { _, _ -> checkForUpdate() }
+            .show()
     }
 
     private fun checkForUpdate() {
@@ -156,15 +317,16 @@ class SettingsActivity : Activity() {
                         }
                     }
                     val current = packageManager.getPackageInfo(packageName, 0).versionName ?: ""
+                    val latestVersion = latestTag.removePrefix("v")
                     message = when {
-                        downloadUrl.isNullOrBlank() -> "Релиз найден ($latestTag), но APK пока не прикреплён. Попробуйте позже."
-                        latestTag.removePrefix("v") == current -> "У вас установлена последняя версия SiteCheck ($current)."
-                        else -> "Доступна новая версия: $latestTag\nУстановлена версия: $current\n\nНажмите «Скачать», чтобы загрузить обновление."
+                        downloadUrl.isNullOrBlank() -> "Релиз найден ($latestTag), но APK пока не прикреплён."
+                        latestVersion.startsWith(current) -> "У вас установлена последняя версия SiteCheck ($current)."
+                        else -> "Доступна новая версия: $latestTag\nУстановлена версия: $current\n\nНажмите «Скачать», чтобы открыть APK."
                     }
                 } else if (code == 404) {
-                    message = "Опубликованных версий пока нет. Новая версия появится здесь после следующей успешной сборки."
+                    message = "Опубликованных версий пока нет. Новая версия появится после успешной сборки."
                 } else {
-                    message = "Не удалось проверить обновление (HTTP $code). Проверьте подключение и попробуйте ещё раз."
+                    message = "Не удалось проверить обновление (HTTP $code). Проверьте подключение и повторите попытку."
                 }
                 connection.disconnect()
             } catch (_: Exception) {
@@ -187,79 +349,6 @@ class SettingsActivity : Activity() {
                 builder.show()
             }
         }.start()
-    }
-
-    private fun addCategory(icon: String, title: String, value: String, hint: String, action: () -> Unit) {
-        val card = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(14), dp(13), dp(14), dp(13))
-            background = panel()
-            isClickable = true
-            isFocusable = true
-            setOnClickListener { action() }
-        }
-        val symbol = TextView(this).apply {
-            text = icon
-            textSize = UiScale.sp(resources, 23f)
-            gravity = Gravity.CENTER
-        }
-        card.addView(symbol, LinearLayout.LayoutParams(dp(42), dp(46)))
-        val labels = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        labels.addView(TextView(this).apply {
-            text = title; textSize = UiScale.sp(resources, 15f)
-            typeface = Typeface.DEFAULT_BOLD; setTextColor(ink)
-        })
-        labels.addView(TextView(this).apply {
-            text = value; textSize = UiScale.sp(resources, 13f); setTextColor(accent)
-            setPadding(0, dp(3), 0, 0)
-        })
-        labels.addView(TextView(this).apply {
-            text = hint; textSize = UiScale.sp(resources, 11f); setTextColor(muted)
-            setPadding(0, dp(3), 0, 0)
-        })
-        card.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
-        card.addView(TextView(this).apply {
-            text = "›"; textSize = UiScale.sp(resources, 28f); setTextColor(muted)
-        })
-        root.addView(card, LinearLayout.LayoutParams(-1, -2).apply {
-            bottomMargin = dp(12)
-        })
-    }
-
-    private fun renderChoices(title: String, options: Array<String>, selected: String, onSelect: (String) -> Unit) {
-        page = title
-        renderBase(title, AppText.t(this, "ВЫБЕРИТЕ ОДИН ВАРИАНТ"))
-        options.forEach { option ->
-            val isSelected = option == selected
-            val row = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(16), dp(14), dp(16), dp(14))
-                background = panel()
-                isClickable = true
-                isFocusable = true
-                setOnClickListener { onSelect(option) }
-            }
-            row.addView(TextView(this).apply {
-                text = option; textSize = UiScale.sp(resources, 15f)
-                setTextColor(ink); typeface = if (isSelected) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
-            }, LinearLayout.LayoutParams(0, -2, 1f))
-            row.addView(TextView(this).apply {
-                text = if (isSelected) "●" else "○"
-                textSize = UiScale.sp(resources, 20f)
-                setTextColor(if (isSelected) accent else muted)
-            })
-            root.addView(row, LinearLayout.LayoutParams(-1, -2).apply {
-                bottomMargin = dp(9)
-            })
-        }
-    }
-
-    private fun panel() = GradientDrawable().apply {
-        setColor(Color.argb(75, 130, 145, 180))
-        cornerRadius = dp(15).toFloat()
-        setStroke(dp(1), Color.rgb(75, 87, 119))
     }
 
     private fun dp(value: Int): Int = UiScale.dp(resources, value)
