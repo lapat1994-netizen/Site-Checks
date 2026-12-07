@@ -61,14 +61,21 @@ object AppSettings {
         "sunset" -> R.drawable.bg_sunset_ref
         "forest" -> R.drawable.bg_forest_ref
         "city" -> R.drawable.bg_city_ref
-        else -> R.drawable.bg_aurora_ref
+        else -> R.drawable.bg_aurora_photo
     }
 
     fun wallpaperResource(key: String): Int = when (key) {
         "sunset" -> R.drawable.bg_sunset_ref
         "forest" -> R.drawable.bg_forest_ref
         "city" -> R.drawable.bg_city_ref
-        else -> R.drawable.bg_aurora_ref
+        else -> R.drawable.bg_aurora_photo
+    }
+
+    fun wallpaperPreviewResource(key: String): Int = when (key) {
+        "sunset" -> R.drawable.preview_sunset_ref
+        "forest" -> R.drawable.preview_forest_ref
+        "city" -> R.drawable.preview_city_ref
+        else -> R.drawable.preview_aurora_ref
     }
 
     fun wallpaperLabel(key: String): String = when (key) {
@@ -86,11 +93,11 @@ object AppSettings {
         val overlay = GradientDrawable(
             GradientDrawable.Orientation.TOP_BOTTOM,
             intArrayOf(
-                Color.argb(18, 3, 5, 19),
-                Color.argb(36, 5, 7, 24),
-                Color.argb(78, 5, 7, 22),
-                Color.argb(142, 4, 6, 19),
-                Color.argb(208, 3, 5, 17)
+                Color.argb(62, 3, 5, 19),
+                Color.argb(78, 5, 7, 24),
+                Color.argb(110, 5, 7, 22),
+                Color.argb(164, 4, 6, 19),
+                Color.argb(222, 3, 5, 17)
             )
         )
         return LayerDrawable(arrayOf(image, overlay))
