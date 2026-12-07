@@ -99,12 +99,12 @@ class MainActivity : Activity() {
 
         root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(8), dp(16), dp(8))
+            setPadding(dp(22), dp(8), dp(22), dp(8))
             background = AppSettings.backgroundDrawable(this@MainActivity)
         }
         ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            view.setPadding(dp(16), dp(8) + bars.top, dp(16), dp(8) + bars.bottom)
+            view.setPadding(dp(22), dp(8) + bars.top, dp(22), dp(8) + bars.bottom)
             insets
         }
 
@@ -136,25 +136,8 @@ class MainActivity : Activity() {
         root.addView(swipeRefresh, LinearLayout.LayoutParams(-1, 0, 1f))
 
         content.addView(buildConnectionCard(), LinearLayout.LayoutParams(-1, -2).apply {
-            bottomMargin = dp(17)
+            bottomMargin = dp(31)
         })
-        val servicesHeading = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        servicesHeading.addView(SiteCheckUi.label(this, "Проверка сервисов", 19f, Color.WHITE, true),
-            LinearLayout.LayoutParams(0, -2, 1f))
-        val inlineRefresh = SiteCheckUi.label(this, "⟳", 24f, SiteCheckUi.purple, true, Gravity.CENTER).apply {
-            contentDescription = "Обновить список сервисов"
-            isClickable = true
-            isFocusable = true
-            setOnClickListener { runChecks() }
-        }
-        servicesHeading.addView(inlineRefresh, LinearLayout.LayoutParams(dp(34), dp(34)))
-        content.addView(servicesHeading, LinearLayout.LayoutParams(-1, -2).apply {
-            leftMargin = dp(3); bottomMargin = dp(9)
-        })
-
         mainHosts.forEach { host ->
             sites.firstOrNull { it.host == host }?.let { site ->
                 addServiceRow(site, content)
@@ -194,7 +177,7 @@ class MainActivity : Activity() {
             scaleType = ImageView.ScaleType.FIT_CENTER
             contentDescription = "SiteCheck"
         }
-        header.addView(mark, LinearLayout.LayoutParams(dp(38), dp(38)).apply { rightMargin = dp(8) })
+        header.addView(mark, LinearLayout.LayoutParams(dp(48), dp(48)).apply { rightMargin = dp(8) })
         val brand = TextView(this).apply {
             text = "SiteCheck"
             textSize = SiteCheckUi.sp(this@MainActivity, 24f)
@@ -251,13 +234,13 @@ class MainActivity : Activity() {
             scaleType = ImageView.ScaleType.FIT_CENTER
             contentDescription = "Состояние Wi-Fi"
         }
-        card.addView(wifi, LinearLayout.LayoutParams(dp(86), dp(86)).apply { bottomMargin = dp(3) })
+        card.addView(wifi, LinearLayout.LayoutParams(dp(104), dp(104)))
         connectionTitle = SiteCheckUi.label(this, "Интернет работает", 21f, green, true, Gravity.CENTER)
-        card.addView(connectionTitle)
+        card.addView(connectionTitle, LinearLayout.LayoutParams(-1, -2).apply { topMargin = -dp(6) })
         connectionSubtitle = SiteCheckUi.label(this, "Подключение определяется", 13f, muted, false, Gravity.CENTER)
-        card.addView(connectionSubtitle, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(3) })
+        card.addView(connectionSubtitle, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
         vpnStatus = SiteCheckUi.label(this, "◈ VPN: проверяется", 13f, green, true, Gravity.CENTER)
-        card.addView(vpnStatus, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        card.addView(vpnStatus, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
         return card
     }
 
@@ -303,7 +286,7 @@ class MainActivity : Activity() {
         row.addView(mark, LinearLayout.LayoutParams(dp(25), dp(25)).apply { rightMargin = dp(7) })
         val ping = SiteCheckUi.label(this, "— мс", 14f, green, true, Gravity.END or Gravity.CENTER_VERTICAL)
         row.addView(ping)
-        parent.addView(row, LinearLayout.LayoutParams(-1, dp(61)).apply { bottomMargin = dp(7) })
+        parent.addView(row, LinearLayout.LayoutParams(-1, dp(63)).apply { bottomMargin = dp(7) })
         rows[site.host] = ping
         serviceStates[site.host] = status
         statusMarks[site.host] = mark
@@ -478,12 +461,7 @@ class MainActivity : Activity() {
 
     private fun showResult(host: String, result: Result) {
         val reachable = result.reachable && result.ping != null
-        val color = when {
-            !reachable -> red
-            result.ping!! < 100 -> green
-            result.ping < 250 -> yellow
-            else -> red
-        }
+        val color = if (reachable) green else red
         rows[host]?.apply {
             text = if (reachable) "${result.ping} мс" else AppText.t(this@MainActivity, "Нет связи")
             setTextColor(color)
