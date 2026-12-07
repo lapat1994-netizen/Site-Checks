@@ -55,7 +55,7 @@ object SiteCheckUi {
         bold: Boolean = false,
         gravity: Int = Gravity.START
     ): TextView = TextView(context).apply {
-        text = value
+        text = AppText.t(context, value.toString())
         textSize = sp(context, size)
         setTextColor(color)
         this.gravity = gravity
@@ -76,6 +76,7 @@ object SiteCheckUi {
         }
         tabs.forEach { title ->
             val selectedTab = title == selected
+            val translatedTitle = AppText.t(context, title)
             val icon = when (title) {
                 "Сайты" -> "⌁"
                 "Страны" -> "◎"
@@ -83,7 +84,7 @@ object SiteCheckUi {
             }
             val item = label(
                 context,
-                "$icon  $title",
+                "$icon  $translatedTitle",
                 12f,
                 if (selectedTab) Color.WHITE else Color.rgb(225, 222, 240),
                 selectedTab,
