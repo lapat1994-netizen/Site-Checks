@@ -65,10 +65,10 @@ object AppSettings {
     }
 
     fun wallpaperResource(key: String): Int = when (key) {
-        "sunset" -> R.drawable.bg_sunset
-        "forest" -> R.drawable.bg_forest
-        "city" -> R.drawable.bg_city
-        else -> R.drawable.bg_aurora
+        "sunset" -> R.drawable.bg_sunset_ref
+        "forest" -> R.drawable.bg_forest_ref
+        "city" -> R.drawable.bg_city_ref
+        else -> R.drawable.bg_aurora_ref
     }
 
     fun wallpaperLabel(key: String): String = when (key) {
