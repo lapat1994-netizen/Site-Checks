@@ -61,14 +61,14 @@ object AppSettings {
         "sunset" -> R.drawable.bg_sunset_ref
         "forest" -> R.drawable.bg_forest_ref
         "city" -> R.drawable.bg_city_ref
-        else -> R.drawable.bg_aurora_photo
+        else -> R.drawable.bg_aurora_ref
     }
 
     fun wallpaperResource(key: String): Int = when (key) {
         "sunset" -> R.drawable.bg_sunset_ref
         "forest" -> R.drawable.bg_forest_ref
         "city" -> R.drawable.bg_city_ref
-        else -> R.drawable.bg_aurora_photo
+        else -> R.drawable.bg_aurora_ref
     }
 
     fun wallpaperPreviewResource(key: String): Int = when (key) {
