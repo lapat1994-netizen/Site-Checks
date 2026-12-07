@@ -47,7 +47,6 @@ class MainActivity : Activity() {
         Site("ChatGPT", "chatgpt.com"),
         Site("Claude", "claude.ai")
     )
-    private val mainHosts = setOf("www.youtube.com", "www.google.com", "telegram.org", "discord.com", "www.twitch.tv")
     private val executor = Executors.newFixedThreadPool(9)
     private val timeoutExecutor = Executors.newSingleThreadScheduledExecutor()
     private val main = Handler(Looper.getMainLooper())
@@ -56,7 +55,6 @@ class MainActivity : Activity() {
     private val statusMarks = mutableMapOf<String, TextView>()
     private val dots = mutableMapOf<String, View>()
     private var running = false
-    private var extraExpanded = false
     private var vpnCallbackRegistered = false
 
     private lateinit var root: LinearLayout
@@ -66,8 +64,6 @@ class MainActivity : Activity() {
     private lateinit var connectionTitle: TextView
     private lateinit var connectionSubtitle: TextView
     private lateinit var vpnStatus: TextView
-    private lateinit var extraRows: LinearLayout
-    private lateinit var extraToggle: TextView
 
     private val green = SiteCheckUi.green
     private val yellow = Color.rgb(255, 197, 87)
@@ -138,29 +134,11 @@ class MainActivity : Activity() {
         content.addView(buildConnectionCard(), LinearLayout.LayoutParams(-1, -2).apply {
             bottomMargin = dp(31)
         })
-        mainHosts.forEach { host ->
-            sites.firstOrNull { it.host == host }?.let { site ->
-                addServiceRow(site, content)
-            }
+        // Keep all monitored services in one continuous list. The first five match the
+        // reference viewport; the remaining services are reached by normal scrolling.
+        sites.forEach { site ->
+            addServiceRow(site, content)
         }
-
-        extraToggle = SiteCheckUi.label(this, "Показать ещё 4 сервиса  ▾", 12f, SiteCheckUi.purple, true, Gravity.CENTER).apply {
-            setPadding(0, dp(10), 0, dp(10))
-            isClickable = true
-            setOnClickListener {
-                extraExpanded = !extraExpanded
-                extraRows.visibility = if (extraExpanded) View.VISIBLE else View.GONE
-                text = if (extraExpanded) "Скрыть дополнительные сервисы  ▴" else "Показать ещё 4 сервиса  ▾"
-            }
-        }
-        content.addView(extraToggle)
-        extraRows = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(0, dp(2), 0, dp(5))
-            visibility = View.GONE
-        }
-        sites.filter { it.host !in mainHosts }.forEach { addServiceRow(it, extraRows) }
-        content.addView(extraRows, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(16) })
 
         setContentView(root)
         updateNetworkSummary()
