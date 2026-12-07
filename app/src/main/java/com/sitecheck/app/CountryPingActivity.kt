@@ -76,12 +76,12 @@ class CountryPingActivity : Activity() {
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(8), dp(16), dp(8))
+            setPadding(dp(22), dp(8), dp(22), dp(8))
             background = AppSettings.backgroundDrawable(this@CountryPingActivity)
         }
         ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            view.setPadding(dp(16), dp(8) + bars.top, dp(16), dp(8) + bars.bottom)
+            view.setPadding(dp(22), dp(8) + bars.top, dp(22), dp(8) + bars.bottom)
             insets
         }
         root.addView(buildHeader(), LinearLayout.LayoutParams(-1, dp(54)))
@@ -141,7 +141,7 @@ class CountryPingActivity : Activity() {
             setImageResource(R.drawable.ic_header_globe_ref)
             scaleType = ImageView.ScaleType.FIT_CENTER
         }
-        header.addView(mark, LinearLayout.LayoutParams(dp(38), dp(38)).apply { rightMargin = dp(8) })
+        header.addView(mark, LinearLayout.LayoutParams(dp(48), dp(48)).apply { rightMargin = dp(8) })
         header.addView(SiteCheckUi.label(this, "SiteCheck", 24f, Color.WHITE, true),
             LinearLayout.LayoutParams(0, -2, 1f))
         header.addView(headerAction(R.drawable.ic_info_ref, "О проверке стран") { showAbout() })
