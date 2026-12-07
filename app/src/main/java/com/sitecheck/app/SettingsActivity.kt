@@ -88,7 +88,7 @@ class SettingsActivity : Activity() {
         body.addView(buildAutoRefreshRow(), LinearLayout.LayoutParams(-1, -2).apply {
             topMargin = dp(10)
         })
-        addSettingRow(body, "◷", "Интервал проверки", "${AppSettings.intervalSeconds(this)} секунд", "") {
+        addSettingRow(body, "◷", "Интервал проверки", "${AppSettings.intervalSeconds(this)} ${AppText.t(this, "секунд")}", "") {
             chooseInterval()
         }
         val version = try { packageManager.getPackageInfo(packageName, 0).versionName ?: "2.0.0" } catch (_: Exception) { "2.0.0" }
@@ -231,46 +231,48 @@ class SettingsActivity : Activity() {
     private fun chooseTheme() {
         val current = AppSettings.theme(this)
         val index = AppSettings.themes.indexOf(current).coerceAtLeast(0)
+        val labels = AppSettings.themes.map { AppText.t(this, it) }.toTypedArray()
         AlertDialog.Builder(this)
-            .setTitle("Тема приложения")
-            .setSingleChoiceItems(AppSettings.themes, index) { dialog, which ->
+            .setTitle(AppText.t(this, "Тема приложения"))
+            .setSingleChoiceItems(labels, index) { dialog, which ->
                 AppSettings.setTheme(this, AppSettings.themes[which])
                 setResult(RESULT_OK)
                 dialog.dismiss()
                 render()
             }
-            .setNegativeButton("Отмена", null)
+            .setNegativeButton(AppText.t(this, "Отмена"), null)
             .show()
     }
 
     private fun chooseLanguage() {
         val current = AppSettings.language(this)
         val index = AppSettings.languages.indexOf(current).coerceAtLeast(0)
+        val labels = AppSettings.languages.map { AppText.t(this, it) }.toTypedArray()
         AlertDialog.Builder(this)
-            .setTitle("Язык")
-            .setSingleChoiceItems(AppSettings.languages, index) { dialog, which ->
+            .setTitle(AppText.t(this, "Язык"))
+            .setSingleChoiceItems(labels, index) { dialog, which ->
                 AppSettings.setLanguage(this, AppSettings.languages[which])
                 setResult(RESULT_OK)
                 dialog.dismiss()
                 render()
             }
-            .setNegativeButton("Отмена", null)
+            .setNegativeButton(AppText.t(this, "Отмена"), null)
             .show()
     }
 
     private fun chooseInterval() {
         val values = intArrayOf(5, 10, 15, 20, 30, 60)
-        val labels = values.map { "$it секунд" }.toTypedArray()
+        val labels = values.map { "$it ${AppText.t(this, "секунд")}" }.toTypedArray()
         val index = values.indexOf(AppSettings.intervalSeconds(this)).coerceAtLeast(0)
         AlertDialog.Builder(this)
-            .setTitle("Интервал проверки")
+            .setTitle(AppText.t(this, "Интервал проверки"))
             .setSingleChoiceItems(labels, index) { dialog, which ->
                 AppSettings.setIntervalSeconds(this, values[which])
                 setResult(RESULT_OK)
                 dialog.dismiss()
                 render()
             }
-            .setNegativeButton("Отмена", null)
+            .setNegativeButton(AppText.t(this, "Отмена"), null)
             .show()
     }
 
@@ -279,7 +281,7 @@ class SettingsActivity : Activity() {
         AlertDialog.Builder(this)
             .setTitle("SiteCheck")
             .setMessage("Версия $version\n\nМониторинг доступности сайтов, измерение сетевой задержки и диагностика VPN-подключения.\n\nBY LAPAT")
-            .setPositiveButton("Понятно", null)
+            .setPositiveButton(AppText.t(this, "Понятно"), null)
             .setNeutralButton("Проверить обновления") { _, _ -> checkForUpdate() }
             .show()
     }
