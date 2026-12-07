@@ -34,14 +34,16 @@ jobs:
         run: |
           python -m pip install --quiet pillow
           python tools/generate_assets.py
-          test -s app/src/main/res/drawable-nodpi/sitecheck_background.png
-          test -s app/src/main/res/drawable-nodpi/ic_youtube_png.png
-          test -s app/src/main/res/drawable-nodpi/ic_claude_png.png
+          test -s app/src/main/res/drawable-nodpi/ic_youtube_ref.png
+          test -s app/src/main/res/drawable-nodpi/ic_claude_ref.png
+          test -s app/src/main/res/drawable-nodpi/ic_wifi_status_ref.png
+          test -s app/src/main/res/drawable-nodpi/ic_header_globe_ref.png
+          test -s app/src/main/res/drawable-nodpi/ic_settings_palette_ref.png
 
       - name: Generate the four selectable reference wallpapers
         run: |
           python tools/generate_reference_wallpapers.py
-          for image in bg_aurora.png bg_sunset.png bg_forest.png bg_city.png; do
+          for image in bg_aurora_ref.png bg_sunset_ref.png bg_forest_ref.png bg_city_ref.png; do
             test -s "app/src/main/res/drawable-nodpi/$image"
           done
 
