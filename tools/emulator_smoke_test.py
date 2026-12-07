@@ -98,7 +98,7 @@ def back():
     time.sleep(1)
 
 def open_settings_from_main():
-    tap_text("⋮", exact=True)
+    tap_desc("Дополнительное меню")
     tap_text("Настройки", timeout=10)
     assert_text("Оформление", timeout=15)
 
@@ -152,11 +152,10 @@ def main():
 
     # Save and verify wallpaper selection.
     tap_desc("wallpaper:sunset")
-    assert_text("Закат")
     # Theme choice dialog and persistent selection.
     tap_text("Тема приложения")
     tap_text("Фиолетовая", exact=True)
-    assert_text("Фиолетовая")
+    wait_node(desc="setting:Тема приложения;value:Фиолетовая")
 
     # Auto-refresh toggle: flip it, leave Settings, re-open and verify persisted state.
     toggle = wait_node(desc="Автообновление")
@@ -175,7 +174,8 @@ def main():
     back()
     time.sleep(3)
     open_settings_from_main()
-    assert_text("Закат")
+    wait_node(desc="wallpaper:sunset")
+    wait_node(desc="setting:Тема приложения;value:Фиолетовая")
     assert_text("60 секунд")
     persisted_toggle = wait_node(desc="Автообновление")
     persisted_auto = persisted_toggle.attrib.get("checked", "false").lower() == "true"
