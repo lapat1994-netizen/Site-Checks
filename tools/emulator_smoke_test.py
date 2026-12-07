@@ -117,21 +117,19 @@ def main():
     assert_text("YouTube")
     assert_text("Google")
     assert_text("Telegram")
+    assert_text("Twitch")
     screenshot("01-main.png")
 
-    # Expand the optional service list and verify the extra entries really appear.
-    tap_text("Показать ещё 4 сервиса")
-    # The extra rows are inside the main ScrollView, so scroll them into view.
-    adb("shell", "input", "swipe", "980", "2000", "980", "900", "450")
-    time.sleep(1.2)
+    # Additional monitored services continue below the five visible reference rows.
+    adb("shell", "input", "swipe", "980", "2050", "980", "900", "550")
+    time.sleep(1.0)
     assert_text("WhatsApp")
     assert_text("Instagram")
     assert_text("ChatGPT")
     assert_text("Claude")
-    screenshot("01-main-expanded.png")
-    adb("shell", "input", "swipe", "980", "900", "980", "2050", "450")
-    time.sleep(1.2)
-    tap_text("Скрыть дополнительные сервисы")
+    screenshot("01-main-more-services.png")
+    adb("shell", "input", "swipe", "980", "900", "980", "2050", "550")
+    time.sleep(1.0)
 
     # Countries tab and a real per-country details action.
     tap_text("Страны")
