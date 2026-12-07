@@ -310,10 +310,10 @@ class MainActivity : Activity() {
     }
 
     private fun siteIconResource(site: Site): Int = when (site.host) {
-        "www.youtube.com" -> R.drawable.ic_youtube_png
-        "www.google.com" -> R.drawable.ic_google_png
-        "telegram.org" -> R.drawable.ic_telegram_png
-        "discord.com" -> R.drawable.ic_discord_png
+        "www.youtube.com" -> R.drawable.ic_youtube_ref
+        "www.google.com" -> R.drawable.ic_google_ref
+        "telegram.org" -> R.drawable.ic_telegram_ref
+        "discord.com" -> R.drawable.ic_discord_ref
         "www.whatsapp.com" -> R.drawable.ic_whatsapp_ref
         "www.instagram.com" -> R.drawable.ic_instagram_ref
         "chatgpt.com" -> R.drawable.ic_chatgpt_ref
