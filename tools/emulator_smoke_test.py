@@ -68,7 +68,7 @@ def wait_node(text=None, desc=None, exact=False, timeout=20):
 
 def tap_node(node, label):
     bounds = node.attrib.get("bounds", "")
-    match = re.fullmatch(r"\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]", bounds)
+    match = re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", bounds)
     if not match:
         raise AssertionError(f"No clickable bounds for {label}: {bounds!r}")
     x1, y1, x2, y2 = map(int, match.groups())
