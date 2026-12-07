@@ -112,7 +112,7 @@ def main():
     adb("shell", "am", "start", "-n", ACTIVITY)
     time.sleep(7)
 
-    assert_text("Проверка сервисов", timeout=30)
+    assert_text("Интернет работает", timeout=30)
     assert_text("YouTube")
     assert_text("Google")
     assert_text("Telegram")
@@ -144,7 +144,7 @@ def main():
 
     # Back to sites tab and open Settings through the overflow menu.
     tap_text("Сайты")
-    assert_text("Проверка сервисов", timeout=20)
+    assert_text("YouTube", timeout=20)
     open_settings_from_main()
     for label in ("Тема приложения", "Фон приложения", "Язык", "Автообновление", "Интервал проверки", "О приложении"):
         assert_text(label)
