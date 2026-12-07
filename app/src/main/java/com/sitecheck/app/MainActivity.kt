@@ -329,7 +329,7 @@ class MainActivity : Activity() {
         val network = cm.activeNetwork
         val caps = network?.let { cm.getNetworkCapabilities(it) }
         val hasInternet = caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
-        val validated = hasInternet && (caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true || sites.any { rows[it.host]?.text?.contains("мс") == true })
+        val validated = hasInternet && (caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true || rows.values.any { Regex("^\\\\d+ мс$").matches(it.text.toString()) })
         connectionTitle.text = AppText.t(this, if (validated) "Интернет работает" else "Нет подтверждённого доступа")
         connectionTitle.setTextColor(if (validated) green else yellow)
         val transport = when {
