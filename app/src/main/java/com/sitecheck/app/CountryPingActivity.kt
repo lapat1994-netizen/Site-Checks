@@ -45,7 +45,7 @@ class CountryPingActivity : Activity() {
     private val executor = Executors.newFixedThreadPool(6)
     private val main = Handler(Looper.getMainLooper())
     private val values = mutableMapOf<String, TextView>()
-    private val dots = mutableMapOf<String, View>()
+    private val dots = mutableMapOf<String, TextView>()
     private val cards = mutableMapOf<String, View>()
     private lateinit var serverList: LinearLayout
     private lateinit var swipeRefresh: SwipeRefreshLayout
@@ -86,7 +86,6 @@ class CountryPingActivity : Activity() {
             when (tab) {
                 "Сайты" -> {
                     finish()
-                    startActivity(Intent(this, MainActivity::class.java))
                 }
                 "Диагностика" -> startActivity(Intent(this, VpnDiagnosticsActivity::class.java))
             }
@@ -229,7 +228,7 @@ class CountryPingActivity : Activity() {
         refreshAction.isEnabled = false
         refreshAction.alpha = 0.45f
         servers.forEach { server ->
-            values[server.host]?.apply { text = "Проверка"; setTextColor(yellow) }
+            values[server.host]?.apply { text = AppText.t(this@CountryPingActivity, "Проверка"); setTextColor(yellow) }
             setSignal(server.host, yellow, false)
         }
         val pending = AtomicInteger(servers.size)
@@ -269,7 +268,7 @@ class CountryPingActivity : Activity() {
             else -> red
         }
         values[host]?.apply {
-            text = result?.let { "$it мс" } ?: "Нет связи"
+            text = result?.let { "$it мс" } ?: AppText.t(this@CountryPingActivity, "Нет связи")
             setTextColor(color)
         }
         setSignal(host, color, result != null)
