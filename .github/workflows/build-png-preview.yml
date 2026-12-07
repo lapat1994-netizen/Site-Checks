@@ -38,6 +38,16 @@ jobs:
           test -s app/src/main/res/drawable-nodpi/ic_youtube_png.png
           test -s app/src/main/res/drawable-nodpi/ic_claude_png.png
 
+      - name: Commit generated PNG resources to working branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/src/main/res/drawable-nodpi
+          if ! git diff --cached --quiet; then
+            git commit -m "Add generated SiteCheck PNG assets [skip ci]"
+            git push origin HEAD:png-wallpapers-update-2026
+          fi
+
       - name: Restore release signing key
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -84,7 +94,7 @@ jobs:
           TAG: v${{ env.VERSION_NAME }}-png-preview-${{ github.run_number }}
         run: |
           gh release create "$TAG" app/build/outputs/apk/release/SiteCheck.apk#SiteCheck.apk \
-            --target "$GITHUB_SHA" \
+            --target "$(git rev-parse HEAD)" \
             --prerelease \
             --title "SiteCheck 1.1.0 PNG preview" \
             --notes "Preview build with the new purple PNG wallpaper and bundled service icons. Existing stable release remains unchanged."
