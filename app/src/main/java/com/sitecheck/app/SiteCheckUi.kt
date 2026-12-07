@@ -69,37 +69,44 @@ object SiteCheckUi {
         selected: String,
         onSelect: (String) -> Unit
     ) {
-        val tabs = listOf("Сайты", "Страны", "Диагностика")
+        val tabs = listOf(
+            Triple("Сайты", R.drawable.ic_wifi_ref, "Сайты"),
+            Triple("Страны", R.drawable.ic_globe_ref, "Страны"),
+            Triple("Диагностика", R.drawable.ic_shield_ref, "Диагностика")
+        )
         val row = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
         }
-        tabs.forEach { title ->
+        tabs.forEach { (title, iconRes, labelText) ->
             val selectedTab = title == selected
-            val translatedTitle = AppText.t(context, title)
-            val icon = when (title) {
-                "Сайты" -> "⌁"
-                "Страны" -> "◎"
-                else -> "♧"
-            }
-            val item = label(
-                context,
-                "$icon  $translatedTitle",
-                12f,
-                if (selectedTab) Color.WHITE else Color.rgb(225, 222, 240),
-                selectedTab,
-                Gravity.CENTER
-            ).apply {
+            val item = LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER
                 background = pill(context, selectedTab)
                 isClickable = true
                 isFocusable = true
                 setPadding(dp(context, 5), 0, dp(context, 5), 0)
                 minHeight = dp(context, 40)
+                contentDescription = "tab:$title"
                 setOnClickListener { onSelect(title) }
             }
+            val icon = android.widget.ImageView(context).apply {
+                setImageResource(iconRes)
+                scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+                alpha = if (selectedTab) 1f else 0.88f
+            }
+            item.addView(icon, LinearLayout.LayoutParams(dp(context, 18), dp(context, 18)))
+            item.addView(label(
+                context,
+                AppText.t(context, labelText),
+                12f,
+                if (selectedTab) Color.WHITE else Color.rgb(225, 222, 240),
+                selectedTab
+            ), LinearLayout.LayoutParams(-2, -2).apply { leftMargin = dp(context, 5) })
             row.addView(item, LinearLayout.LayoutParams(0, dp(context, 40), 1f).apply {
-                if (title != tabs.first()) leftMargin = dp(context, 5)
-                if (title != tabs.last()) rightMargin = dp(context, 5)
+                if (title != tabs.first().first) leftMargin = dp(context, 5)
+                if (title != tabs.last().first) rightMargin = dp(context, 5)
             })
         }
         parent.addView(row, LinearLayout.LayoutParams(-1, dp(context, 44)).apply {
