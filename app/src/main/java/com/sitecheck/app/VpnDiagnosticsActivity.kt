@@ -51,7 +51,7 @@ class VpnDiagnosticsActivity : Activity() {
     private val periodicRefresh = object : Runnable {
         override fun run() {
             if (!isFinishing && !isDestroyed) {
-                if (!busy) runCheck()
+                if (AppSettings.autoRefreshEnabled(this@VpnDiagnosticsActivity) && !busy) runCheck()
                 main.postDelayed(this, refreshIntervalMs)
             }
         }
@@ -69,8 +69,7 @@ class VpnDiagnosticsActivity : Activity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(18), dp(18), dp(18), dp(14))
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                AppSettings.background(this@VpnDiagnosticsActivity))
+            background = AppSettings.backgroundDrawable(this@VpnDiagnosticsActivity)
         }
         ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -83,7 +82,7 @@ class VpnDiagnosticsActivity : Activity() {
             setOnClickListener { finish() }
         }, LinearLayout.LayoutParams(dp(42), dp(48)))
         top.addView(TextView(this).apply {
-            text = "VPN-диагностика"; textSize = UiScale.sp(resources, 23f)
+            text = AppText.t(this@VpnDiagnosticsActivity, "VPN-диагностика"); textSize = UiScale.sp(resources, 23f)
             typeface = Typeface.create("sans-serif-black", Typeface.BOLD); setTextColor(Color.WHITE)
         })
         root.addView(top)
