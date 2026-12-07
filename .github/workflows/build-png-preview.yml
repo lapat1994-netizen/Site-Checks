@@ -1,4 +1,4 @@
-name: Build SiteCheck 2.0.0 reference APK
+name: Build SiteCheck visual candidate (no release)
 
 on:
   push:
@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   build:
-    name: Generate PNG assets and build signed APK
+    name: Generate reference assets, build and test candidate APK
     runs-on: ubuntu-latest
     env:
       VERSION_CODE: 200
@@ -122,18 +122,8 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: SiteCheck-2.0.0-reference-v2
+          name: SiteCheck-visual-candidate
           path: app/build/outputs/apk/release/SiteCheck.apk
           if-no-files-found: error
           retention-days: 30
 
-      - name: Publish preview release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: v${{ env.VERSION_NAME }}-reference-${{ github.run_number }}
-        run: |
-          gh release create "$TAG" app/build/outputs/apk/release/SiteCheck.apk#SiteCheck.apk \
-            --target "$(git rev-parse HEAD)" \
-            --prerelease \
-            --title "SiteCheck 2.0.0 Reference UI" \
-            --notes "SiteCheck 2.0.0 reference UI redesign: rebuilt the main, countries, and settings screens from the supplied three-screen mockup; added selectable wallpapers and persisted theme, language, interval, and automatic site-check settings. Existing stable release remains unchanged."
