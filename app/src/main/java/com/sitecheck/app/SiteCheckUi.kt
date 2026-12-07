@@ -87,7 +87,7 @@ object SiteCheckUi {
                 isClickable = true
                 isFocusable = true
                 setPadding(dp(context, 5), 0, dp(context, 5), 0)
-                minHeight = dp(context, 40)
+                minimumHeight = dp(context, 40)
                 contentDescription = "tab:$title"
                 setOnClickListener { onSelect(title) }
             }
