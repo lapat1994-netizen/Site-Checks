@@ -238,7 +238,7 @@ class SettingsActivity : Activity() {
         val refreshIcon = ImageView(this).apply {
             setImageResource(R.drawable.ic_settings_refresh_ref)
             scaleType = ImageView.ScaleType.FIT_CENTER
-            contentDescription = "Автообновление"
+            contentDescription = "Иконка автообновления"
         }
         row.addView(refreshIcon, LinearLayout.LayoutParams(dp(42), dp(42)).apply { rightMargin = dp(9) })
         val labels = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_VERTICAL }
@@ -249,7 +249,7 @@ class SettingsActivity : Activity() {
         row.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
         val toggle = Switch(this).apply {
             isChecked = AppSettings.autoRefreshEnabled(this@SettingsActivity)
-            contentDescription = "Автообновление"
+            contentDescription = "toggle:auto-refresh"
             thumbTintList = ColorStateList.valueOf(Color.WHITE)
             trackTintList = ColorStateList.valueOf(if (isChecked) SiteCheckUi.purple else Color.rgb(88, 88, 108))
             setOnCheckedChangeListener { _, checked ->
