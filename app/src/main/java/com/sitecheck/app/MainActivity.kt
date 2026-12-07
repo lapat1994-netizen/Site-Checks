@@ -123,7 +123,7 @@ class MainActivity : Activity() {
         }
         content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(0, dp(2), 0, dp(18))
+            setPadding(0, dp(14), 0, dp(18))
         }
         scroll.addView(content)
         swipeRefresh = SwipeRefreshLayout(this).apply {
@@ -136,7 +136,7 @@ class MainActivity : Activity() {
         root.addView(swipeRefresh, LinearLayout.LayoutParams(-1, 0, 1f))
 
         content.addView(buildConnectionCard(), LinearLayout.LayoutParams(-1, -2).apply {
-            bottomMargin = dp(18)
+            bottomMargin = dp(17)
         })
         val servicesHeading = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -144,22 +144,22 @@ class MainActivity : Activity() {
         }
         servicesHeading.addView(SiteCheckUi.label(this, "Проверка сервисов", 19f, Color.WHITE, true),
             LinearLayout.LayoutParams(0, -2, 1f))
-        servicesHeading.addView(SiteCheckUi.label(this, "В РЕАЛЬНОМ ВРЕМЕНИ", 9f, SiteCheckUi.purple, true))
+        val inlineRefresh = SiteCheckUi.label(this, "⟳", 24f, SiteCheckUi.purple, true, Gravity.CENTER).apply {
+            contentDescription = "Обновить список сервисов"
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { runChecks() }
+        }
+        servicesHeading.addView(inlineRefresh, LinearLayout.LayoutParams(dp(34), dp(34)))
         content.addView(servicesHeading, LinearLayout.LayoutParams(-1, -2).apply {
-            leftMargin = dp(3); bottomMargin = dp(4)
+            leftMargin = dp(3); bottomMargin = dp(9)
         })
-        content.addView(SiteCheckUi.label(this, "Доступность популярных сервисов", 12f, muted),
-            LinearLayout.LayoutParams(-1, -2).apply { leftMargin = dp(3); bottomMargin = dp(10) })
 
-        val servicesPanel = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(9), dp(9), dp(9), dp(5))
-            background = SiteCheckUi.panel(this@MainActivity, 22)
-        }
         mainHosts.forEach { host ->
-            sites.firstOrNull { it.host == host }?.let { addServiceRow(it, servicesPanel) }
+            sites.firstOrNull { it.host == host }?.let { site ->
+                addServiceRow(site, content)
+            }
         }
-        content.addView(servicesPanel, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(7) })
 
         extraToggle = SiteCheckUi.label(this, "Показать ещё 4 сервиса  ▾", 12f, SiteCheckUi.purple, true, Gravity.CENTER).apply {
             setPadding(0, dp(10), 0, dp(10))
@@ -173,8 +173,7 @@ class MainActivity : Activity() {
         content.addView(extraToggle)
         extraRows = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(9), dp(9), dp(9), dp(5))
-            background = SiteCheckUi.panel(this@MainActivity, 22)
+            setPadding(0, dp(2), 0, dp(5))
             visibility = View.GONE
         }
         sites.filter { it.host !in mainHosts }.forEach { addServiceRow(it, extraRows) }
@@ -191,7 +190,7 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
         }
         val mark = ImageView(this).apply {
-            setImageResource(R.drawable.ic_logo_png)
+            setImageResource(R.drawable.ic_header_globe_ref)
             scaleType = ImageView.ScaleType.FIT_CENTER
             contentDescription = "SiteCheck"
         }
@@ -237,25 +236,20 @@ class MainActivity : Activity() {
     }
 
     private fun buildConnectionCard(): View {
+        // The reference hero floats directly over the scenic wallpaper: no outer card.
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(dp(14), dp(14), dp(14), dp(15))
-            background = SiteCheckUi.panel(this@MainActivity, 25)
+            setPadding(0, dp(54), 0, dp(8))
+            background = android.graphics.drawable.ColorDrawable(Color.TRANSPARENT)
         }
-        val wifi = TextView(this).apply {
-            text = "⌁"
-            textSize = SiteCheckUi.sp(this@MainActivity, 43f)
-            gravity = Gravity.CENTER
-            setTextColor(green)
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(Color.argb(45, 28, 230, 151))
-                setStroke(dp(2), Color.argb(220, 42, 225, 146))
-            }
+        val wifi = ImageView(this).apply {
+            setImageResource(R.drawable.ic_wifi_status_ref)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            contentDescription = "Состояние Wi-Fi"
         }
         card.addView(wifi, LinearLayout.LayoutParams(dp(86), dp(86)).apply { bottomMargin = dp(3) })
-        connectionTitle = SiteCheckUi.label(this, "Проверка соединения…", 21f, Color.WHITE, true, Gravity.CENTER)
+        connectionTitle = SiteCheckUi.label(this, "Интернет работает", 21f, green, true, Gravity.CENTER)
         card.addView(connectionTitle)
         connectionSubtitle = SiteCheckUi.label(this, "Подключение определяется", 13f, muted, false, Gravity.CENTER)
         card.addView(connectionSubtitle, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(3) })
@@ -278,7 +272,7 @@ class MainActivity : Activity() {
                 scaleType = ImageView.ScaleType.FIT_CENTER
                 contentDescription = site.name
             }
-            row.addView(icon, LinearLayout.LayoutParams(dp(38), dp(38)).apply { rightMargin = dp(9) })
+            row.addView(icon, LinearLayout.LayoutParams(dp(40), dp(40)).apply { rightMargin = dp(9) })
         } else {
             val icon = SiteCheckUi.label(this, "T", 20f, Color.WHITE, true, Gravity.CENTER).apply {
                 background = GradientDrawable().apply {
@@ -306,7 +300,7 @@ class MainActivity : Activity() {
         row.addView(mark, LinearLayout.LayoutParams(dp(25), dp(25)).apply { rightMargin = dp(7) })
         val ping = SiteCheckUi.label(this, "— мс", 14f, green, true, Gravity.END or Gravity.CENTER_VERTICAL)
         row.addView(ping)
-        parent.addView(row, LinearLayout.LayoutParams(-1, dp(57)).apply { bottomMargin = dp(6) })
+        parent.addView(row, LinearLayout.LayoutParams(-1, dp(61)).apply { bottomMargin = dp(7) })
         rows[site.host] = ping
         serviceStates[site.host] = status
         statusMarks[site.host] = mark
@@ -317,10 +311,10 @@ class MainActivity : Activity() {
         "www.google.com" -> R.drawable.ic_google_png
         "telegram.org" -> R.drawable.ic_telegram_png
         "discord.com" -> R.drawable.ic_discord_png
-        "www.whatsapp.com" -> R.drawable.ic_whatsapp_png
-        "www.instagram.com" -> R.drawable.ic_instagram_png
-        "chatgpt.com" -> R.drawable.ic_chatgpt_png
-        "claude.ai" -> R.drawable.ic_claude_png
+        "www.whatsapp.com" -> R.drawable.ic_whatsapp_ref
+        "www.instagram.com" -> R.drawable.ic_instagram_ref
+        "chatgpt.com" -> R.drawable.ic_chatgpt_ref
+        "claude.ai" -> R.drawable.ic_claude_ref
         else -> 0
     }
 
