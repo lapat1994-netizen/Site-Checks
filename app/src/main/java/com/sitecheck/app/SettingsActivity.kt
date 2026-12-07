@@ -166,6 +166,7 @@ class SettingsActivity : Activity() {
             val frame = FrameLayout(this)
             val image = ImageView(this).apply {
                 setImageResource(AppSettings.wallpaperResource(key))
+                contentDescription = "wallpaper:$key"
                 scaleType = ImageView.ScaleType.CENTER_CROP
                 background = GradientDrawable().apply {
                     cornerRadius = dp(16).toFloat()
@@ -217,6 +218,7 @@ class SettingsActivity : Activity() {
         row.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
         val toggle = Switch(this).apply {
             isChecked = AppSettings.autoRefreshEnabled(this@SettingsActivity)
+            contentDescription = "Автообновление"
             thumbTintList = ColorStateList.valueOf(Color.WHITE)
             trackTintList = ColorStateList.valueOf(if (isChecked) SiteCheckUi.purple else Color.rgb(88, 88, 108))
             setOnCheckedChangeListener { _, checked ->
