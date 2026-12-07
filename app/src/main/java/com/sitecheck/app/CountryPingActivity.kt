@@ -52,7 +52,7 @@ class CountryPingActivity : Activity() {
     private val cards = mutableMapOf<String, View>()
     private lateinit var serverList: LinearLayout
     private lateinit var swipeRefresh: SwipeRefreshLayout
-    private lateinit var refreshAction: TextView
+    private lateinit var refreshAction: View
     private var running = false
     private val green = SiteCheckUi.green
     private val yellow = Color.rgb(255, 197, 87)
@@ -144,10 +144,10 @@ class CountryPingActivity : Activity() {
         header.addView(mark, LinearLayout.LayoutParams(dp(38), dp(38)).apply { rightMargin = dp(8) })
         header.addView(SiteCheckUi.label(this, "SiteCheck", 24f, Color.WHITE, true),
             LinearLayout.LayoutParams(0, -2, 1f))
-        header.addView(headerAction("ⓘ") { showAbout() })
-        refreshAction = headerAction("⟳") { runChecks() }
+        header.addView(headerAction(R.drawable.ic_info_ref, "О проверке стран") { showAbout() })
+        refreshAction = headerAction(R.drawable.ic_refresh_ref, "Обновить проверки стран") { runChecks() }
         header.addView(refreshAction)
-        val more = headerAction("⋮") { }
+        val more = headerAction(R.drawable.ic_more_ref, "Дополнительное меню") { }
         more.setOnClickListener {
             PopupMenu(this, more).apply {
                 menu.add("Настройки").setOnMenuItemClickListener {
@@ -164,11 +164,15 @@ class CountryPingActivity : Activity() {
         return header
     }
 
-    private fun headerAction(symbol: String, action: () -> Unit): TextView =
-        SiteCheckUi.label(this, symbol, 24f, Color.WHITE, false, Gravity.CENTER).apply {
-            background = SiteCheckUi.softPanel(this@CountryPingActivity, 13)
+    private fun headerAction(iconRes: Int, description: String, action: () -> Unit): View =
+        ImageView(this).apply {
+            setImageResource(iconRes)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            contentDescription = description
             isClickable = true
-            setPadding(dp(4), 0, dp(4), 0)
+            isFocusable = true
+            setPadding(dp(7), dp(7), dp(7), dp(7))
+            background = android.graphics.drawable.ColorDrawable(Color.TRANSPARENT)
             setOnClickListener { action() }
             layoutParams = LinearLayout.LayoutParams(dp(38), dp(38)).apply { leftMargin = dp(5) }
         }
