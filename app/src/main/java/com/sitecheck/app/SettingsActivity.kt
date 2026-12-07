@@ -71,10 +71,10 @@ class SettingsActivity : Activity() {
         body.addView(SiteCheckUi.label(this, "Оформление", 17f, ink, true).apply {
             setPadding(dp(3), dp(5), 0, dp(9))
         })
-        addSettingRow(body, "◉", "Тема приложения", "Выберите цветовую схему", AppSettings.theme(this)) {
+        addSettingRow(body, R.drawable.ic_settings_palette_ref, "Тема приложения", "Выберите цветовую схему", "") {
             chooseTheme()
         }
-        addSettingRow(body, "▧", "Фон приложения", "Выберите фон из коллекции", AppSettings.wallpaperLabel(AppSettings.wallpaper(this))) {
+        addSettingRow(body, R.drawable.ic_settings_wallpaper_ref, "Фон приложения", "Выберите фон из коллекции", "") {
             scroll.post { scroll.smoothScrollTo(0, wallpaperSectionTop(body)) }
         }
 
@@ -83,17 +83,34 @@ class SettingsActivity : Activity() {
             bottomMargin = dp(16)
         })
 
-        addSettingRow(body, "◎", "Язык", AppText.t(this, AppSettings.language(this)), "") {
+        addSettingRow(body, R.drawable.ic_settings_language_ref, "Язык", AppText.t(this, AppSettings.language(this)), "") {
             chooseLanguage()
         }
-        body.addView(buildAutoRefreshRow(), LinearLayout.LayoutParams(-1, -2).apply {
-            topMargin = dp(10)
-        })
-        addSettingRow(body, "◷", "Интервал проверки", "${AppSettings.intervalSeconds(this)} ${AppText.t(this, "секунд")}", "") {
-            chooseInterval()
+        val monitoringGroup = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = SiteCheckUi.softPanel(this@SettingsActivity, 18)
+            setPadding(dp(7), dp(3), dp(7), dp(3))
         }
+        monitoringGroup.addView(buildAutoRefreshRow(grouped = true), LinearLayout.LayoutParams(-1, dp(62)))
+        monitoringGroup.addView(SiteCheckUi.divider(this), LinearLayout.LayoutParams(-1, dp(1)).apply {
+            leftMargin = dp(52)
+            rightMargin = dp(5)
+        })
+        addSettingRow(
+            monitoringGroup,
+            R.drawable.ic_settings_timer_ref,
+            "Интервал проверки",
+            "${AppSettings.intervalSeconds(this)} ${AppText.t(this, "секунд")}",
+            "",
+            { chooseInterval() },
+            grouped = true
+        )
+        body.addView(monitoringGroup, LinearLayout.LayoutParams(-1, -2).apply {
+            topMargin = dp(10)
+            bottomMargin = dp(8)
+        })
         val version = try { packageManager.getPackageInfo(packageName, 0).versionName ?: "2.0.0" } catch (_: Exception) { "2.0.0" }
-        addSettingRow(body, "ⓘ", "О приложении", "Версия $version", "") {
+        addSettingRow(body, R.drawable.ic_settings_info_ref, "О приложении", "Версия $version", "") {
             showAbout()
         }
 
@@ -115,23 +132,29 @@ class SettingsActivity : Activity() {
 
     private fun addSettingRow(
         parent: LinearLayout,
-        icon: String,
+        iconRes: Int,
         title: String,
         subtitle: String,
         value: String,
-        action: () -> Unit
+        action: () -> Unit,
+        grouped: Boolean = false
     ) {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(12), dp(10), dp(12), dp(10))
-            background = SiteCheckUi.softPanel(this@SettingsActivity, 17)
+            setPadding(dp(12), dp(9), dp(12), dp(9))
+            background = if (grouped) null else SiteCheckUi.softPanel(this@SettingsActivity, 17)
             isClickable = true
             isFocusable = true
+            contentDescription = "setting:$title"
             setOnClickListener { action() }
         }
-        row.addView(SiteCheckUi.label(this, icon, 23f, ink, false, Gravity.CENTER),
-            LinearLayout.LayoutParams(dp(48), dp(45)).apply { rightMargin = dp(7) })
+        val icon = ImageView(this).apply {
+            setImageResource(iconRes)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            contentDescription = title
+        }
+        row.addView(icon, LinearLayout.LayoutParams(dp(42), dp(42)).apply { rightMargin = dp(9) })
         val labels = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_VERTICAL
@@ -146,8 +169,8 @@ class SettingsActivity : Activity() {
                 LinearLayout.LayoutParams(-2, -2).apply { rightMargin = dp(6) })
         }
         row.addView(SiteCheckUi.label(this, "›", 28f, ink, false, Gravity.CENTER))
-        parent.addView(row, LinearLayout.LayoutParams(-1, dp(66)).apply {
-            bottomMargin = dp(8)
+        parent.addView(row, LinearLayout.LayoutParams(-1, dp(if (grouped) 62 else 66)).apply {
+            bottomMargin = if (grouped) 0 else dp(8)
         })
     }
 
@@ -181,7 +204,7 @@ class SettingsActivity : Activity() {
                     render()
                 }
             }
-            frame.addView(image, FrameLayout.LayoutParams(dp(79), dp(112)))
+            frame.addView(image, FrameLayout.LayoutParams(dp(79), dp(132)))
             if (selected) {
                 val check = SiteCheckUi.label(this, "✓", 14f, Color.WHITE, true, Gravity.CENTER).apply {
                     background = GradientDrawable().apply {
@@ -193,7 +216,7 @@ class SettingsActivity : Activity() {
                     topMargin = dp(5); rightMargin = dp(5)
                 })
             }
-            row.addView(frame, LinearLayout.LayoutParams(dp(79), dp(112)).apply {
+            row.addView(frame, LinearLayout.LayoutParams(dp(79), dp(132)).apply {
                 rightMargin = dp(9)
             })
         }
@@ -201,15 +224,20 @@ class SettingsActivity : Activity() {
         return container
     }
 
-    private fun buildAutoRefreshRow(): View {
+    private fun buildAutoRefreshRow(grouped: Boolean = false): View {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(12), dp(10), dp(12), dp(10))
-            background = SiteCheckUi.softPanel(this@SettingsActivity, 17)
+            background = if (grouped) null else SiteCheckUi.softPanel(this@SettingsActivity, 17)
+            contentDescription = "setting:Автообновление"
         }
-        row.addView(SiteCheckUi.label(this, "⟳", 24f, ink, false, Gravity.CENTER),
-            LinearLayout.LayoutParams(dp(48), dp(45)).apply { rightMargin = dp(7) })
+        val refreshIcon = ImageView(this).apply {
+            setImageResource(R.drawable.ic_settings_refresh_ref)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            contentDescription = "Автообновление"
+        }
+        row.addView(refreshIcon, LinearLayout.LayoutParams(dp(42), dp(42)).apply { rightMargin = dp(9) })
         val labels = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_VERTICAL }
         labels.addView(SiteCheckUi.label(this, "Автообновление", 14f, ink, true))
         labels.addView(SiteCheckUi.label(this, "Автоматическая проверка сайтов", 11f, muted).apply {
