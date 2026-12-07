@@ -102,9 +102,8 @@ class SettingsActivity : Activity() {
             "Интервал проверки",
             "${AppSettings.intervalSeconds(this)} ${AppText.t(this, "секунд")}",
             "",
-            { chooseInterval() },
             grouped = true
-        )
+        ) { chooseInterval() }
         body.addView(monitoringGroup, LinearLayout.LayoutParams(-1, -2).apply {
             topMargin = dp(10)
             bottomMargin = dp(8)
@@ -136,8 +135,8 @@ class SettingsActivity : Activity() {
         title: String,
         subtitle: String,
         value: String,
-        action: () -> Unit,
-        grouped: Boolean = false
+        grouped: Boolean = false,
+        action: () -> Unit
     ) {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
