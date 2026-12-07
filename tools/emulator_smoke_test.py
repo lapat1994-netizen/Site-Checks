@@ -158,7 +158,7 @@ def main():
     wait_node(desc="setting:Тема приложения;value:Фиолетовая")
 
     # Auto-refresh toggle: flip it, leave Settings, re-open and verify persisted state.
-    toggle = wait_node(desc="Автообновление")
+    toggle = wait_node(desc="Автообновление", exact=True)
     original_auto = toggle.attrib.get("checked", "false").lower() == "true"
     tap_node(toggle, "Автообновление")
     changed_toggle = wait_node(desc="Автообновление")
