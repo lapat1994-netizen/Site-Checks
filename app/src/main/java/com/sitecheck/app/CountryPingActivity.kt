@@ -1,6 +1,8 @@
 package com.sitecheck.app
 
 import android.app.Activity
+import android.app.AlertDialog
+import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -8,57 +10,57 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
-import android.widget.Button
+import android.view.View
+import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.PopupMenu
 import android.widget.ScrollView
 import android.widget.TextView
-import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
-import androidx.core.view.WindowCompat
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import java.net.InetSocketAddress
 import java.net.Socket
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 
-private data class RegionServer(val flag: String, val country: String, val region: String, val host: String)
+private data class RegionServer(
+    val flag: String,
+    val country: String,
+    val region: String,
+    val host: String
+)
 
 class CountryPingActivity : Activity() {
     private val servers = listOf(
-        RegionServer("🇸🇪", "Швеция", "Стокгольм / Северная Европа", "ec2.eu-north-1.amazonaws.com"),
         RegionServer("🇩🇪", "Германия", "Франкфурт", "ec2.eu-central-1.amazonaws.com"),
-        RegionServer("🇫🇷", "Франция", "Париж", "ec2.eu-west-3.amazonaws.com"),
+        RegionServer("🇳🇱", "Нидерланды", "Амстердам", "www.amsterdam.nl"),
+        RegionServer("🇺🇸", "США", "Нью-Йорк", "www.nyc.gov"),
         RegionServer("🇬🇧", "Великобритания", "Лондон", "ec2.eu-west-2.amazonaws.com"),
-        RegionServer("🇮🇪", "Ирландия", "Дублин", "ec2.eu-west-1.amazonaws.com"),
-        RegionServer("🇺🇸", "США", "Северная Вирджиния", "ec2.us-east-1.amazonaws.com"),
-        RegionServer("🇨🇦", "Канада", "Центральный регион", "ec2.ca-central-1.amazonaws.com"),
-        RegionServer("🇧🇷", "Бразилия", "Сан-Паулу", "ec2.sa-east-1.amazonaws.com"),
-        RegionServer("🇸🇬", "Сингапур", "Сингапур", "ec2.ap-southeast-1.amazonaws.com"),
-        RegionServer("🇯🇵", "Япония", "Токио", "ec2.ap-northeast-1.amazonaws.com"),
-        RegionServer("🇰🇷", "Южная Корея", "Сеул", "ec2.ap-northeast-2.amazonaws.com"),
-        RegionServer("🇮🇳", "Индия", "Мумбаи", "ec2.ap-south-1.amazonaws.com"),
-        RegionServer("🇦🇺", "Австралия", "Сидней", "ec2.ap-southeast-2.amazonaws.com")
+        RegionServer("🇹🇷", "Турция", "Стамбул", "www.turkiye.gov.tr"),
+        RegionServer("🇸🇬", "Сингапур", "Сингапур", "ec2.ap-southeast-1.amazonaws.com")
     )
-
     private val executor = Executors.newFixedThreadPool(6)
     private val main = Handler(Looper.getMainLooper())
-    private val green = Color.rgb(53, 213, 138)
-    private val yellow = Color.rgb(235, 187, 80)
-    private val red = Color.rgb(241, 109, 131)
-    private val muted = Color.rgb(166, 179, 202)
     private val values = mutableMapOf<String, TextView>()
-    private val cards = mutableMapOf<String, android.view.View>()
+    private val dots = mutableMapOf<String, View>()
+    private val cards = mutableMapOf<String, View>()
     private lateinit var serverList: LinearLayout
-    private val dots = mutableMapOf<String, android.view.View>()
-    private lateinit var checkButton: Button
     private lateinit var swipeRefresh: SwipeRefreshLayout
+    private lateinit var refreshAction: TextView
     private var running = false
-    private val refreshIntervalMs: Long get() = AppSettings.intervalSeconds(this) * 1000L
+    private val green = SiteCheckUi.green
+    private val yellow = Color.rgb(255, 197, 87)
+    private val red = Color.rgb(255, 105, 125)
+    private val muted = SiteCheckUi.muted
+
     private val periodicRefresh = object : Runnable {
         override fun run() {
             if (!isFinishing && !isDestroyed) {
-                if (!running) runChecks()
-                main.postDelayed(this, refreshIntervalMs)
+                if (AppSettings.autoRefreshEnabled(this@CountryPingActivity) && !running) runChecks()
+                main.postDelayed(this, AppSettings.intervalSeconds(this@CountryPingActivity) * 1000L)
             }
         }
     }
@@ -66,189 +68,235 @@ class CountryPingActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        window.statusBarColor = Color.rgb(16, 21, 34)
-        window.navigationBarColor = Color.rgb(16, 21, 34)
+        window.statusBarColor = Color.rgb(5, 8, 24)
+        window.navigationBarColor = Color.rgb(5, 8, 24)
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(18), dp(18), dp(14))
-            background = GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                AppSettings.background(this@CountryPingActivity)
-            )
+            setPadding(dp(16), dp(8), dp(16), dp(8))
+            background = AppSettings.backgroundDrawable(this@CountryPingActivity)
         }
-
         ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            view.setPadding(dp(18), dp(18) + systemBars.top, dp(18), dp(14) + systemBars.bottom)
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            view.setPadding(dp(16), dp(8) + bars.top, dp(16), dp(8) + bars.bottom)
             insets
         }
-
-        val top = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        val back = TextView(this).apply {
-            text = "‹"
-            textSize = UiScale.sp(resources, 36f)
-            setTextColor(Color.WHITE)
-            gravity = Gravity.CENTER
-            setPadding(0, 0, dp(12), 0)
-            setOnClickListener { finish() }
-        }
-        top.addView(back, LinearLayout.LayoutParams(dp(42), dp(48)))
-        val title = TextView(this).apply {
-            text = "Серверы стран мира"
-            textSize = UiScale.sp(resources, 23f)
-            typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
-            setTextColor(Color.WHITE)
-        }
-        top.addView(title)
-        root.addView(top)
-
-        val subtitle = TextView(this).apply {
-            text = "Задержка до региональных серверов"
-            textSize = UiScale.sp(resources, 13f)
-            setTextColor(muted)
-            setPadding(dp(42), 0, 0, dp(14))
-        }
-        root.addView(subtitle)
-
-        checkButton = Button(this).apply {
-            text = "Проверить все серверы"
-            isAllCaps = false
-            textSize = UiScale.sp(resources, 15f)
-            typeface = Typeface.create("sans-serif", Typeface.BOLD)
-            setTextColor(Color.WHITE)
-            backgroundTintList = null
-            background = GradientDrawable(
-                GradientDrawable.Orientation.LEFT_RIGHT,
-                AppSettings.accent(this@CountryPingActivity)
-            ).apply {
-                cornerRadius = dp(18).toFloat()
-                setStroke(dp(1), AppSettings.accent(this@CountryPingActivity)[0])
-            }
-            setPadding(dp(14), dp(12), dp(14), dp(12))
-            minHeight = dp(54)
-            stateListAnimator = null
-            setOnClickListener { runChecks() }
-        }
-        root.addView(checkButton)
-
-        val legend = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(4), dp(12), dp(4), dp(8))
-        }
-        fun addLegendItem(label: String, color: Int) {
-            val item = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-            }
-            val marker = android.view.View(this@CountryPingActivity).apply {
-                background = GradientDrawable().apply {
-                    shape = GradientDrawable.OVAL
-                    setColor(color)
+        root.addView(buildHeader(), LinearLayout.LayoutParams(-1, dp(54)))
+        SiteCheckUi.addTopTabs(this, root, "Страны") { tab ->
+            when (tab) {
+                "Сайты" -> {
+                    finish()
+                    startActivity(Intent(this, MainActivity::class.java))
                 }
+                "Диагностика" -> startActivity(Intent(this, VpnDiagnosticsActivity::class.java))
             }
-            item.addView(marker, LinearLayout.LayoutParams(dp(9), dp(9)).apply { rightMargin = dp(5) })
-            item.addView(TextView(this@CountryPingActivity).apply {
-                text = label
-                textSize = UiScale.sp(resources, 10f)
-                setTextColor(muted)
-                typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-            })
-            legend.addView(item, LinearLayout.LayoutParams(0, -2, 1f))
         }
-        addLegendItem("Быстро", green)
-        addLegendItem("Средне", yellow)
-        addLegendItem("Медленно", red)
-        root.addView(legend)
 
-        val scroll = ScrollView(this)
-        serverList = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val intro = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        intro.addView(SiteCheckUi.label(this, "Проверка стран", 21f, Color.WHITE, true))
+        intro.addView(SiteCheckUi.label(this, "Задержка (ping) до серверов", 12f, muted).apply {
+            setPadding(0, dp(3), 0, dp(11))
+        })
+        root.addView(intro)
+
+        val scroll = ScrollView(this).apply {
+            isFillViewport = false
+            clipToPadding = false
+        }
+        serverList = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, dp(3), 0, dp(8))
+        }
         scroll.addView(serverList)
         servers.forEach { server ->
-            val card = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(9), dp(7), dp(9), dp(7))
-                background = GradientDrawable(
-                    GradientDrawable.Orientation.LEFT_RIGHT,
-                    AppSettings.cards(this@CountryPingActivity)
-                ).apply {
-                    cornerRadius = dp(17).toFloat()
-                    setStroke(dp(1), Color.rgb(54, 57, 82))
-                }
-            }
-            val flag = TextView(this).apply {
-                text = server.flag
-                textSize = UiScale.sp(resources, 24f)
-                gravity = Gravity.CENTER
-            }
-            card.addView(flag, LinearLayout.LayoutParams(dp(30), dp(30)).apply { rightMargin = dp(8) })
-
-            val names = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-            val country = TextView(this).apply {
-                text = server.country
-                textSize = UiScale.sp(resources, 14f)
-                typeface = Typeface.create("sans-serif", Typeface.BOLD)
-                setTextColor(Color.WHITE)
-            }
-            val region = TextView(this).apply {
-                text = server.region
-                textSize = UiScale.sp(resources, 11f)
-                setTextColor(muted)
-            }
-            names.addView(country)
-            names.addView(region)
-            card.addView(names, LinearLayout.LayoutParams(0, -2, 1f))
-
-            val dot = android.view.View(this).apply {
-                background = GradientDrawable().apply {
-                    shape = GradientDrawable.OVAL
-                    setColor(muted)
-                }
-            }
-            card.addView(dot, LinearLayout.LayoutParams(dp(8), dp(8)).apply { rightMargin = dp(7) })
-
-            val value = TextView(this).apply {
-                text = "— мс"
-                textSize = UiScale.sp(resources, 14f)
-                typeface = Typeface.create("sans-serif", Typeface.BOLD)
-                setTextColor(muted)
-                gravity = Gravity.END or Gravity.CENTER_VERTICAL
-            }
-            card.addView(value)
-            values[server.host] = value
-            dots[server.host] = dot
+            val card = buildServerCard(server)
             cards[server.host] = card
-            serverList.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(4) })
+            serverList.addView(card, LinearLayout.LayoutParams(-1, dp(64)).apply {
+                bottomMargin = dp(7)
+            })
         }
 
         swipeRefresh = SwipeRefreshLayout(this).apply {
-            setColorSchemeColors(green, yellow, red)
+            setColorSchemeColors(SiteCheckUi.purple, green)
             setOnRefreshListener {
                 if (running) isRefreshing = false else runChecks()
             }
             addView(scroll, -1, -1)
         }
         root.addView(swipeRefresh, LinearLayout.LayoutParams(-1, 0, 1f))
-        val note = TextView(this).apply {
-            text = "Измеряется время TCP-подключения к HTTPS-порту регионального узла AWS. Это ориентировочная задержка, не ICMP ping; фактическое размещение и маршрут зависят от провайдера и VPN."
-            textSize = UiScale.sp(resources, 10f)
-            setTextColor(muted)
-            setPadding(dp(4), dp(8), dp(4), 0)
-        }
-        root.addView(note)
+        root.addView(SiteCheckUi.label(
+            this,
+            "Время TCP-подключения к HTTPS-узлам. Это ориентировочная задержка, не ICMP ping; CDN, DNS и маршрут могут отличаться от физического расположения страны.",
+            10f, muted
+        ).apply { setPadding(dp(3), dp(7), dp(3), dp(2)) })
         setContentView(root)
+    }
+
+    private fun buildHeader(): View {
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val mark = ImageView(this).apply {
+            setImageResource(R.drawable.ic_logo_png)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+        }
+        header.addView(mark, LinearLayout.LayoutParams(dp(38), dp(38)).apply { rightMargin = dp(8) })
+        header.addView(SiteCheckUi.label(this, "SiteCheck", 24f, Color.WHITE, true),
+            LinearLayout.LayoutParams(0, -2, 1f))
+        header.addView(headerAction("ⓘ") { showAbout() })
+        refreshAction = headerAction("⟳") { runChecks() }
+        header.addView(refreshAction)
+        val more = headerAction("⋮") { }
+        more.setOnClickListener {
+            PopupMenu(this, more).apply {
+                menu.add("Настройки").setOnMenuItemClickListener {
+                    startActivityForResult(Intent(this@CountryPingActivity, SettingsActivity::class.java), 41)
+                    true
+                }
+                menu.add("VPN-диагностика").setOnMenuItemClickListener {
+                    startActivity(Intent(this@CountryPingActivity, VpnDiagnosticsActivity::class.java)); true
+                }
+                show()
+            }
+        }
+        header.addView(more)
+        return header
+    }
+
+    private fun headerAction(symbol: String, action: () -> Unit): TextView =
+        SiteCheckUi.label(this, symbol, 24f, Color.WHITE, false, Gravity.CENTER).apply {
+            background = SiteCheckUi.softPanel(this@CountryPingActivity, 13)
+            isClickable = true
+            setPadding(dp(4), 0, dp(4), 0)
+            setOnClickListener { action() }
+            layoutParams = LinearLayout.LayoutParams(dp(38), dp(38)).apply { leftMargin = dp(5) }
+        }
+
+    private fun buildServerCard(server: RegionServer): View {
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(11), dp(7), dp(11), dp(7))
+            background = SiteCheckUi.softPanel(this@CountryPingActivity, 18)
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { showServerDetails(server) }
+        }
+        card.addView(SiteCheckUi.label(this, server.flag, 26f, Color.WHITE, false, Gravity.CENTER),
+            LinearLayout.LayoutParams(dp(42), dp(42)).apply { rightMargin = dp(9) })
+        val names = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        names.addView(SiteCheckUi.label(this, server.country, 15f, Color.WHITE, true))
+        names.addView(SiteCheckUi.label(this, server.region, 11f, muted).apply {
+            setPadding(0, dp(2), 0, 0)
+        })
+        card.addView(names, LinearLayout.LayoutParams(0, -2, 1f))
+        val signal = SiteCheckUi.label(this, "▂▄▆█", 15f, green, true, Gravity.CENTER)
+        card.addView(signal, LinearLayout.LayoutParams(dp(43), -2).apply { rightMargin = dp(5) })
+        val value = SiteCheckUi.label(this, "— мс", 14f, muted, true, Gravity.END or Gravity.CENTER_VERTICAL)
+        card.addView(value, LinearLayout.LayoutParams(dp(64), -2))
+        values[server.host] = value
+        dots[server.host] = signal
+        return card
+    }
+
+    private fun showServerDetails(server: RegionServer) {
+        val latency = values[server.host]?.text?.toString() ?: "—"
+        AlertDialog.Builder(this)
+            .setTitle("${server.flag}  ${server.country}")
+            .setMessage(
+                "Регион: ${server.region}\nУзел проверки: ${server.host}\nТекущий результат: $latency\n\nИзмеряется TCP-подключение к HTTPS-порту 443. Это не гарантирует, что сам узел физически расположен в указанном городе."
+            )
+            .setPositiveButton("Проверить ещё раз") { _, _ -> runSingleCheck(server) }
+            .setNegativeButton("Закрыть", null)
+            .show()
+    }
+
+    private fun showAbout() {
+        AlertDialog.Builder(this)
+            .setTitle("О проверке стран")
+            .setMessage("SiteCheck измеряет время установки TCP-соединения с HTTPS-узлом. Это полезная оценка задержки, но не ICMP ping и не подтверждение географического расположения сервера.")
+            .setPositiveButton("Понятно", null)
+            .show()
+    }
+
+    private fun runChecks() {
+        if (running) return
+        running = true
+        refreshAction.isEnabled = false
+        refreshAction.alpha = 0.45f
+        servers.forEach { server ->
+            values[server.host]?.apply { text = "Проверка"; setTextColor(yellow) }
+            setSignal(server.host, yellow, false)
+        }
+        val pending = AtomicInteger(servers.size)
+        servers.forEach { server ->
+            executor.execute {
+                val result = measure(server.host)
+                main.post {
+                    if (isFinishing || isDestroyed) return@post
+                    applyResult(server.host, result)
+                    if (pending.decrementAndGet() == 0) {
+                        running = false
+                        refreshAction.isEnabled = true
+                        refreshAction.alpha = 1f
+                        swipeRefresh.isRefreshing = false
+                    }
+                }
+            }
+        }
+    }
+
+    private fun runSingleCheck(server: RegionServer) {
+        values[server.host]?.apply { text = "Проверка"; setTextColor(yellow) }
+        setSignal(server.host, yellow, false)
+        executor.execute {
+            val result = measure(server.host)
+            main.post {
+                if (!isFinishing && !isDestroyed) applyResult(server.host, result)
+            }
+        }
+    }
+
+    private fun applyResult(host: String, result: Long?) {
+        val color = when {
+            result == null -> red
+            result < 100 -> green
+            result < 250 -> yellow
+            else -> red
+        }
+        values[host]?.apply {
+            text = result?.let { "$it мс" } ?: "Нет связи"
+            setTextColor(color)
+        }
+        setSignal(host, color, result != null)
+    }
+
+    private fun setSignal(host: String, color: Int, available: Boolean) {
+        dots[host]?.apply {
+            setTextColor(color)
+            text = if (available) "▂▄▆█" else "▂▄▆"
+        }
+    }
+
+    private fun measure(host: String): Long? {
+        val start = System.nanoTime()
+        return try {
+            Socket().use { socket -> socket.connect(InetSocketAddress(host, 443), 4500) }
+            TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start)
+        } catch (_: Exception) {
+            null
+        }
     }
 
     override fun onResume() {
         super.onResume()
-        runChecks()
+        if (!running) runChecks()
         main.removeCallbacks(periodicRefresh)
-        main.postDelayed(periodicRefresh, refreshIntervalMs)
+        main.postDelayed(periodicRefresh, AppSettings.intervalSeconds(this) * 1000L)
     }
 
     override fun onPause() {
@@ -256,79 +304,9 @@ class CountryPingActivity : Activity() {
         super.onPause()
     }
 
-    private fun runChecks() {
-        if (running) return
-        running = true
-        checkButton.isEnabled = false
-        checkButton.text = "Проверка..."
-        servers.forEach { server ->
-            values[server.host]?.apply {
-                text = "Проверка"
-                setTextColor(yellow)
-            }
-            setDot(server.host, yellow)
-            executor.execute {
-                val result = measure(server.host)
-                main.post {
-                    if (isFinishing || isDestroyed) return@post
-                    val (label, color) = if (result == null) {
-                        "Нет связи" to red
-                    } else {
-                        "$result мс" to when {
-                            result < 100 -> green
-                            result < 250 -> yellow
-                            else -> red
-                        }
-                    }
-                    values[server.host]?.apply {
-                        text = label
-                        setTextColor(color)
-                    }
-                    setDot(server.host, color)
-                    if (servers.all { values[it.host]?.text != "Проверка" }) {
-                        running = false
-                        checkButton.isEnabled = true
-                        checkButton.text = "Проверить снова"
-                        swipeRefresh.isRefreshing = false
-                        sortServersByPing()
-                    }
-                }
-            }
-        }
-    }
-
-    private fun sortServersByPing() {
-        val sorted = servers.sortedWith(
-            compareBy<RegionServer> { server ->
-                values[server.host]?.text?.toString()?.removeSuffix(" мс")?.toLongOrNull() ?: Long.MAX_VALUE
-            }.thenBy { it.country }
-        )
-        serverList.removeAllViews()
-        sorted.forEach { server ->
-            cards[server.host]?.let { card ->
-                serverList.addView(card, LinearLayout.LayoutParams(-1, -2).apply {
-                    bottomMargin = dp(6)
-                })
-            }
-        }
-    }
-    private fun measure(host: String): Long? {
-        val start = System.nanoTime()
-        return try {
-            Socket().use { socket ->
-                socket.connect(InetSocketAddress(host, 443), 4000)
-            }
-            TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start)
-        } catch (_: Exception) {
-            null
-        }
-    }
-
-    private fun setDot(host: String, color: Int) {
-        dots[host]?.background = GradientDrawable().apply {
-            shape = GradientDrawable.OVAL
-            setColor(color)
-        }
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == 41 && resultCode == RESULT_OK) recreate()
     }
 
     private fun dp(value: Int): Int = UiScale.dp(resources, value)
