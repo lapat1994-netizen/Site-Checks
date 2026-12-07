@@ -314,6 +314,7 @@ class MainActivity : Activity() {
         "www.google.com" -> R.drawable.ic_google_ref
         "telegram.org" -> R.drawable.ic_telegram_ref
         "discord.com" -> R.drawable.ic_discord_ref
+        "www.twitch.tv" -> R.drawable.ic_twitch_ref
         "www.whatsapp.com" -> R.drawable.ic_whatsapp_ref
         "www.instagram.com" -> R.drawable.ic_instagram_ref
         "chatgpt.com" -> R.drawable.ic_chatgpt_ref
