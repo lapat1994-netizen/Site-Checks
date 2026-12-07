@@ -76,12 +76,12 @@ class CountryPingActivity : Activity() {
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(22), dp(8), dp(22), dp(8))
+            setPadding(dp(32), dp(8), dp(32), dp(8))
             background = AppSettings.backgroundDrawable(this@CountryPingActivity)
         }
         ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            view.setPadding(dp(22), dp(8) + bars.top, dp(22), dp(8) + bars.bottom)
+            view.setPadding(dp(32), dp(8) + bars.top, dp(32), dp(8) + bars.bottom)
             insets
         }
         root.addView(buildHeader(), LinearLayout.LayoutParams(-1, dp(54)))
@@ -95,12 +95,12 @@ class CountryPingActivity : Activity() {
         }
 
         // Leave the mountain-and-aurora header visible before the country list.
-        root.addView(View(this), LinearLayout.LayoutParams(-1, dp(106)))
+        root.addView(View(this), LinearLayout.LayoutParams(-1, dp(116)))
 
         val intro = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        intro.addView(SiteCheckUi.label(this, "Проверка стран", 21f, Color.WHITE, true))
-        intro.addView(SiteCheckUi.label(this, "Задержка (ping) до серверов", 12f, muted).apply {
-            setPadding(0, dp(3), 0, dp(11))
+        intro.addView(SiteCheckUi.label(this, "Проверка стран", 20f, Color.WHITE, true))
+        intro.addView(SiteCheckUi.label(this, "Задержка (ping) до серверов", 11f, muted).apply {
+            setPadding(0, dp(3), 0, dp(21))
         })
         root.addView(intro)
 
