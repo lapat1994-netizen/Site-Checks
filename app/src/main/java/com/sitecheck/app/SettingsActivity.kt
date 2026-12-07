@@ -234,7 +234,6 @@ class SettingsActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(12), dp(10), dp(12), dp(10))
             background = if (grouped) null else SiteCheckUi.softPanel(this@SettingsActivity, 17)
-            contentDescription = "setting:Автообновление"
         }
         val refreshIcon = ImageView(this).apply {
             setImageResource(R.drawable.ic_settings_refresh_ref)
