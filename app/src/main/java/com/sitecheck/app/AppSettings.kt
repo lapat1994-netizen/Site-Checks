@@ -58,10 +58,10 @@ object AppSettings {
     }
 
     fun wallpaperResource(context: Context): Int = when (wallpaper(context)) {
-        "sunset" -> R.drawable.bg_sunset
-        "forest" -> R.drawable.bg_forest
-        "city" -> R.drawable.bg_city
-        else -> R.drawable.bg_aurora
+        "sunset" -> R.drawable.bg_sunset_ref
+        "forest" -> R.drawable.bg_forest_ref
+        "city" -> R.drawable.bg_city_ref
+        else -> R.drawable.bg_aurora_ref
     }
 
     fun wallpaperResource(key: String): Int = when (key) {
@@ -81,9 +81,17 @@ object AppSettings {
     fun backgroundDrawable(context: Context): Drawable {
         val bitmap = BitmapFactory.decodeResource(context.resources, wallpaperResource(context))
         val image = BitmapDrawable(context.resources, bitmap).apply { gravity = Gravity.FILL }
+        // Keep the aurora and mountain ridge visible in the upper third, then
+        // fade to near-black behind long cards exactly as in the reference screens.
         val overlay = GradientDrawable(
-            GradientDrawable.Orientation.TL_BR,
-            intArrayOf(Color.argb(125, 4, 7, 18), Color.argb(145, 8, 8, 26), Color.argb(170, 5, 7, 18))
+            GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(
+                Color.argb(18, 3, 5, 19),
+                Color.argb(36, 5, 7, 24),
+                Color.argb(78, 5, 7, 22),
+                Color.argb(142, 4, 6, 19),
+                Color.argb(208, 3, 5, 17)
+            )
         )
         return LayerDrawable(arrayOf(image, overlay))
     }
