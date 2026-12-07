@@ -120,8 +120,16 @@ def main():
 
     # Expand the optional service list and verify the extra entries really appear.
     tap_text("Показать ещё 4 сервиса")
+    # The extra rows are inside the main ScrollView, so scroll them into view.
+    adb("shell", "input", "swipe", "980", "2000", "980", "900", "450")
+    time.sleep(1.2)
+    assert_text("WhatsApp")
+    assert_text("Instagram")
     assert_text("ChatGPT")
     assert_text("Claude")
+    screenshot("01-main-expanded.png")
+    adb("shell", "input", "swipe", "980", "900", "980", "2050", "450")
+    time.sleep(1.2)
     tap_text("Скрыть дополнительные сервисы")
 
     # Countries tab and a real per-country details action.
