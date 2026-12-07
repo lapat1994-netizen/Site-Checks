@@ -110,8 +110,108 @@ object AppText {
         )
     )
 
+
+    private val redesignTranslations = mapOf(
+        "English" to mapOf(
+            "Сайты" to "Sites", "Страны" to "Countries", "Диагностика" to "Diagnostics",
+            "Проверка стран" to "Country check", "Задержка (ping) до серверов" to "Latency (ping) to servers",
+            "Интернет работает" to "Internet is working", "Нет подтверждённого доступа" to "No verified internet access",
+            "Подключение определяется" to "Detecting connection", "Подключение: Wi-Fi" to "Connection: Wi-Fi",
+            "Подключение: Мобильная сеть" to "Connection: Mobile network", "Подключение: Ethernet" to "Connection: Ethernet",
+            "Подключение: VPN" to "Connection: VPN", "Подключение: Сеть не определена" to "Connection: Network unknown",
+            "VPN: Активен" to "VPN: Active", "VPN: Не активен" to "VPN: Inactive",
+            "Проверка сервисов" to "Service check", "В РЕАЛЬНОМ ВРЕМЕНИ" to "REAL TIME",
+            "Доступность популярных сервисов" to "Availability of popular services",
+            "Показать ещё 4 сервиса  ▾" to "Show 4 more services  ▾",
+            "Скрыть дополнительные сервисы  ▴" to "Hide extra services  ▴",
+            "Проверка…" to "Checking…", "Доступен" to "Available", "Недоступен" to "Unavailable", "Нет связи" to "No connection",
+            "Оформление" to "Appearance", "Тема приложения" to "App theme", "Выберите цветовую схему" to "Choose a color scheme",
+            "Фон приложения" to "App background", "Выберите фон из коллекции" to "Choose a background",
+            "Язык" to "Language", "Автообновление" to "Auto refresh", "Автоматическая проверка сайтов" to "Automatic site checks",
+            "Интервал проверки" to "Check interval", "О приложении" to "About",
+            "Северное сияние" to "Aurora", "Закат" to "Sunset", "Лесное озеро" to "Forest lake", "Ночной город" to "Night city",
+            "Германия" to "Germany", "Нидерланды" to "Netherlands", "США" to "USA",
+            "Великобритания" to "United Kingdom", "Турция" to "Turkey", "Сингапур" to "Singapore",
+            "Франкфурт" to "Frankfurt", "Амстердам" to "Amsterdam", "Нью-Йорк" to "New York",
+            "Лондон" to "London", "Стамбул" to "Istanbul", "Проверка" to "Checking",
+            "секунд" to "seconds", "Понятно" to "OK", "Отмена" to "Cancel"
+        ),
+        "Deutsch" to mapOf(
+            "Сайты" to "Websites", "Страны" to "Länder", "Диагностика" to "Diagnose",
+            "Проверка стран" to "Länderprüfung", "Задержка (ping) до серверов" to "Latenz (Ping) zu Servern",
+            "Интернет работает" to "Internet funktioniert", "Нет подтверждённого доступа" to "Kein bestätigter Internetzugang",
+            "Подключение определяется" to "Verbindung wird erkannt", "Подключение: Wi-Fi" to "Verbindung: Wi-Fi",
+            "Подключение: Мобильная сеть" to "Verbindung: Mobilfunk", "Подключение: Ethernet" to "Verbindung: Ethernet",
+            "Подключение: VPN" to "Verbindung: VPN", "Подключение: Сеть не определена" to "Verbindung: unbekanntes Netzwerk",
+            "VPN: Активен" to "VPN: Aktiv", "VPN: Не активен" to "VPN: Inaktiv",
+            "Проверка сервисов" to "Dienste prüfen", "В РЕАЛЬНОМ ВРЕМЕНИ" to "IN ECHTZEIT",
+            "Доступность популярных сервисов" to "Verfügbarkeit beliebter Dienste",
+            "Показать ещё 4 сервиса  ▾" to "Weitere 4 Dienste anzeigen  ▾",
+            "Скрыть дополнительные сервисы  ▴" to "Weitere Dienste ausblenden  ▴",
+            "Проверка…" to "Prüfung…", "Доступен" to "Verfügbar", "Недоступен" to "Nicht verfügbar", "Нет связи" to "Keine Verbindung",
+            "Оформление" to "Darstellung", "Тема приложения" to "App-Design", "Выберите цветовую схему" to "Farbschema auswählen",
+            "Фон приложения" to "App-Hintergrund", "Выберите фон из коллекции" to "Hintergrund auswählen",
+            "Язык" to "Sprache", "Автообновление" to "Automatische Aktualisierung", "Автоматическая проверка сайтов" to "Automatische Website-Prüfung",
+            "Интервал проверки" to "Prüfintervall", "О приложении" to "Über die App",
+            "Северное сияние" to "Nordlicht", "Закат" to "Sonnenuntergang", "Лесное озеро" to "Waldsee", "Ночной город" to "Nachtstadt",
+            "Германия" to "Deutschland", "Нидерланды" to "Niederlande", "США" to "USA",
+            "Великобритания" to "Vereinigtes Königreich", "Турция" to "Türkei", "Сингапур" to "Singapur",
+            "Франкфурт" to "Frankfurt", "Амстердам" to "Amsterdam", "Нью-Йорк" to "New York",
+            "Лондон" to "London", "Стамбул" to "Istanbul", "Проверка" to "Prüfung",
+            "секунд" to "Sekunden", "Понятно" to "OK", "Отмена" to "Abbrechen"
+        ),
+        "Español" to mapOf(
+            "Сайты" to "Sitios", "Страны" to "Países", "Диагностика" to "Diagnóstico",
+            "Проверка стран" to "Comprobación de países", "Задержка (ping) до серверов" to "Latencia (ping) a servidores",
+            "Интернет работает" to "Internet funciona", "Нет подтверждённого доступа" to "Sin acceso a Internet confirmado",
+            "Подключение определяется" to "Detectando conexión", "Подключение: Wi-Fi" to "Conexión: Wi-Fi",
+            "Подключение: Мобильная сеть" to "Conexión: red móvil", "Подключение: Ethernet" to "Conexión: Ethernet",
+            "Подключение: VPN" to "Conexión: VPN", "Подключение: Сеть не определена" to "Conexión: red desconocida",
+            "VPN: Активен" to "VPN: Activa", "VPN: Не активен" to "VPN: Inactiva",
+            "Проверка сервисов" to "Comprobación de servicios", "В РЕАЛЬНОМ ВРЕМЕНИ" to "EN TIEMPO REAL",
+            "Доступность популярных сервисов" to "Disponibilidad de servicios populares",
+            "Показать ещё 4 сервиса  ▾" to "Mostrar 4 servicios más  ▾",
+            "Скрыть дополнительные сервисы  ▴" to "Ocultar servicios adicionales  ▴",
+            "Проверка…" to "Comprobando…", "Доступен" to "Disponible", "Недоступен" to "No disponible", "Нет связи" to "Sin conexión",
+            "Оформление" to "Apariencia", "Тема приложения" to "Tema de la app", "Выберите цветовую схему" to "Elige un esquema de color",
+            "Фон приложения" to "Fondo de la app", "Выберите фон из коллекции" to "Elige un fondo",
+            "Язык" to "Idioma", "Автообновление" to "Actualización automática", "Автоматическая проверка сайтов" to "Comprobación automática de sitios",
+            "Интервал проверки" to "Intervalo de comprobación", "О приложении" to "Acerca de",
+            "Северное сияние" to "Aurora boreal", "Закат" to "Atardecer", "Лесное озеро" to "Lago del bosque", "Ночной город" to "Ciudad nocturna",
+            "Германия" to "Alemania", "Нидерланды" to "Países Bajos", "США" to "EE. UU.",
+            "Великобритания" to "Reino Unido", "Турция" to "Turquía", "Сингапур" to "Singapur",
+            "Франкфурт" to "Fráncfort", "Амстердам" to "Ámsterdam", "Нью-Йорк" to "Nueva York",
+            "Лондон" to "Londres", "Стамбул" to "Estambul", "Проверка" to "Comprobando",
+            "секунд" to "segundos", "Понятно" to "Aceptar", "Отмена" to "Cancelar"
+        ),
+        "Français" to mapOf(
+            "Сайты" to "Sites", "Страны" to "Pays", "Диагностика" to "Diagnostic",
+            "Проверка стран" to "Test des pays", "Задержка (ping) до серверов" to "Latence (ping) vers les serveurs",
+            "Интернет работает" to "Internet fonctionne", "Нет подтверждённого доступа" to "Accès Internet non confirmé",
+            "Подключение определяется" to "Connexion en cours de détection", "Подключение: Wi-Fi" to "Connexion : Wi-Fi",
+            "Подключение: Мобильная сеть" to "Connexion : réseau mobile", "Подключение: Ethernet" to "Connexion : Ethernet",
+            "Подключение: VPN" to "Connexion : VPN", "Подключение: Сеть не определена" to "Connexion : réseau inconnu",
+            "VPN: Активен" to "VPN : actif", "VPN: Не активен" to "VPN : inactif",
+            "Проверка сервисов" to "Vérification des services", "В РЕАЛЬНОМ ВРЕМЕНИ" to "EN TEMPS RÉEL",
+            "Доступность популярных сервисов" to "Disponibilité des services populaires",
+            "Показать ещё 4 сервиса  ▾" to "Afficher 4 services de plus  ▾",
+            "Скрыть дополнительные сервисы  ▴" to "Masquer les services supplémentaires  ▴",
+            "Проверка…" to "Vérification…", "Доступен" to "Disponible", "Недоступен" to "Indisponible", "Нет связи" to "Aucune connexion",
+            "Оформление" to "Apparence", "Тема приложения" to "Thème de l’application", "Выберите цветовую схему" to "Choisissez une palette",
+            "Фон приложения" to "Arrière-plan", "Выберите фон из коллекции" to "Choisissez un arrière-plan",
+            "Язык" to "Langue", "Автообновление" to "Actualisation automatique", "Автоматическая проверка сайтов" to "Vérification automatique des sites",
+            "Интервал проверки" to "Intervalle de vérification", "О приложении" to "À propos",
+            "Северное сияние" to "Aurores boréales", "Закат" to "Coucher de soleil", "Лесное озеро" to "Lac forestier", "Ночной город" to "Ville nocturne",
+            "Германия" to "Allemagne", "Нидерланды" to "Pays-Bas", "США" to "États-Unis",
+            "Великобритания" to "Royaume-Uni", "Турция" to "Turquie", "Сингапур" to "Singapour",
+            "Франкфурт" to "Francfort", "Амстердам" to "Amsterdam", "Нью-Йорк" to "New York",
+            "Лондон" to "Londres", "Стамбул" to "Istanbul", "Проверка" to "Vérification",
+            "секунд" to "secondes", "Понятно" to "Compris", "Отмена" to "Annuler"
+        )
+    )
+
     fun t(context: Context, source: String): String {
         val language = AppSettings.language(context)
-        return translations[language]?.get(source) ?: source
+        return redesignTranslations[language]?.get(source) ?: translations[language]?.get(source) ?: source
     }
 }
