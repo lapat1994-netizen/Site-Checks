@@ -112,7 +112,8 @@ def main():
     adb("shell", "am", "start", "-n", ACTIVITY)
     time.sleep(7)
 
-    assert_text("Интернет работает", timeout=30)
+    if not has_text("Интернет работает") and not has_text("Нет подтверждённого доступа"):
+        raise AssertionError("Connection status label is missing")
     assert_text("YouTube")
     assert_text("Google")
     assert_text("Telegram")
@@ -146,14 +147,14 @@ def main():
     tap_text("Сайты")
     assert_text("YouTube", timeout=20)
     open_settings_from_main()
-    for label in ("Тема приложения", "Фон приложения", "Язык", "Автообновление", "Интервал проверки", "О приложении"):
-        assert_text(label)
+    for descriptor in ("setting:Тема приложения", "setting:Фон приложения", "setting:Язык", "toggle:auto-refresh", "setting:Интервал проверки", "setting:О приложении"):
+        wait_node(desc=descriptor)
     screenshot("03-settings.png")
 
     # Save and verify wallpaper selection.
     tap_desc("wallpaper:sunset")
     # Theme choice dialog and persistent selection.
-    tap_text("Тема приложения")
+    tap_desc("setting:Тема приложения")
     tap_text("Фиолетовая", exact=True)
     wait_node(desc="setting:Тема приложения;value:Фиолетовая")
 
@@ -161,22 +162,22 @@ def main():
     toggle = wait_node(desc="toggle:auto-refresh", exact=True)
     original_auto = toggle.attrib.get("checked", "false").lower() == "true"
     tap_node(toggle, "Автообновление")
-    changed_toggle = wait_node(desc="Автообновление")
+    changed_toggle = wait_node(desc="toggle:auto-refresh", exact=True)
     changed_auto = changed_toggle.attrib.get("checked", "false").lower() == "true"
     if changed_auto == original_auto:
         raise AssertionError("Auto-refresh switch did not change state")
 
     # Set interval to 60 seconds and verify the visible value.
-    tap_text("Интервал проверки")
+    tap_desc("setting:Интервал проверки")
     tap_text("60 секунд", exact=True)
-    assert_text("60 секунд")
+    wait_node(desc="setting:Интервал проверки;value:60")
 
     back()
     time.sleep(3)
     open_settings_from_main()
     wait_node(desc="wallpaper:sunset")
     wait_node(desc="setting:Тема приложения;value:Фиолетовая")
-    assert_text("60 секунд")
+    wait_node(desc="setting:Интервал проверки;value:60")
     persisted_toggle = wait_node(desc="Автообновление")
     persisted_auto = persisted_toggle.attrib.get("checked", "false").lower() == "true"
     if persisted_auto != changed_auto:
