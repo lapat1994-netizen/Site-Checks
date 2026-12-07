@@ -328,9 +328,9 @@ class MainActivity : Activity() {
         val cm = getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager
         val network = cm.activeNetwork
         val caps = network?.let { cm.getNetworkCapabilities(it) }
-        val validated = caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true &&
-            (caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) || sites.any { rows[it.host]?.text?.contains("мс") == true })
-        connectionTitle.text = if (validated) "Интернет работает" else "Нет подтверждённого доступа"
+        val hasInternet = caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+        val validated = hasInternet && (caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true || sites.any { rows[it.host]?.text?.contains("мс") == true })
+        connectionTitle.text = AppText.t(this, if (validated) "Интернет работает" else "Нет подтверждённого доступа")
         connectionTitle.setTextColor(if (validated) green else yellow)
         val transport = when {
             caps?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true -> "Wi-Fi"
@@ -339,10 +339,10 @@ class MainActivity : Activity() {
             caps?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true -> "VPN"
             else -> "Сеть не определена"
         }
-        connectionSubtitle.text = "Подключение: $transport"
+        connectionSubtitle.text = AppText.t(this, "Подключение: $transport")
         val vpn = cm.allNetworks.any { cm.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true } ||
             caps?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true
-        vpnStatus.text = if (vpn) "◈ VPN: Активен" else "◈ VPN: Не активен"
+        vpnStatus.text = "◈ " + AppText.t(this, if (vpn) "VPN: Активен" else "VPN: Не активен")
         vpnStatus.setTextColor(if (vpn) green else muted)
     }
 
@@ -413,7 +413,7 @@ class MainActivity : Activity() {
         rows.keys.forEach { host ->
             rows[host]?.apply { text = "— мс"; setTextColor(yellow) }
             serviceStates[host]?.apply { text = "Проверка…"; setTextColor(yellow) }
-            statusMarks[host]?.apply { text = "…"; setBackgroundColor(Color.argb(140, 123, 92, 40)) }
+            statusMarks[host]?.apply { text = "…"; background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.argb(180, 130, 100, 40)) } }
         }
         val pending = AtomicInteger(sites.size)
         sites.forEach { site ->
@@ -487,11 +487,11 @@ class MainActivity : Activity() {
             else -> red
         }
         rows[host]?.apply {
-            text = if (reachable) "${result.ping} мс" else "Нет связи"
+            text = if (reachable) "${result.ping} мс" else AppText.t(this@MainActivity, "Нет связи")
             setTextColor(color)
         }
         serviceStates[host]?.apply {
-            text = if (reachable) "Доступен" else "Недоступен"
+            text = AppText.t(this@MainActivity, if (reachable) "Доступен" else "Недоступен")
             setTextColor(color)
         }
         statusMarks[host]?.apply {
