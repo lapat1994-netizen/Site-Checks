@@ -1,9 +1,9 @@
-name: Build SiteCheck PNG preview APK
+name: Build SiteCheck 2.0.0 reference APK
 
 on:
   push:
     branches:
-      - png-wallpapers-update-2026
+      - sitecheck-reference-v2
   workflow_dispatch:
 
 permissions:
@@ -14,14 +14,14 @@ jobs:
     name: Generate PNG assets and build signed APK
     runs-on: ubuntu-latest
     env:
-      VERSION_CODE: 163
-      VERSION_NAME: 1.1.0
+      VERSION_CODE: 200
+      VERSION_NAME: 2.0.0
 
     steps:
       - name: Checkout working branch
         uses: actions/checkout@v4
         with:
-          ref: png-wallpapers-update-2026
+          ref: sitecheck-reference-v2
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
@@ -38,6 +38,13 @@ jobs:
           test -s app/src/main/res/drawable-nodpi/ic_youtube_png.png
           test -s app/src/main/res/drawable-nodpi/ic_claude_png.png
 
+      - name: Generate the four selectable reference wallpapers
+        run: |
+          python tools/generate_reference_wallpapers.py
+          for image in bg_aurora.png bg_sunset.png bg_forest.png bg_city.png; do
+            test -s "app/src/main/res/drawable-nodpi/$image"
+          done
+
       - name: Commit generated PNG resources to working branch
         run: |
           git config user.name "github-actions[bot]"
@@ -45,7 +52,7 @@ jobs:
           git add app/src/main/res/drawable-nodpi
           if ! git diff --cached --quiet; then
             git commit -m "Add generated SiteCheck PNG assets [skip ci]"
-            git push origin HEAD:png-wallpapers-update-2026
+            git push origin HEAD:sitecheck-reference-v2
           fi
 
       - name: Restore release signing key
@@ -83,7 +90,7 @@ jobs:
       - name: Upload signed APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: SiteCheck-1.1.0-PNG-preview
+          name: SiteCheck-2.0.0-reference-v2
           path: app/build/outputs/apk/release/SiteCheck.apk
           if-no-files-found: error
           retention-days: 30
@@ -91,10 +98,10 @@ jobs:
       - name: Publish preview release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: v${{ env.VERSION_NAME }}-png-preview-${{ github.run_number }}
+          TAG: v${{ env.VERSION_NAME }}-reference-${{ github.run_number }}
         run: |
           gh release create "$TAG" app/build/outputs/apk/release/SiteCheck.apk#SiteCheck.apk \
             --target "$(git rev-parse HEAD)" \
             --prerelease \
-            --title "SiteCheck 1.1.0 PNG preview" \
-            --notes "Preview build with the new purple PNG wallpaper and bundled service icons. Existing stable release remains unchanged."
+            --title "SiteCheck 2.0.0 Reference UI" \
+            --notes "SiteCheck 2.0.0 reference UI redesign: rebuilt the main, countries, and settings screens from the supplied three-screen mockup; added selectable wallpapers and persisted theme, language, interval, and automatic site-check settings. Existing stable release remains unchanged."
