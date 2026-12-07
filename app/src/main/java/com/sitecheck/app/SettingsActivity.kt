@@ -38,7 +38,7 @@ class SettingsActivity : Activity() {
     private fun render() {
         root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(8), dp(16), dp(10))
+            setPadding(dp(22), dp(8), dp(22), dp(10))
             background = AppSettings.backgroundDrawable(this@SettingsActivity)
         }
         androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -46,7 +46,7 @@ class SettingsActivity : Activity() {
         window.navigationBarColor = Color.rgb(5, 8, 24)
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
             val bars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
-            view.setPadding(dp(16), dp(8) + bars.top, dp(16), dp(10) + bars.bottom)
+            view.setPadding(dp(22), dp(8) + bars.top, dp(22), dp(10) + bars.bottom)
             insets
         }
 
@@ -58,6 +58,7 @@ class SettingsActivity : Activity() {
             isClickable = true
             setOnClickListener { finish() }
         }, LinearLayout.LayoutParams(dp(42), dp(50)))
+        header.addView(View(this), LinearLayout.LayoutParams(dp(48), dp(1)))
         header.addView(SiteCheckUi.label(this, "Настройки", 25f, ink, true),
             LinearLayout.LayoutParams(0, -2, 1f))
         root.addView(header, LinearLayout.LayoutParams(-1, dp(54)))
@@ -184,14 +185,14 @@ class SettingsActivity : Activity() {
         }
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            setPadding(dp(2), dp(1), dp(2), dp(3))
+            setPadding(dp(40), dp(1), dp(2), dp(3))
         }
         val keys = AppSettings.wallpapers
         keys.forEach { key ->
             val selected = AppSettings.wallpaper(this) == key
             val frame = FrameLayout(this)
             val image = ImageView(this).apply {
-                setImageResource(AppSettings.wallpaperResource(key))
+                setImageResource(AppSettings.wallpaperPreviewResource(key))
                 contentDescription = "wallpaper:$key"
                 scaleType = ImageView.ScaleType.CENTER_CROP
                 background = GradientDrawable().apply {
