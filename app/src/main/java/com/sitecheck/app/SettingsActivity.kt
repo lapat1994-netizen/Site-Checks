@@ -19,6 +19,7 @@ import android.widget.ScrollView
 import android.widget.Switch
 import android.widget.TextView
 import org.json.JSONObject
+import org.json.JSONArray
 import java.net.HttpURLConnection
 import java.net.URL
 
@@ -289,15 +290,15 @@ class SettingsActivity : Activity() {
     private fun checkForUpdate() {
         val dialog = AlertDialog.Builder(this)
             .setTitle("Проверка обновления")
-            .setMessage("Проверяю последнюю версию SiteCheck…")
-            .setNegativeButton("Закрыть", null)
+            .setMessage("Проверяю последние версии SiteCheck…")
+            .setNegativeButton(AppText.t(this, "Отмена"), null)
             .create()
         dialog.show()
         Thread {
             var message: String
             var downloadUrl: String? = null
             try {
-                val connection = (URL("https://api.github.com/repos/lapat1994-netizen/Site-Checks/releases/latest").openConnection() as HttpURLConnection).apply {
+                val connection = (URL("https://api.github.com/repos/lapat1994-netizen/Site-Checks/releases?per_page=30").openConnection() as HttpURLConnection).apply {
                     requestMethod = "GET"
                     connectTimeout = 12000
                     readTimeout = 12000
@@ -306,27 +307,42 @@ class SettingsActivity : Activity() {
                 }
                 val code = connection.responseCode
                 if (code == 200) {
-                    val json = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
-                    val latestTag = json.optString("tag_name")
-                    val assets = json.optJSONArray("assets")
-                    if (assets != null) {
-                        for (i in 0 until assets.length()) {
-                            val asset = assets.getJSONObject(i)
-                            if (asset.optString("name").equals("SiteCheck.apk", true)) {
-                                downloadUrl = asset.optString("browser_download_url")
-                                break
+                    val releases = JSONArray(connection.inputStream.bufferedReader().use { it.readText() })
+                    var latestTag = ""
+                    var latestVersion = ""
+                    var latestParts: List<Int>? = null
+                    for (i in 0 until releases.length()) {
+                        val release = releases.getJSONObject(i)
+                        if (release.optBoolean("draft", false)) continue
+                        val tag = release.optString("tag_name")
+                        val match = Regex("(\\d+)\\.(\\d+)\\.(\\d+)").find(tag) ?: continue
+                        val parts = match.groupValues.drop(1).map { it.toIntOrNull() ?: 0 }
+                        if (latestParts == null || compareVersions(parts, latestParts!!) > 0) {
+                            latestParts = parts
+                            latestTag = tag
+                            latestVersion = match.value
+                            downloadUrl = null
+                            val assets = release.optJSONArray("assets")
+                            if (assets != null) {
+                                for (assetIndex in 0 until assets.length()) {
+                                    val asset = assets.getJSONObject(assetIndex)
+                                    if (asset.optString("name").equals("SiteCheck.apk", true)) {
+                                        downloadUrl = asset.optString("browser_download_url")
+                                        break
+                                    }
+                                }
                             }
                         }
                     }
-                    val current = packageManager.getPackageInfo(packageName, 0).versionName ?: ""
-                    val latestVersion = latestTag.removePrefix("v")
+                    val current = packageManager.getPackageInfo(packageName, 0).versionName ?: "0.0.0"
                     message = when {
-                        downloadUrl.isNullOrBlank() -> "Релиз найден ($latestTag), но APK пока не прикреплён."
-                        latestVersion.startsWith(current) -> "У вас установлена последняя версия SiteCheck ($current)."
-                        else -> "Доступна новая версия: $latestTag\nУстановлена версия: $current\n\nНажмите «Скачать», чтобы открыть APK."
+                        latestTag.isBlank() -> "Не найден опубликованный релиз с номером версии."
+                        downloadUrl.isNullOrBlank() -> "Последний релиз ($latestTag) найден, но APK не прикреплён."
+                        compareVersions(current, latestVersion) >= 0 -> "У вас установлена актуальная версия SiteCheck ($current)."
+                        else -> "Доступна новая версия: $latestTag\\nУстановлена версия: $current\\n\\nНажмите «Скачать», чтобы открыть APK."
                     }
                 } else if (code == 404) {
-                    message = "Опубликованных версий пока нет. Новая версия появится после успешной сборки."
+                    message = "Опубликованных версий пока нет."
                 } else {
                     message = "Не удалось проверить обновление (HTTP $code). Проверьте подключение и повторите попытку."
                 }
@@ -342,8 +358,8 @@ class SettingsActivity : Activity() {
                 val builder = AlertDialog.Builder(this)
                     .setTitle("SiteCheck")
                     .setMessage(finalMessage)
-                    .setNegativeButton("Закрыть", null)
-                if (!finalUrl.isNullOrBlank() && !finalMessage.startsWith("У вас установлена")) {
+                    .setNegativeButton(AppText.t(this, "Отмена"), null)
+                if (!finalUrl.isNullOrBlank() && finalMessage.startsWith("Доступна новая")) {
                     builder.setPositiveButton("Скачать") { _, _ ->
                         startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(finalUrl)))
                     }
@@ -351,6 +367,23 @@ class SettingsActivity : Activity() {
                 builder.show()
             }
         }.start()
+    }
+
+    private fun compareVersions(left: String, right: String): Int {
+        fun parts(value: String): List<Int> {
+            val match = Regex("(\\d+)\\.(\\d+)\\.(\\d+)").find(value)
+                ?: return listOf(0, 0, 0)
+            return match.groupValues.drop(1).map { it.toIntOrNull() ?: 0 }
+        }
+        return compareVersions(parts(left), parts(right))
+    }
+
+    private fun compareVersions(left: List<Int>, right: List<Int>): Int {
+        for (index in 0..2) {
+            val result = (left.getOrElse(index) { 0 }).compareTo(right.getOrElse(index) { 0 })
+            if (result != 0) return result
+        }
+        return 0
     }
 
     private fun dp(value: Int): Int = UiScale.dp(resources, value)
