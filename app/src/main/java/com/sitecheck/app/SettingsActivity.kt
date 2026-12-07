@@ -58,7 +58,7 @@ class SettingsActivity : Activity() {
             isClickable = true
             setOnClickListener { finish() }
         }, LinearLayout.LayoutParams(dp(42), dp(50)))
-        header.addView(View(this), LinearLayout.LayoutParams(dp(48), dp(1)))
+        header.addView(View(this), LinearLayout.LayoutParams(dp(54), dp(1)))
         header.addView(SiteCheckUi.label(this, "Настройки", 25f, ink, true),
             LinearLayout.LayoutParams(0, -2, 1f))
         root.addView(header, LinearLayout.LayoutParams(-1, dp(54)))
@@ -66,7 +66,7 @@ class SettingsActivity : Activity() {
         val scroll = ScrollView(this).apply { clipToPadding = false }
         val body = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(0, dp(12), 0, dp(20))
+            setPadding(dp(22), dp(6), dp(22), dp(20))
         }
         scroll.addView(body)
         body.addView(SiteCheckUi.label(this, "Оформление", 17f, ink, true).apply {
@@ -81,7 +81,7 @@ class SettingsActivity : Activity() {
 
         body.addView(buildWallpaperPicker(), LinearLayout.LayoutParams(-1, -2).apply {
             topMargin = dp(2)
-            bottomMargin = dp(16)
+            bottomMargin = dp(24)
         })
 
         addSettingRow(body, R.drawable.ic_settings_language_ref, "Язык", AppText.t(this, AppSettings.language(this)), "") {
@@ -92,7 +92,7 @@ class SettingsActivity : Activity() {
             background = SiteCheckUi.softPanel(this@SettingsActivity, 18)
             setPadding(dp(7), dp(3), dp(7), dp(3))
         }
-        monitoringGroup.addView(buildAutoRefreshRow(grouped = true), LinearLayout.LayoutParams(-1, dp(62)))
+        monitoringGroup.addView(buildAutoRefreshRow(grouped = true), LinearLayout.LayoutParams(-1, dp(65)))
         monitoringGroup.addView(SiteCheckUi.divider(this), LinearLayout.LayoutParams(-1, dp(1)).apply {
             leftMargin = dp(52)
             rightMargin = dp(5)
@@ -173,8 +173,8 @@ class SettingsActivity : Activity() {
                 LinearLayout.LayoutParams(-2, -2).apply { rightMargin = dp(6) })
         }
         row.addView(SiteCheckUi.label(this, "›", 28f, ink, false, Gravity.CENTER))
-        parent.addView(row, LinearLayout.LayoutParams(-1, dp(if (grouped) 62 else 66)).apply {
-            bottomMargin = if (grouped) 0 else dp(8)
+        parent.addView(row, LinearLayout.LayoutParams(-1, dp(if (grouped) 65 else 70)).apply {
+            bottomMargin = if (grouped) 0 else dp(2)
         })
     }
 
@@ -185,7 +185,7 @@ class SettingsActivity : Activity() {
         }
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            setPadding(dp(40), dp(1), dp(2), dp(3))
+            setPadding(dp(14), dp(1), dp(2), dp(3))
         }
         val keys = AppSettings.wallpapers
         keys.forEach { key ->
@@ -208,7 +208,20 @@ class SettingsActivity : Activity() {
                     render()
                 }
             }
-            frame.addView(image, FrameLayout.LayoutParams(dp(79), dp(132)))
+            frame.addView(image, FrameLayout.LayoutParams(dp(79), dp(140)))
+            val border = View(this).apply {
+                background = GradientDrawable().apply {
+                    cornerRadius = dp(16).toFloat()
+                    setColor(Color.TRANSPARENT)
+                    setStroke(
+                        dp(if (selected) 2 else 1),
+                        if (selected) SiteCheckUi.purple else Color.argb(130, 135, 125, 165)
+                    )
+                }
+                isClickable = false
+                isFocusable = false
+            }
+            frame.addView(border, FrameLayout.LayoutParams(dp(79), dp(140)))
             if (selected) {
                 val check = SiteCheckUi.label(this, "✓", 14f, Color.WHITE, true, Gravity.CENTER).apply {
                     background = GradientDrawable().apply {
@@ -220,8 +233,8 @@ class SettingsActivity : Activity() {
                     topMargin = dp(5); rightMargin = dp(5)
                 })
             }
-            row.addView(frame, LinearLayout.LayoutParams(dp(79), dp(132)).apply {
-                rightMargin = dp(9)
+            row.addView(frame, LinearLayout.LayoutParams(dp(79), dp(140)).apply {
+                rightMargin = dp(12)
             })
         }
         container.addView(row)
