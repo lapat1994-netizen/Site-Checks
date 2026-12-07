@@ -152,6 +152,32 @@ def make_sitecheck_assets():
     d.polygon([(128,30),(207,61),(196,151),(128,224),(60,151),(49,61)],fill=(44,207,148,255))
     line(d,[(88,127),(116,155),(170,94)],(255,255,255,255),13)
     save(shield,"ic_vpn_shield_png.png")
+    # Header action glyphs and tab icons used by the top navigation.
+    def glyph(kind):
+        im=Image.new("RGBA",(128,128),(0,0,0,0)); d=ImageDraw.Draw(im); white=(245,246,255,255)
+        if kind=="info":
+            d.ellipse((14,14,114,114),outline=white,width=8)
+            d.ellipse((58,35,70,47),fill=white)
+            d.rounded_rectangle((58,55,70,94),radius=5,fill=white)
+        elif kind=="refresh":
+            d.arc((19,19,109,109),35,315,fill=white,width=9)
+            d.polygon([(90,18),(114,21),(103,46)],fill=white)
+            d.polygon([(37,110),(13,107),(24,82)],fill=white)
+        elif kind=="more":
+            for y in (28,64,100): d.ellipse((55,y-7,73,y+7),fill=white)
+        elif kind=="wifi":
+            d.arc((16,18,112,112),215,325,fill=white,width=9)
+            d.arc((35,39,93,97),215,325,fill=white,width=9)
+            d.arc((53,58,75,80),215,325,fill=white,width=8)
+            d.ellipse((58,91,70,103),fill=white)
+        elif kind=="shield":
+            d.polygon([(64,12),(108,28),(101,78),(64,113),(27,78),(20,28)],outline=white,fill=(0,0,0,0))
+            d.line([(40,62),(57,79),(88,45)],fill=white,width=8,joint="curve")
+        elif kind=="globe":
+            draw_globe(d,white,7)
+        save(im,f"ic_{kind}_ref.png")
+    for item in ("info","refresh","more","wifi","shield","globe"):
+        glyph(item)
     print("Generated clean SiteCheck reference icons in",OUT)
 
 if __name__=="__main__":
