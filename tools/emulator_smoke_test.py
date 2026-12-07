@@ -107,10 +107,23 @@ def main():
         raise FileNotFoundError(APK)
 
     wait_boot()
+    # Make the emulator's network transports explicit before launching the app.
+    adb("shell", "settings", "put", "global", "airplane_mode_on", "0", check=False)
+    adb("shell", "svc", "wifi", "enable", check=False)
+    adb("shell", "svc", "data", "enable", check=False)
+    adb("shell", "am", "broadcast", "-a", "android.intent.action.AIRPLANE_MODE", "--ez", "state", "false", check=False)
+    time.sleep(8)
+    network_state = adb("shell", "dumpsys", "connectivity", check=False).stdout
+    ping_state = adb("shell", "ping", "-c", "1", "-W", "3", "1.1.1.1", check=False).stdout
+    (OUT / "network-diagnostics.txt").write_text(
+        "=== dumpsys connectivity ===\\n" + network_state +
+        "\\n=== ping 1.1.1.1 ===\\n" + ping_state,
+        encoding="utf-8"
+    )
     adb("install", "-r", str(APK), timeout=120)
     adb("shell", "am", "force-stop", PACKAGE)
     adb("shell", "am", "start", "-n", ACTIVITY)
-    time.sleep(7)
+    time.sleep(20)
 
     if not has_text("Интернет работает") and not has_text("Нет подтверждённого доступа"):
         raise AssertionError("Connection status label is missing")
