@@ -89,10 +89,13 @@ class MainActivity : Activity() {
         val outer = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(14), dp(16), dp(12))
-            background = android.graphics.drawable.GradientDrawable(
-                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-                AppSettings.background(this@MainActivity)
-            )
+            background = android.graphics.drawable.LayerDrawable(arrayOf(
+                BitmapDrawable(resources, BitmapFactory.decodeResource(resources, R.drawable.sitecheck_background)),
+                android.graphics.drawable.GradientDrawable(
+                    android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                    AppSettings.background(this@MainActivity)
+                ).apply { alpha = 118 }
+            ))
         }
 
         ViewCompat.setOnApplyWindowInsetsListener(outer) { view, insets ->
@@ -106,7 +109,7 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
         }
         val brandMark = ImageView(this).apply {
-            setImageResource(R.drawable.logo_header)
+            setImageResource(R.drawable.ic_logo_png)
             scaleType = ImageView.ScaleType.FIT_CENTER
         }
         brandRow.addView(brandMark, LinearLayout.LayoutParams(dp(42), dp(42)).apply { rightMargin = dp(10) })
@@ -345,12 +348,25 @@ class MainActivity : Activity() {
             isFocusable = true
             setOnClickListener { action() }
         }
-        val symbol = TextView(this).apply {
-            text = icon
-            textSize = UiScale.sp(resources, 25f)
-            gravity = Gravity.CENTER
+        val iconRes = when (icon) {
+            "🌍" -> R.drawable.ic_planet_png
+            "🛡" -> R.drawable.ic_vpn_shield_png
+            else -> 0
         }
-        card.addView(symbol)
+        if (iconRes != 0) {
+            val symbol = ImageView(this).apply {
+                setImageResource(iconRes)
+                scaleType = ImageView.ScaleType.FIT_CENTER
+            }
+            card.addView(symbol, LinearLayout.LayoutParams(dp(42), dp(42)))
+        } else {
+            val symbol = TextView(this).apply {
+                text = icon
+                textSize = UiScale.sp(resources, 25f)
+                gravity = Gravity.CENTER
+            }
+            card.addView(symbol)
+        }
         val heading = TextView(this).apply {
             text = title
             textSize = UiScale.sp(resources, 13f)
@@ -562,15 +578,15 @@ class MainActivity : Activity() {
     }
 
     private fun siteIconResource(site: Site): Int = when (site.host) {
-        "www.youtube.com" -> R.drawable.ic_youtube
-        "telegram.org" -> R.drawable.ic_telegram
-        "www.google.com" -> R.drawable.ic_google
-        "www.whatsapp.com" -> R.drawable.ic_whatsapp
-        "discord.com" -> R.drawable.ic_discord
-        "www.instagram.com" -> R.drawable.ic_instagram
-        "chatgpt.com" -> R.drawable.ic_chatgpt
-        "claude.ai" -> R.drawable.ic_anthropic
-        else -> R.drawable.ic_google
+        "www.youtube.com" -> R.drawable.ic_youtube_png
+        "telegram.org" -> R.drawable.ic_telegram_png
+        "www.google.com" -> R.drawable.ic_google_png
+        "www.whatsapp.com" -> R.drawable.ic_whatsapp_png
+        "discord.com" -> R.drawable.ic_discord_png
+        "www.instagram.com" -> R.drawable.ic_instagram_png
+        "chatgpt.com" -> R.drawable.ic_chatgpt_png
+        "claude.ai" -> R.drawable.ic_claude_png
+        else -> R.drawable.ic_google_png
     }
 
     private fun runChecks() {
