@@ -87,7 +87,39 @@ jobs:
       - name: Rename APK
         run: cp app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/SiteCheck.apk
 
+      - name: Enable KVM for Android emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          mkdir -p emulator-results
+
+      - name: Install and test APK on Pixel 7 emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          cores: 2
+          ram-size: 2048M
+          heap-size: 512M
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: python3 tools/emulator_smoke_test.py
+
+      - name: Upload emulator screenshots and test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: SiteCheck-2.0.0-emulator-evidence
+          path: emulator-results/
+          if-no-files-found: warn
+          retention-days: 30
+
       - name: Upload signed APK artifact
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: SiteCheck-2.0.0-reference-v2
