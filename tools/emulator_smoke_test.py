@@ -173,7 +173,7 @@ def main():
     assert_text("Discord")
     assert_text("Проверка сервисов")
     assert_text("Страны и серверы")
-    assert_text("VPN-диагностика")
+    assert_text("Диагностика")
     assert_text("Доп. сервисы")
     assert_text("Популярные сервисы")
     screenshot("01-main.png")
@@ -256,7 +256,7 @@ def main():
     time.sleep(2)
 
     # VPN diagnostics tab must open and its manual check action must respond.
-    tap_text("VPN-диагностика")
+    tap_text("Диагностика")
     assert_text("VPN-диагностика", timeout=20)
     assert_text("Маршрут приложения")
     screenshot("05-vpn-diagnostics.png")
