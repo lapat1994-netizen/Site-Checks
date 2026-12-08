@@ -261,6 +261,11 @@ if __name__ == "__main__":
     except Exception as exc:
         print(f"SMOKE_TEST_RESULT=FAIL: {exc}", file=sys.stderr)
         try:
+            # Preserve the actual Android crash reason before the emulator is shut down.
+            logcat = adb("logcat", "-d", "-v", "time", check=False).stdout
+            (OUT / "logcat-failure.txt").write_text(logcat, encoding="utf-8")
+            activity = adb("shell", "dumpsys", "activity", "activities", check=False).stdout
+            (OUT / "activity-state.txt").write_text(activity, encoding="utf-8")
             screenshot("failure.png")
             (OUT / "failure.txt").write_text(str(exc), encoding="utf-8")
         except Exception as capture_error:
