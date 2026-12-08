@@ -2,12 +2,17 @@ package com.sitecheck.app
 
 import android.content.Context
 import android.graphics.Color
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.graphics.drawable.BitmapDrawable
+import android.graphics.Canvas
+import android.graphics.ColorFilter
+import android.graphics.Paint
+import android.graphics.PixelFormat
+import android.graphics.Rect
+import android.graphics.Shader
+import android.graphics.LinearGradient
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.LayerDrawable
-import android.view.Gravity
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
@@ -122,22 +127,72 @@ object AppSettings {
         return frame
     }
 
+    /**
+     * Draw the wallpaper directly to the root canvas. This avoids BitmapDrawable /
+     * LayerDrawable gravity and bounds inconsistencies seen on some Android renderers.
+     * The image is center-cropped, then darkened with a vertical readability gradient.
+     */
     fun backgroundDrawable(context: Context): Drawable {
-        val bitmap = BitmapFactory.decodeResource(context.resources, wallpaperResource(context))
-        val image = BitmapDrawable(context.resources, bitmap).apply { gravity = Gravity.FILL }
-        // Keep the aurora and mountain ridge visible in the upper third, then
-        // fade to near-black behind long cards exactly as in the reference screens.
-        val overlay = GradientDrawable(
-            GradientDrawable.Orientation.TOP_BOTTOM,
-            intArrayOf(
-                Color.argb(62, 3, 5, 19),
-                Color.argb(78, 5, 7, 24),
-                Color.argb(110, 5, 7, 22),
-                Color.argb(164, 4, 6, 19),
-                Color.argb(222, 3, 5, 17)
-            )
-        )
-        return LayerDrawable(arrayOf(image, overlay))
+        val options = BitmapFactory.Options().apply { inScaled = false }
+        val bitmap = BitmapFactory.decodeResource(context.resources, wallpaperResource(context), options)
+            ?: throw IllegalStateException("Wallpaper resource could not be decoded: ${wallpaper(context)}")
+
+        return object : Drawable() {
+            private val bitmapPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+            private val overlayPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+            private val source = Rect()
+
+            override fun draw(canvas: Canvas) {
+                val b = bounds
+                if (b.width() <= 0 || b.height() <= 0 || bitmap.isRecycled) return
+
+                val targetRatio = b.width().toFloat() / b.height().toFloat()
+                val bitmapRatio = bitmap.width.toFloat() / bitmap.height.toFloat()
+                source.set(0, 0, bitmap.width, bitmap.height)
+                if (bitmapRatio > targetRatio) {
+                    val cropWidth = (bitmap.height * targetRatio).toInt().coerceIn(1, bitmap.width)
+                    val left = (bitmap.width - cropWidth) / 2
+                    source.set(left, 0, left + cropWidth, bitmap.height)
+                } else {
+                    val cropHeight = (bitmap.width / targetRatio).toInt().coerceIn(1, bitmap.height)
+                    val top = (bitmap.height - cropHeight) / 2
+                    source.set(0, top, bitmap.width, top + cropHeight)
+                }
+
+                canvas.save()
+                canvas.clipRect(b)
+                canvas.drawBitmap(bitmap, source, b, bitmapPaint)
+                overlayPaint.shader = LinearGradient(
+                    0f, b.top.toFloat(), 0f, b.bottom.toFloat(),
+                    intArrayOf(
+                        Color.argb(28, 3, 5, 19),
+                        Color.argb(58, 5, 7, 24),
+                        Color.argb(105, 5, 7, 22),
+                        Color.argb(160, 4, 6, 19),
+                        Color.argb(218, 3, 5, 17)
+                    ),
+                    floatArrayOf(0f, 0.22f, 0.48f, 0.74f, 1f),
+                    Shader.TileMode.CLAMP
+                )
+                canvas.drawRect(b, overlayPaint)
+                overlayPaint.shader = null
+                canvas.restore()
+            }
+
+            override fun setAlpha(alpha: Int) {
+                bitmapPaint.alpha = alpha
+                overlayPaint.alpha = alpha
+                invalidateSelf()
+            }
+
+            override fun setColorFilter(colorFilter: ColorFilter?) {
+                bitmapPaint.colorFilter = colorFilter
+                invalidateSelf()
+            }
+
+            @Deprecated("Deprecated in Java")
+            override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
+        }
     }
 
     fun background(context: Context): IntArray = when (theme(context)) {
