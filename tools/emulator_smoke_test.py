@@ -85,6 +85,19 @@ def tap_desc(value, timeout=20):
 def has_text(value):
     return find_node(text=value) is not None or find_node(desc=value) is not None
 
+def dismiss_emulator_anr():
+    """Dismiss a host-emulator launcher ANR dialog so it cannot hide app accessibility nodes."""
+    for _ in range(3):
+        title = (
+            find_node(text="Pixel Launcher isn't responding")
+            or find_node(text="System UI isn't responding")
+        )
+        wait_button = find_node(text="Wait", exact=True)
+        if title is None or wait_button is None:
+            return
+        tap_node(wait_button, "dismiss emulator ANR with Wait")
+        time.sleep(3)
+
 def assert_text(value, timeout=20):
     wait_node(text=value, timeout=timeout)
 
@@ -141,9 +154,19 @@ def main():
     adb("shell", "am", "force-stop", PACKAGE)
     adb("shell", "am", "start", "-n", ACTIVITY)
     time.sleep(20)
+    dismiss_emulator_anr()
+
+    # The hosted Pixel emulator can show a launcher ANR dialog over the app.
+    # Dismiss that host dialog before checking the app's accessibility tree.
+    status_deadline = time.time() + 25
+    while time.time() < status_deadline:
+        dismiss_emulator_anr()
+        if has_text("Интернет работает") or has_text("Нет подтверждённого доступа"):
+            break
+        time.sleep(2)
 
     if not has_text("Интернет работает") and not has_text("Нет подтверждённого доступа"):
-        raise AssertionError("Connection status label is missing")
+        raise AssertionError("Connection status label is missing after dismissing emulator dialogs")
     assert_text("YouTube")
     assert_text("Google")
     assert_text("Telegram")
