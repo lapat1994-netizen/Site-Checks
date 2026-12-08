@@ -69,7 +69,7 @@ class VpnDiagnosticsActivity : Activity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(18), dp(18), dp(18), dp(14))
-            background = android.graphics.drawable.ColorDrawable(Color.TRANSPARENT)
+            background = AppSettings.backgroundDrawable(this@VpnDiagnosticsActivity)
         }
         ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -122,7 +122,7 @@ class VpnDiagnosticsActivity : Activity() {
             addView(scroll, -1, -1)
         }
         root.addView(swipeRefresh, LinearLayout.LayoutParams(-1, 0, 1f))
-        setContentView(AppSettings.withWallpaper(this, root))
+        setContentView(root)
     }
 
     override fun onResume() {
