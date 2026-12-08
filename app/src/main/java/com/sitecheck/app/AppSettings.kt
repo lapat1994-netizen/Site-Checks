@@ -93,12 +93,35 @@ object AppSettings {
         else -> "Северное сияние"
     }
 
+    /** Decode the selected wallpaper safely. The original aurora JPEG is malformed
+     * in the repository, so fall back to the bundled PNG instead of showing a flat fill. */
+    private fun loadWallpaperBitmap(context: Context): Bitmap {
+        val options = BitmapFactory.Options().apply { inScaled = false }
+        val requested = wallpaperResource(context)
+        val selected = try {
+            BitmapFactory.decodeResource(context.resources, requested, options)
+        } catch (_: RuntimeException) {
+            null
+        }
+        if (selected != null) return selected
+
+        val fallback = try {
+            BitmapFactory.decodeResource(context.resources, R.drawable.bg_aurora_ref, options)
+        } catch (_: RuntimeException) {
+            null
+        }
+        return fallback ?: throw IllegalStateException(
+            "Unable to decode selected wallpaper or bundled aurora fallback"
+        )
+    }
+
     /** Adds the selected wallpaper as a true edge-to-edge image layer.
      * CENTER_CROP preserves its aspect ratio; the translucent overlay keeps text readable. */
     fun withWallpaper(context: Context, foreground: View): FrameLayout {
         val frame = FrameLayout(context)
+        val wallpaperBitmap = loadWallpaperBitmap(context)
         val wallpaper = ImageView(context).apply {
-            setImageResource(wallpaperResource(context))
+            setImageBitmap(wallpaperBitmap)
             scaleType = ImageView.ScaleType.CENTER_CROP
             contentDescription = null
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
