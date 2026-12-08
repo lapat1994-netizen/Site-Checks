@@ -8,6 +8,9 @@ import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
 import android.view.Gravity
+import android.view.View
+import android.widget.FrameLayout
+import android.widget.ImageView
 
 object AppSettings {
     private const val PREFS = "sitecheck_settings"
@@ -83,6 +86,40 @@ object AppSettings {
         "forest" -> "Лесное озеро"
         "city" -> "Ночной город"
         else -> "Северное сияние"
+    }
+
+    /** Adds the selected wallpaper as a true edge-to-edge image layer.
+     * CENTER_CROP preserves its aspect ratio; the translucent overlay keeps text readable. */
+    fun withWallpaper(context: Context, foreground: View): FrameLayout {
+        val frame = FrameLayout(context)
+        val wallpaper = ImageView(context).apply {
+            setImageResource(wallpaperResource(context))
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            contentDescription = null
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
+        frame.addView(wallpaper, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT
+        ))
+        val overlay = View(context).apply {
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(
+                    Color.argb(48, 3, 5, 19),
+                    Color.argb(72, 5, 7, 24),
+                    Color.argb(112, 5, 7, 22),
+                    Color.argb(170, 4, 6, 19),
+                    Color.argb(226, 3, 5, 17)
+                )
+            )
+        }
+        frame.addView(overlay, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT
+        ))
+        frame.addView(foreground, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT
+        ))
+        return frame
     }
 
     fun backgroundDrawable(context: Context): Drawable {
