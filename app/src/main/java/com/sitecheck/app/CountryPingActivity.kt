@@ -77,7 +77,7 @@ class CountryPingActivity : Activity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(32), dp(8), dp(32), dp(8))
-            background = AppSettings.backgroundDrawable(this@CountryPingActivity)
+            background = android.graphics.drawable.ColorDrawable(Color.TRANSPARENT)
         }
         ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -129,7 +129,7 @@ class CountryPingActivity : Activity() {
             addView(scroll, -1, -1)
         }
         root.addView(swipeRefresh, LinearLayout.LayoutParams(-1, 0, 1f))
-        setContentView(root)
+        setContentView(AppSettings.withWallpaper(this, root))
     }
 
     private fun buildHeader(): View {
