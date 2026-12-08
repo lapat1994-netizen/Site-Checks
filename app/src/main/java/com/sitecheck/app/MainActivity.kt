@@ -96,7 +96,6 @@ class MainActivity : Activity() {
         root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(22), dp(8), dp(22), dp(8))
-            background = AppSettings.backgroundDrawable(this@MainActivity)
         }
         ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -140,7 +139,7 @@ class MainActivity : Activity() {
             addServiceRow(site, content)
         }
 
-        setContentView(root)
+        setContentView(AppSettings.withWallpaper(this, root))
         updateNetworkSummary()
         runChecks()
     }
@@ -181,7 +180,6 @@ class MainActivity : Activity() {
             isClickable = true
             isFocusable = true
             setPadding(dp(7), dp(7), dp(7), dp(7))
-            background = AppSettings.backgroundDrawable(this@MainActivity)
             setOnClickListener { action() }
             layoutParams = LinearLayout.LayoutParams(dp(38), dp(38)).apply { leftMargin = dp(5) }
         }
@@ -205,7 +203,6 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
             setPadding(0, dp(54), 0, dp(8))
-            background = AppSettings.backgroundDrawable(this@MainActivity)
         }
         val wifi = ImageView(this).apply {
             setImageResource(R.drawable.ic_wifi_status_ref)
