@@ -96,7 +96,7 @@ class MainActivity : Activity() {
         root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(22), dp(8), dp(22), dp(8))
-            background = AppSettings.backgroundDrawable(this@MainActivity)
+            background = android.graphics.drawable.ColorDrawable(Color.TRANSPARENT)
         }
         ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -140,7 +140,7 @@ class MainActivity : Activity() {
             addServiceRow(site, content)
         }
 
-        setContentView(root)
+        setContentView(AppSettings.withWallpaper(this, root))
         updateNetworkSummary()
         runChecks()
     }
