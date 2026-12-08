@@ -39,7 +39,7 @@ class SettingsActivity : Activity() {
         root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(22), dp(8), dp(22), dp(10))
-            background = AppSettings.backgroundDrawable(this@SettingsActivity)
+            background = android.graphics.drawable.ColorDrawable(Color.TRANSPARENT)
         }
         androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
         window.statusBarColor = Color.rgb(5, 8, 24)
@@ -115,7 +115,7 @@ class SettingsActivity : Activity() {
         }
 
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        setContentView(root)
+        setContentView(AppSettings.withWallpaper(this, root))
     }
 
     private fun wallpaperSectionTop(body: LinearLayout): Int {
