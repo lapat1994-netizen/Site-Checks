@@ -179,7 +179,7 @@ class MainActivity : Activity() {
         row1.addView(tile("◎", "Страны и серверы") { openCountries() },
             LinearLayout.LayoutParams(0, dp(68), 1f).apply { leftMargin = dp(6) })
         val row2 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        row2.addView(tile("⬡", "VPN-диагностика") { openDiagnostics() },
+        row2.addView(tile("⬡", "VPN\nДиагностика") { openDiagnostics() },
             LinearLayout.LayoutParams(0, dp(68), 1f).apply { rightMargin = dp(6) })
         row2.addView(tile("▦", "Доп. сервисы") {
             AlertDialog.Builder(this).setTitle("Дополнительные сервисы")
@@ -233,12 +233,13 @@ class MainActivity : Activity() {
             contentDescription = "SiteCheck"
         }
         header.addView(mark, LinearLayout.LayoutParams(dp(48), dp(48)).apply { rightMargin = dp(8) })
-        val brand = TextView(this).apply {
-            text = "SiteCheck"
-            textSize = SiteCheckUi.sp(this@MainActivity, 24f)
-            typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
-            setTextColor(Color.WHITE)
-            letterSpacing = -0.02f
+        val brand = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_VERTICAL
+            addView(SiteCheckUi.label(this@MainActivity, "SiteCheck 2.0.0", 21f, Color.WHITE, true))
+            addView(SiteCheckUi.label(this@MainActivity, "Диагностика сети и сервисов", 10f, muted).apply {
+                setPadding(0, dp(1), 0, 0)
+            })
         }
         header.addView(brand, LinearLayout.LayoutParams(0, -2, 1f))
         header.addView(headerAction(R.drawable.ic_info_ref, "О приложении") { showAboutDialog() })
