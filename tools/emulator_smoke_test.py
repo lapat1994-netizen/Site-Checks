@@ -8,6 +8,7 @@ import sys
 import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from PIL import Image, ImageStat
 
 APK = Path("app/build/outputs/apk/release/SiteCheck.apk")
 OUT = Path("emulator-results")
@@ -93,6 +94,22 @@ def screenshot(name):
     path.write_bytes(data)
     print(f"SCREENSHOT {path} ({len(data)} bytes)")
 
+def assert_wallpaper_visible(name):
+    """Fail the build if the edge-to-edge wallpaper is replaced by a flat dark fill."""
+    path = OUT / name
+    with Image.open(path) as shot:
+        rgb = shot.convert("RGB")
+        width, height = rgb.size
+        # The left gutter is intentionally free of text/icons in all three reference screens.
+        # It must contain image detail, not the app's uniform fallback background.
+        sample = rgb.crop((0, int(height * 0.075), max(1, int(width * 0.045)), int(height * 0.19)))
+        spread = max(ImageStat.Stat(sample).stddev)
+        if spread < 5.0:
+            raise AssertionError(
+                f"Wallpaper is not visibly rendered on {name}: edge pixel spread={spread:.2f}"
+            )
+        print(f"WALLPAPER_VISIBLE {name}: edge pixel spread={spread:.2f}")
+
 def back():
     adb("shell", "input", "keyevent", "4")
     time.sleep(1)
@@ -132,6 +149,7 @@ def main():
     assert_text("Telegram")
     assert_text("Twitch")
     screenshot("01-main.png")
+    assert_wallpaper_visible("01-main.png")
 
     # Additional monitored services continue below the five visible reference rows.
     adb("shell", "input", "swipe", "980", "2050", "980", "900", "550")
@@ -150,6 +168,7 @@ def main():
     assert_text("Германия")
     assert_text("Сингапур")
     screenshot("02-countries.png")
+    assert_wallpaper_visible("02-countries.png")
     tap_text("Германия")
     assert_text("Узел проверки:")
     back()
@@ -161,6 +180,7 @@ def main():
     for descriptor in ("setting:Тема приложения", "setting:Фон приложения", "setting:Язык", "toggle:auto-refresh", "setting:Интервал проверки", "setting:О приложении"):
         wait_node(desc=descriptor)
     screenshot("03-settings.png")
+    assert_wallpaper_visible("03-settings.png")
 
     # Save and verify wallpaper selection.
     tap_desc("wallpaper:sunset")
@@ -194,6 +214,7 @@ def main():
     if persisted_auto != changed_auto:
         raise AssertionError("Auto-refresh setting was not persisted")
     screenshot("04-settings-persisted.png")
+    assert_wallpaper_visible("04-settings-persisted.png")
 
     # Restore clean defaults on the test emulator before completing.
     tap_desc("wallpaper:aurora")
