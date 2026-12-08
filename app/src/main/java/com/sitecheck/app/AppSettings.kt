@@ -16,6 +16,8 @@ import android.graphics.drawable.GradientDrawable
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
+import android.widget.FrameLayout
+import android.widget.ImageView
 
 object AppSettings {
     private const val PREFS = "sitecheck_settings"
