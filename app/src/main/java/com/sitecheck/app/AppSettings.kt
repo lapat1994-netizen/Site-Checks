@@ -134,8 +134,12 @@ object AppSettings {
      */
     fun backgroundDrawable(context: Context): Drawable {
         val options = BitmapFactory.Options().apply { inScaled = false }
-        val bitmap = BitmapFactory.decodeResource(context.resources, wallpaperResource(context), options)
-            ?: throw IllegalStateException("Wallpaper resource could not be decoded: ${wallpaper(context)}")
+        // The original aurora JPEG in the repository is malformed. Fall back to the
+        // generated bundled aurora PNG so the app always launches while the photo asset is repaired.
+        val requestedResource = wallpaperResource(context)
+        val bitmap = BitmapFactory.decodeResource(context.resources, requestedResource, options)
+            ?: BitmapFactory.decodeResource(context.resources, R.drawable.bg_aurora_ref, options)
+            ?: throw IllegalStateException("No usable wallpaper resource for: ${wallpaper(context)}")
 
         return object : Drawable() {
             private val bitmapPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
