@@ -114,6 +114,7 @@ class SettingsActivity : Activity() {
         }
 
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        root.addView(buildBottomNavigation(), LinearLayout.LayoutParams(-1, dp(68)))
         setContentView(AppSettings.withWallpaper(this, root))
     }
 
@@ -175,6 +176,39 @@ class SettingsActivity : Activity() {
         parent.addView(row, LinearLayout.LayoutParams(-1, dp(if (grouped) 65 else 70)).apply {
             bottomMargin = if (grouped) 0 else dp(2)
         })
+    }
+
+    private fun buildBottomNavigation(): View {
+        val bar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding(dp(5), dp(5), dp(5), dp(5))
+            background = GradientDrawable().apply {
+                setColor(Color.argb(228, 10, 8, 28))
+                cornerRadius = dp(20).toFloat()
+                setStroke(dp(1), Color.argb(160, 145, 79, 205))
+            }
+        }
+        fun item(icon: String, title: String, selected: Boolean, action: () -> Unit): View =
+            LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setPadding(dp(4), dp(4), dp(4), dp(4))
+                if (selected) background = SiteCheckUi.pill(this@SettingsActivity, true)
+                isClickable = true
+                isFocusable = true
+                setOnClickListener { action() }
+                addView(SiteCheckUi.label(this@SettingsActivity, icon, 23f,
+                    if (selected) Color.WHITE else muted, true, Gravity.CENTER))
+                addView(SiteCheckUi.label(this@SettingsActivity, title, 10f,
+                    if (selected) Color.WHITE else muted, selected, Gravity.CENTER))
+            }
+        bar.addView(item("⌂", "Главная", false) { finish() }, LinearLayout.LayoutParams(0, -1, 1f))
+        bar.addView(item("◎", "Страны", false) {
+            startActivity(Intent(this, CountryPingActivity::class.java))
+        }, LinearLayout.LayoutParams(0, -1, 1f))
+        bar.addView(item("⚙", "Настройки", true) { }, LinearLayout.LayoutParams(0, -1, 1f))
+        return bar
     }
 
     private fun buildWallpaperPicker(): View {
