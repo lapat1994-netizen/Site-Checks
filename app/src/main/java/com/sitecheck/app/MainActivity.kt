@@ -104,13 +104,6 @@ class MainActivity : Activity() {
         }
 
         root.addView(buildHeader(), LinearLayout.LayoutParams(-1, dp(54)))
-        SiteCheckUi.addTopTabs(this, root, "Сайты") { tab ->
-            when (tab) {
-                "Страны" -> openCountries()
-                "Диагностика" -> openDiagnostics()
-            }
-        }
-
         val scroll = ScrollView(this).apply {
             isFillViewport = false
             clipToPadding = false
@@ -129,19 +122,104 @@ class MainActivity : Activity() {
             addView(scroll, -1, -1)
         }
         root.addView(swipeRefresh, LinearLayout.LayoutParams(-1, 0, 1f))
+        root.addView(buildBottomNavigation(), LinearLayout.LayoutParams(-1, dp(68)))
 
         content.addView(buildConnectionCard(), LinearLayout.LayoutParams(-1, -2).apply {
-            bottomMargin = dp(31)
+            bottomMargin = dp(20)
         })
-        // Keep all monitored services in one continuous list. The first five match the
-        // reference viewport; the remaining services are reached by normal scrolling.
-        sites.forEach { site ->
-            addServiceRow(site, content)
+        content.addView(buildFeatureGrid(), LinearLayout.LayoutParams(-1, -2).apply {
+            bottomMargin = dp(22)
+        })
+        val servicesHeader = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(2), 0, dp(2), dp(8))
         }
+        servicesHeader.addView(SiteCheckUi.label(this, "Популярные сервисы", 18f, Color.WHITE, true),
+            LinearLayout.LayoutParams(0, -2, 1f))
+        servicesHeader.addView(SiteCheckUi.label(this, "↻ Обновить", 12f, SiteCheckUi.purple, true, Gravity.CENTER).apply {
+            setPadding(dp(10), dp(7), dp(10), dp(7))
+            background = SiteCheckUi.pill(this@MainActivity, true)
+            isClickable = true
+            setOnClickListener { runChecks() }
+        })
+        content.addView(servicesHeader)
+        sites.forEach { site -> addServiceRow(site, content) }
 
         setContentView(AppSettings.withWallpaper(this, root))
         updateNetworkSummary()
         runChecks()
+    }
+
+    private fun buildFeatureGrid(): View {
+        val grid = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        fun tile(icon: String, title: String, action: () -> Unit): View =
+            LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(13), dp(12), dp(10), dp(12))
+                background = GradientDrawable(
+                    GradientDrawable.Orientation.TL_BR,
+                    intArrayOf(Color.argb(225, 86, 24, 150), Color.argb(220, 27, 13, 58))
+                ).apply {
+                    cornerRadius = dp(19).toFloat()
+                    setStroke(dp(1), Color.argb(210, 190, 91, 255))
+                }
+                isClickable = true
+                isFocusable = true
+                setOnClickListener { action() }
+                addView(SiteCheckUi.label(this@MainActivity, icon, 27f, Color.rgb(239, 196, 255), true, Gravity.CENTER),
+                    LinearLayout.LayoutParams(dp(42), dp(42)))
+                addView(SiteCheckUi.label(this@MainActivity, title, 13f, Color.WHITE, true),
+                    LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = dp(8) })
+            }
+        val row1 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        row1.addView(tile("∿", "Проверка сервисов") { runChecks() },
+            LinearLayout.LayoutParams(0, dp(68), 1f).apply { rightMargin = dp(6) })
+        row1.addView(tile("◎", "Страны и серверы") { openCountries() },
+            LinearLayout.LayoutParams(0, dp(68), 1f).apply { leftMargin = dp(6) })
+        val row2 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        row2.addView(tile("⬡", "VPN-диагностика") { openDiagnostics() },
+            LinearLayout.LayoutParams(0, dp(68), 1f).apply { rightMargin = dp(6) })
+        row2.addView(tile("▦", "Доп. сервисы") {
+            AlertDialog.Builder(this).setTitle("Дополнительные сервисы")
+                .setMessage("Полный список доступен ниже на главном экране. Прокрутите список сервисов.")
+                .setPositiveButton("Понятно", null).show()
+        }, LinearLayout.LayoutParams(0, dp(68), 1f).apply { leftMargin = dp(6) })
+        grid.addView(row1)
+        grid.addView(row2, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
+        return grid
+    }
+
+    private fun buildBottomNavigation(): View {
+        val bar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding(dp(5), dp(5), dp(5), dp(5))
+            background = GradientDrawable().apply {
+                setColor(Color.argb(228, 10, 8, 28))
+                cornerRadius = dp(20).toFloat()
+                setStroke(dp(1), Color.argb(160, 145, 79, 205))
+            }
+        }
+        fun item(icon: String, title: String, selected: Boolean, action: () -> Unit): View =
+            LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setPadding(dp(4), dp(4), dp(4), dp(4))
+                if (selected) background = SiteCheckUi.pill(this@MainActivity, true)
+                isClickable = true
+                isFocusable = true
+                setOnClickListener { action() }
+                addView(SiteCheckUi.label(this@MainActivity, icon, 23f,
+                    if (selected) Color.WHITE else SiteCheckUi.muted, true, Gravity.CENTER))
+                addView(SiteCheckUi.label(this@MainActivity, title, 10f,
+                    if (selected) Color.WHITE else SiteCheckUi.muted, selected, Gravity.CENTER))
+            }
+        bar.addView(item("⌂", "Главная", true) { }, LinearLayout.LayoutParams(0, -1, 1f))
+        bar.addView(item("◎", "Страны", false) { openCountries() }, LinearLayout.LayoutParams(0, -1, 1f))
+        bar.addView(item("⚙", "Настройки", false) { openSettings() }, LinearLayout.LayoutParams(0, -1, 1f))
+        return bar
     }
 
     private fun buildHeader(): View {
@@ -202,7 +280,7 @@ class MainActivity : Activity() {
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(0, dp(54), 0, dp(8))
+            setPadding(0, dp(24), 0, dp(8))
         }
         val wifi = ImageView(this).apply {
             setImageResource(R.drawable.ic_wifi_status_ref)
@@ -261,7 +339,7 @@ class MainActivity : Activity() {
         row.addView(mark, LinearLayout.LayoutParams(dp(25), dp(25)).apply { rightMargin = dp(7) })
         val ping = SiteCheckUi.label(this, "— мс", 14f, green, true, Gravity.END or Gravity.CENTER_VERTICAL)
         row.addView(ping)
-        parent.addView(row, LinearLayout.LayoutParams(-1, dp(63)).apply { bottomMargin = dp(7) })
+        parent.addView(row, LinearLayout.LayoutParams(-1, dp(56)).apply { bottomMargin = dp(6) })
         rows[site.host] = ping
         serviceStates[site.host] = status
         statusMarks[site.host] = mark
