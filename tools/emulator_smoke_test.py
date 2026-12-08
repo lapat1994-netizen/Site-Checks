@@ -171,6 +171,11 @@ def main():
     assert_text("Google")
     assert_text("Telegram")
     assert_text("Twitch")
+    assert_text("Проверка сервисов")
+    assert_text("Страны и серверы")
+    assert_text("VPN-диагностика")
+    assert_text("Доп. сервисы")
+    assert_text("Популярные сервисы")
     screenshot("01-main.png")
     assert_wallpaper_visible("01-main.png")
 
@@ -187,7 +192,7 @@ def main():
 
     # Countries tab and a real per-country details action.
     tap_text("Страны")
-    assert_text("Проверка стран", timeout=20)
+    assert_text("Страны и серверы", timeout=20)
     assert_text("Германия")
     assert_text("Сингапур")
     screenshot("02-countries.png")
@@ -197,7 +202,7 @@ def main():
     back()
 
     # Back to sites tab and open Settings through the overflow menu.
-    tap_text("Сайты")
+    tap_text("Главная")
     assert_text("YouTube", timeout=20)
     open_settings_from_main()
     for descriptor in ("setting:Тема приложения", "setting:Фон приложения", "setting:Язык", "toggle:auto-refresh", "setting:Интервал проверки", "setting:О приложении"):
@@ -251,7 +256,7 @@ def main():
     time.sleep(2)
 
     # VPN diagnostics tab must open and its manual check action must respond.
-    tap_text("Диагностика")
+    tap_text("VPN-диагностика")
     assert_text("VPN-диагностика", timeout=20)
     assert_text("Маршрут приложения")
     screenshot("05-vpn-diagnostics.png")
