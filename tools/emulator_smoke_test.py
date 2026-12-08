@@ -170,7 +170,7 @@ def main():
     assert_text("YouTube")
     assert_text("Google")
     assert_text("Telegram")
-    assert_text("Twitch")
+    assert_text("Discord")
     assert_text("Проверка сервисов")
     assert_text("Страны и серверы")
     assert_text("VPN-диагностика")
