@@ -28,10 +28,12 @@ object SiteCheckUi {
         }
 
     fun softPanel(context: Context, radius: Int = 18): GradientDrawable =
-        GradientDrawable().apply {
-            setColor(Color.argb(176, 9, 15, 32))
+        GradientDrawable(
+            GradientDrawable.Orientation.TL_BR,
+            intArrayOf(Color.argb(198, 37, 20, 59), Color.argb(218, 8, 12, 30))
+        ).apply {
             cornerRadius = dp(context, radius).toFloat()
-            setStroke(dp(context, 1), Color.argb(100, 147, 122, 198))
+            setStroke(dp(context, 1), Color.argb(150, 151, 105, 211))
         }
 
     fun pill(context: Context, selected: Boolean): GradientDrawable =
