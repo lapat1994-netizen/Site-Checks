@@ -186,7 +186,7 @@ class MainActivity : Activity() {
         val row1 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         row1.addView(tile(R.drawable.ic_heartbeat_ref, "Проверка\nсервисов", "Проверка сервисов") { runChecks() },
             LinearLayout.LayoutParams(0, dp(76), 1f).apply { rightMargin = dp(5) })
-        row1.addView(tile(R.drawable.ic_globe_ref, "Страны\nи серверы", "Страны и серверы") { openCountries() },
+        row1.addView(tile(R.drawable.ic_globe_neon_ref, "Страны\nи серверы", "Страны и серверы") { openCountries() },
             LinearLayout.LayoutParams(0, dp(76), 1f).apply { leftMargin = dp(5) })
         val row2 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         row2.addView(tile(R.drawable.ic_shield_ref, "VPN\nДиагностика", "Диагностика") { openDiagnostics() },
@@ -238,7 +238,7 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
         }
         val mark = ImageView(this).apply {
-            setImageResource(R.drawable.ic_sitecheck_png)
+            setImageResource(R.drawable.ic_brand_shield_ref)
             scaleType = ImageView.ScaleType.FIT_CENTER
             contentDescription = "SiteCheck"
         }
