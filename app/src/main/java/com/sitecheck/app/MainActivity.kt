@@ -25,6 +25,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import java.net.HttpURLConnection
+import java.net.InetAddress
 import java.net.URL
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -56,6 +57,7 @@ class MainActivity : Activity() {
     private val dots = mutableMapOf<String, View>()
     private var running = false
     private var vpnCallbackRegistered = false
+    private var dnsLatencyMs: Long? = null
 
     private lateinit var root: LinearLayout
     private lateinit var content: LinearLayout
@@ -95,15 +97,15 @@ class MainActivity : Activity() {
 
         root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(22), dp(8), dp(22), dp(8))
+            setPadding(dp(16), dp(6), dp(16), dp(6))
         }
         ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            view.setPadding(dp(22), dp(8) + bars.top, dp(22), dp(8) + bars.bottom)
+            view.setPadding(dp(16), dp(6) + bars.top, dp(16), dp(6) + bars.bottom)
             insets
         }
 
-        root.addView(buildHeader(), LinearLayout.LayoutParams(-1, dp(54)))
+        root.addView(buildHeader(), LinearLayout.LayoutParams(-1, dp(58)))
         val scroll = ScrollView(this).apply {
             isFillViewport = false
             clipToPadding = false
@@ -111,7 +113,7 @@ class MainActivity : Activity() {
         }
         content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(0, dp(14), 0, dp(18))
+            setPadding(0, dp(4), 0, dp(12))
         }
         scroll.addView(content)
         swipeRefresh = SwipeRefreshLayout(this).apply {
@@ -125,24 +127,27 @@ class MainActivity : Activity() {
         root.addView(buildBottomNavigation(), LinearLayout.LayoutParams(-1, dp(68)))
 
         content.addView(buildConnectionCard(), LinearLayout.LayoutParams(-1, -2).apply {
-            bottomMargin = dp(20)
+            bottomMargin = dp(12)
         })
         content.addView(buildFeatureGrid(), LinearLayout.LayoutParams(-1, -2).apply {
-            bottomMargin = dp(22)
+            bottomMargin = dp(18)
         })
         val servicesHeader = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(2), 0, dp(2), dp(8))
         }
-        servicesHeader.addView(SiteCheckUi.label(this, "Популярные сервисы", 18f, Color.WHITE, true),
+        servicesHeader.addView(SiteCheckUi.label(this, "Состояние сервисов", 17f, Color.WHITE, true),
             LinearLayout.LayoutParams(0, -2, 1f))
-        servicesHeader.addView(SiteCheckUi.label(this, "↻ Обновить", 12f, SiteCheckUi.purple, true, Gravity.CENTER).apply {
-            setPadding(dp(10), dp(7), dp(10), dp(7))
+        refreshAction = SiteCheckUi.label(this, "↻  Обновить", 11f, Color.WHITE, true, Gravity.CENTER).apply {
+            setPadding(dp(12), dp(7), dp(12), dp(7))
             background = SiteCheckUi.pill(this@MainActivity, true)
+            contentDescription = "Обновить проверки"
             isClickable = true
+            isFocusable = true
             setOnClickListener { runChecks() }
-        })
+        }
+        servicesHeader.addView(refreshAction)
         content.addView(servicesHeader)
         sites.forEach { site -> addServiceRow(site, content) }
 
@@ -153,41 +158,46 @@ class MainActivity : Activity() {
 
     private fun buildFeatureGrid(): View {
         val grid = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        fun tile(icon: String, title: String, action: () -> Unit): View =
+        fun tile(iconRes: Int, title: String, description: String, action: () -> Unit): View =
             LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(13), dp(12), dp(10), dp(12))
+                setPadding(dp(12), dp(10), dp(10), dp(10))
                 background = GradientDrawable(
                     GradientDrawable.Orientation.TL_BR,
-                    intArrayOf(Color.argb(225, 86, 24, 150), Color.argb(220, 27, 13, 58))
+                    intArrayOf(Color.argb(232, 82, 24, 151), Color.argb(218, 24, 11, 52))
                 ).apply {
-                    cornerRadius = dp(19).toFloat()
-                    setStroke(dp(1), Color.argb(210, 190, 91, 255))
+                    cornerRadius = dp(18).toFloat()
+                    setStroke(dp(1), Color.argb(220, 207, 116, 255))
                 }
+                contentDescription = description
                 isClickable = true
                 isFocusable = true
                 setOnClickListener { action() }
-                addView(SiteCheckUi.label(this@MainActivity, icon, 27f, Color.rgb(239, 196, 255), true, Gravity.CENTER),
-                    LinearLayout.LayoutParams(dp(42), dp(42)))
+                val icon = ImageView(this@MainActivity).apply {
+                    setImageResource(iconRes)
+                    scaleType = ImageView.ScaleType.FIT_CENTER
+                    contentDescription = null
+                }
+                addView(icon, LinearLayout.LayoutParams(dp(34), dp(34)))
                 addView(SiteCheckUi.label(this@MainActivity, title, 13f, Color.WHITE, true),
-                    LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = dp(8) })
+                    LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = dp(10) })
             }
         val row1 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        row1.addView(tile("∿", "Проверка сервисов") { runChecks() },
-            LinearLayout.LayoutParams(0, dp(68), 1f).apply { rightMargin = dp(6) })
-        row1.addView(tile("◎", "Страны и серверы") { openCountries() },
-            LinearLayout.LayoutParams(0, dp(68), 1f).apply { leftMargin = dp(6) })
+        row1.addView(tile(R.drawable.ic_wifi_ref, "Проверка\nсервисов", "Проверка сервисов") { runChecks() },
+            LinearLayout.LayoutParams(0, dp(76), 1f).apply { rightMargin = dp(5) })
+        row1.addView(tile(R.drawable.ic_globe_ref, "Страны\nи серверы", "Страны и серверы") { openCountries() },
+            LinearLayout.LayoutParams(0, dp(76), 1f).apply { leftMargin = dp(5) })
         val row2 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        row2.addView(tile("⬡", "VPN\nДиагностика") { openDiagnostics() },
-            LinearLayout.LayoutParams(0, dp(68), 1f).apply { rightMargin = dp(6) })
-        row2.addView(tile("▦", "Доп. сервисы") {
+        row2.addView(tile(R.drawable.ic_shield_ref, "VPN\nДиагностика", "Диагностика") { openDiagnostics() },
+            LinearLayout.LayoutParams(0, dp(76), 1f).apply { rightMargin = dp(5) })
+        row2.addView(tile(R.drawable.ic_more_ref, "Доп. сервисы", "Доп. сервисы") {
             AlertDialog.Builder(this).setTitle("Дополнительные сервисы")
                 .setMessage("Полный список доступен ниже на главном экране. Прокрутите список сервисов.")
                 .setPositiveButton("Понятно", null).show()
-        }, LinearLayout.LayoutParams(0, dp(68), 1f).apply { leftMargin = dp(6) })
+        }, LinearLayout.LayoutParams(0, dp(76), 1f).apply { leftMargin = dp(5) })
         grid.addView(row1)
-        grid.addView(row2, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
+        grid.addView(row2, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(9) })
         return grid
     }
 
@@ -228,23 +238,20 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
         }
         val mark = ImageView(this).apply {
-            setImageResource(R.drawable.ic_header_globe_ref)
+            setImageResource(R.drawable.ic_sitecheck_png)
             scaleType = ImageView.ScaleType.FIT_CENTER
             contentDescription = "SiteCheck"
         }
-        header.addView(mark, LinearLayout.LayoutParams(dp(48), dp(48)).apply { rightMargin = dp(8) })
+        header.addView(mark, LinearLayout.LayoutParams(dp(44), dp(48)).apply { rightMargin = dp(8) })
         val brand = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_VERTICAL
-            addView(SiteCheckUi.label(this@MainActivity, "SiteCheck 2.0.0", 21f, Color.WHITE, true))
+            addView(SiteCheckUi.label(this@MainActivity, "SiteCheck 2.0.0", 19f, Color.WHITE, true))
             addView(SiteCheckUi.label(this@MainActivity, "Диагностика сети и сервисов", 10f, muted).apply {
                 setPadding(0, dp(1), 0, 0)
             })
         }
         header.addView(brand, LinearLayout.LayoutParams(0, -2, 1f))
-        header.addView(headerAction(R.drawable.ic_info_ref, "О приложении") { showAboutDialog() })
-        refreshAction = headerAction(R.drawable.ic_refresh_ref, "Обновить проверки") { runChecks() }
-        header.addView(refreshAction)
         val menu = headerAction(R.drawable.ic_more_ref, "Дополнительное меню") { }
         menu.setOnClickListener { showOverflow(menu) }
         header.addView(menu)
@@ -277,24 +284,29 @@ class MainActivity : Activity() {
     }
 
     private fun buildConnectionCard(): View {
-        // The reference hero floats directly over the scenic wallpaper: no outer card.
         val card = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(0, dp(24), 0, dp(8))
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(8), dp(8), dp(4), dp(8))
         }
         val wifi = ImageView(this).apply {
             setImageResource(R.drawable.ic_wifi_status_ref)
             scaleType = ImageView.ScaleType.FIT_CENTER
-            contentDescription = "Состояние Wi-Fi"
+            contentDescription = "Состояние подключения"
         }
-        card.addView(wifi, LinearLayout.LayoutParams(dp(104), dp(104)))
-        connectionTitle = SiteCheckUi.label(this, "Интернет работает", 21f, green, true, Gravity.CENTER)
-        card.addView(connectionTitle, LinearLayout.LayoutParams(-1, -2).apply { topMargin = -dp(6) })
-        connectionSubtitle = SiteCheckUi.label(this, "Подключение определяется", 13f, muted, false, Gravity.CENTER)
-        card.addView(connectionSubtitle, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
-        vpnStatus = SiteCheckUi.label(this, "◈ VPN: проверяется", 13f, green, true, Gravity.CENTER)
-        card.addView(vpnStatus, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
+        card.addView(wifi, LinearLayout.LayoutParams(dp(112), dp(112)).apply { rightMargin = dp(12) })
+        val details = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        details.addView(SiteCheckUi.label(this, "Подключение", 14f, Color.WHITE, false))
+        connectionTitle = SiteCheckUi.label(this, "Отличное", 24f, green, true)
+        details.addView(connectionTitle, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(1) })
+        connectionSubtitle = SiteCheckUi.label(this, "Пинг: — мс  |  DNS: — мс", 11f, Color.rgb(235, 230, 250))
+        details.addView(connectionSubtitle, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(5) })
+        vpnStatus = SiteCheckUi.label(this, "VPN не активен", 10f, muted, false)
+        details.addView(vpnStatus, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(5) })
+        card.addView(details, LinearLayout.LayoutParams(0, -2, 1f))
         return card
     }
 
@@ -302,8 +314,9 @@ class MainActivity : Activity() {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(8), dp(6), dp(8), dp(6))
-            background = SiteCheckUi.softPanel(this@MainActivity, 17)
+            setPadding(dp(9), dp(5), dp(10), dp(5))
+            background = SiteCheckUi.softPanel(this@MainActivity, 15)
+            contentDescription = "service:${site.name}"
         }
         val iconResource = siteIconResource(site)
         if (iconResource != 0) {
@@ -312,38 +325,20 @@ class MainActivity : Activity() {
                 scaleType = ImageView.ScaleType.FIT_CENTER
                 contentDescription = site.name
             }
-            row.addView(icon, LinearLayout.LayoutParams(dp(40), dp(40)).apply { rightMargin = dp(9) })
-        } else {
-            val icon = SiteCheckUi.label(this, "T", 20f, Color.WHITE, true, Gravity.CENTER).apply {
-                background = GradientDrawable().apply {
-                    setColor(Color.rgb(100, 54, 199))
-                    cornerRadius = dp(12).toFloat()
-                }
-            }
-            row.addView(icon, LinearLayout.LayoutParams(dp(38), dp(38)).apply { rightMargin = dp(9) })
+            row.addView(icon, LinearLayout.LayoutParams(dp(31), dp(31)).apply { rightMargin = dp(9) })
         }
-        val labels = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        labels.addView(SiteCheckUi.label(this, site.name, 14f, Color.WHITE, true))
-        val status = SiteCheckUi.label(this, "Проверка…", 11f, muted)
-        labels.addView(status, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(2) })
-        row.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
-        val mark = SiteCheckUi.label(this, "✓", 14f, Color.WHITE, true, Gravity.CENTER).apply {
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(Color.argb(180, 17, 119, 72))
-                setStroke(dp(1), Color.argb(180, 57, 242, 165))
-            }
-        }
-        row.addView(mark, LinearLayout.LayoutParams(dp(25), dp(25)).apply { rightMargin = dp(7) })
-        val ping = SiteCheckUi.label(this, "— мс", 14f, green, true, Gravity.END or Gravity.CENTER_VERTICAL)
-        row.addView(ping)
-        parent.addView(row, LinearLayout.LayoutParams(-1, dp(56)).apply { bottomMargin = dp(6) })
+        val name = SiteCheckUi.label(this, site.name, 14f, Color.WHITE, true)
+        row.addView(name, LinearLayout.LayoutParams(0, -2, 1f))
+        val status = SiteCheckUi.label(this, "●", 12f, green, true, Gravity.CENTER)
+        row.addView(status, LinearLayout.LayoutParams(dp(18), -2))
+        val ping = SiteCheckUi.label(this, "— мс", 13f, green, true, Gravity.END or Gravity.CENTER_VERTICAL)
+        row.addView(ping, LinearLayout.LayoutParams(dp(62), -2))
+        row.addView(SiteCheckUi.label(this, "›", 22f, Color.rgb(216, 194, 255), false, Gravity.CENTER),
+            LinearLayout.LayoutParams(dp(20), -2))
+        parent.addView(row, LinearLayout.LayoutParams(-1, dp(46)).apply { bottomMargin = dp(5) })
         rows[site.host] = ping
         serviceStates[site.host] = status
-        statusMarks[site.host] = mark
+        statusMarks[site.host] = status
     }
 
     private fun siteIconResource(site: Site): Int = when (site.host) {
@@ -364,20 +359,17 @@ class MainActivity : Activity() {
         val network = cm.activeNetwork
         val caps = network?.let { cm.getNetworkCapabilities(it) }
         val hasInternet = caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
-        val validated = hasInternet && (caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true || rows.values.any { Regex("^\\\\d+ мс$").matches(it.text.toString()) })
-        connectionTitle.text = AppText.t(this, if (validated) "Интернет работает" else "Нет подтверждённого доступа")
+        val hasSuccessfulCheck = rows.values.any { Regex("^\\\\d+ мс$").matches(it.text.toString()) }
+        val validated = hasInternet && (caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true || hasSuccessfulCheck)
+        connectionTitle.text = AppText.t(this, if (validated) "Отличное" else "Нет соединения")
         connectionTitle.setTextColor(if (validated) green else yellow)
-        val transport = when {
-            caps?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true -> "Wi-Fi"
-            caps?.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) == true -> "Мобильная сеть"
-            caps?.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) == true -> "Ethernet"
-            caps?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true -> "VPN"
-            else -> "Сеть не определена"
-        }
-        connectionSubtitle.text = AppText.t(this, "Подключение: $transport")
+        val pings = rows.values.mapNotNull { Regex("^(\\\\d+) мс$").find(it.text.toString())?.groupValues?.get(1)?.toLongOrNull() }
+        val average = if (pings.isNotEmpty()) pings.average().toLong().toString() else "—"
+        val dns = dnsLatencyMs?.toString() ?: "—"
+        connectionSubtitle.text = "Пинг: $average мс  |  DNS: $dns мс"
         val vpn = cm.allNetworks.any { cm.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true } ||
             caps?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true
-        vpnStatus.text = "◈ " + AppText.t(this, if (vpn) "VPN: Активен" else "VPN: Не активен")
+        vpnStatus.text = AppText.t(this, if (vpn) "VPN активен" else "VPN не активен")
         vpnStatus.setTextColor(if (vpn) green else muted)
     }
 
@@ -449,6 +441,12 @@ class MainActivity : Activity() {
             rows[host]?.apply { text = "— мс"; setTextColor(yellow) }
             serviceStates[host]?.apply { text = "Проверка…"; setTextColor(yellow) }
             statusMarks[host]?.apply { text = "…"; background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.argb(180, 130, 100, 40)) } }
+        }
+        dnsLatencyMs = null
+        executor.submit {
+            val started = System.nanoTime()
+            val dns = try { InetAddress.getAllByName("www.google.com"); ((System.nanoTime() - started) / 1_000_000).coerceAtLeast(1) } catch (_: Exception) { null }
+            main.post { dnsLatencyMs = dns; updateNetworkSummary() }
         }
         val pending = AtomicInteger(sites.size)
         sites.forEach { site ->
