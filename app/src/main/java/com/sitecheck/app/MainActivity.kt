@@ -440,7 +440,7 @@ class MainActivity : Activity() {
         rows.keys.forEach { host ->
             rows[host]?.apply { text = "— мс"; setTextColor(yellow) }
             serviceStates[host]?.apply { text = "Проверка…"; setTextColor(yellow) }
-            statusMarks[host]?.apply { text = "…"; background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.argb(180, 130, 100, 40)) } }
+            statusMarks[host]?.apply { text = "●"; setTextColor(yellow); background = null }
         }
         dnsLatencyMs = null
         executor.submit {
@@ -519,16 +519,9 @@ class MainActivity : Activity() {
             setTextColor(color)
         }
         serviceStates[host]?.apply {
-            text = AppText.t(this@MainActivity, if (reachable) "Доступен" else "Недоступен")
+            text = "●"
             setTextColor(color)
-        }
-        statusMarks[host]?.apply {
-            text = if (reachable) "✓" else "×"
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(Color.argb(185, if (reachable) 13 else 153, if (reachable) 125 else 37, if (reachable) 77 else 55))
-                setStroke(dp(1), color)
-            }
+            background = null
         }
     }
 
