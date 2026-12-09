@@ -38,14 +38,14 @@ class SettingsActivity : Activity() {
     private fun render() {
         root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(22), dp(8), dp(22), dp(10))
+            setPadding(dp(16), dp(8), dp(16), dp(8))
         }
         androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
         window.statusBarColor = Color.rgb(5, 8, 24)
         window.navigationBarColor = Color.rgb(5, 8, 24)
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
             val bars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
-            view.setPadding(dp(22), dp(8) + bars.top, dp(22), dp(10) + bars.bottom)
+            view.setPadding(dp(16), dp(8) + bars.top, dp(16), dp(8) + bars.bottom)
             insets
         }
 
@@ -53,63 +53,44 @@ class SettingsActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        header.addView(SiteCheckUi.label(this, "‹", 38f, ink, false, Gravity.CENTER).apply {
-            isClickable = true
-            setOnClickListener { finish() }
-        }, LinearLayout.LayoutParams(dp(42), dp(50)))
-        header.addView(View(this), LinearLayout.LayoutParams(dp(54), dp(1)))
-        header.addView(SiteCheckUi.label(this, "Настройки", 25f, ink, true),
-            LinearLayout.LayoutParams(0, -2, 1f))
-        root.addView(header, LinearLayout.LayoutParams(-1, dp(54)))
+        header.addView(SiteCheckUi.label(this, "⚙", 31f, SiteCheckUi.purple, true, Gravity.CENTER),
+            LinearLayout.LayoutParams(dp(46), dp(48)).apply { rightMargin = dp(8) })
+        val heading = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_VERTICAL
+            addView(SiteCheckUi.label(this@SettingsActivity, "Настройки", 22f, ink, true))
+            addView(SiteCheckUi.label(this@SettingsActivity, "Внешний вид, язык и обновления", 11f, muted).apply {
+                setPadding(0, dp(1), 0, 0)
+            })
+        }
+        header.addView(heading, LinearLayout.LayoutParams(0, -2, 1f))
+        root.addView(header, LinearLayout.LayoutParams(-1, dp(58)))
 
         val scroll = ScrollView(this).apply { clipToPadding = false }
         val body = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(22), dp(6), dp(22), dp(20))
+            setPadding(0, dp(4), 0, dp(14))
         }
         scroll.addView(body)
-        body.addView(SiteCheckUi.label(this, "Оформление", 17f, ink, true).apply {
-            setPadding(dp(3), dp(5), 0, dp(9))
-        })
-        addSettingRow(body, R.drawable.ic_settings_palette_ref, "Тема приложения", "Выберите цветовую схему", "") {
-            chooseTheme()
-        }
-        addSettingRow(body, R.drawable.ic_settings_wallpaper_ref, "Фон приложения", "Выберите фон из коллекции", "") {
-            scroll.post { scroll.smoothScrollTo(0, wallpaperSectionTop(body)) }
-        }
 
         body.addView(buildWallpaperPicker(), LinearLayout.LayoutParams(-1, -2).apply {
-            topMargin = dp(2)
-            bottomMargin = dp(24)
+            bottomMargin = dp(9)
         })
-
-        addSettingRow(body, R.drawable.ic_settings_language_ref, "Язык", AppText.t(this, AppSettings.language(this)), "") {
+        addSettingRow(body, R.drawable.ic_settings_palette_ref, "Тема приложения", "", AppSettings.theme(this)) {
+            chooseTheme()
+        }
+        addSettingRow(body, R.drawable.ic_settings_language_ref, "Язык", "", AppText.t(this, AppSettings.language(this))) {
             chooseLanguage()
         }
-        val monitoringGroup = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            background = SiteCheckUi.softPanel(this@SettingsActivity, 18)
-            setPadding(dp(7), dp(3), dp(7), dp(3))
+        addSettingRow(body, R.drawable.ic_settings_timer_ref, "Интервал проверки", "", "${AppSettings.intervalSeconds(this)} секунд") {
+            chooseInterval()
         }
-        monitoringGroup.addView(buildAutoRefreshRow(grouped = true), LinearLayout.LayoutParams(-1, dp(65)))
-        monitoringGroup.addView(SiteCheckUi.divider(this), LinearLayout.LayoutParams(-1, dp(1)).apply {
-            leftMargin = dp(52)
-            rightMargin = dp(5)
-        })
-        addSettingRow(
-            monitoringGroup,
-            R.drawable.ic_settings_timer_ref,
-            "Интервал проверки",
-            "${AppSettings.intervalSeconds(this)} ${AppText.t(this, "секунд")}",
-            "",
-            grouped = true
-        ) { chooseInterval() }
-        body.addView(monitoringGroup, LinearLayout.LayoutParams(-1, -2).apply {
-            topMargin = dp(10)
+        body.addView(buildAutoRefreshRow(grouped = false), LinearLayout.LayoutParams(-1, dp(70)).apply {
+            topMargin = dp(2)
             bottomMargin = dp(8)
         })
         val version = try { packageManager.getPackageInfo(packageName, 0).versionName ?: "2.0.0" } catch (_: Exception) { "2.0.0" }
-        addSettingRow(body, R.drawable.ic_settings_info_ref, "О приложении", "Версия $version", "") {
+        addSettingRow(body, R.drawable.ic_settings_info_ref, "О приложении", "SiteCheck $version", "") {
             showAbout()
         }
 
@@ -164,9 +145,11 @@ class SettingsActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
         }
         labels.addView(SiteCheckUi.label(this, title, 14f, ink, true))
-        labels.addView(SiteCheckUi.label(this, subtitle, 11f, muted).apply {
-            setPadding(0, dp(3), 0, 0)
-        })
+        if (subtitle.isNotBlank() && subtitle != value) {
+            labels.addView(SiteCheckUi.label(this, subtitle, 11f, muted).apply {
+                setPadding(0, dp(3), 0, 0)
+            })
+        }
         row.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
         if (value.isNotBlank()) {
             row.addView(SiteCheckUi.label(this, value, 11f, accent, true, Gravity.END or Gravity.CENTER_VERTICAL),
@@ -212,16 +195,32 @@ class SettingsActivity : Activity() {
     }
 
     private fun buildWallpaperPicker(): View {
-        val container = HorizontalScrollView(this).apply {
-            isHorizontalScrollBarEnabled = false
-            tag = "wallpaper_picker"
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = SiteCheckUi.softPanel(this@SettingsActivity, 18)
+            setPadding(dp(11), dp(9), dp(11), dp(10))
+            contentDescription = "setting:Фон приложения"
         }
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(2), 0, dp(2), dp(7))
+        }
+        val icon = ImageView(this).apply {
+            setImageResource(R.drawable.ic_settings_wallpaper_ref)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+        }
+        header.addView(icon, LinearLayout.LayoutParams(dp(30), dp(30)).apply { rightMargin = dp(8) })
+        header.addView(SiteCheckUi.label(this, "Фон приложения", 14f, ink, true),
+            LinearLayout.LayoutParams(0, -2, 1f))
+        header.addView(SiteCheckUi.label(this, "›", 24f, ink, false, Gravity.CENTER))
+        container.addView(header)
+
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            setPadding(dp(14), dp(1), dp(2), dp(3))
+            gravity = Gravity.CENTER
         }
-        val keys = AppSettings.wallpapers
-        keys.forEach { key ->
+        AppSettings.wallpapers.forEach { key ->
             val selected = AppSettings.wallpaper(this) == key
             val frame = FrameLayout(this)
             val image = ImageView(this).apply {
@@ -229,45 +228,43 @@ class SettingsActivity : Activity() {
                 contentDescription = "wallpaper:$key"
                 scaleType = ImageView.ScaleType.CENTER_CROP
                 background = GradientDrawable().apply {
-                    cornerRadius = dp(16).toFloat()
-                    setStroke(dp(if (selected) 2 else 1), if (selected) SiteCheckUi.purple else Color.argb(150, 135, 125, 165))
+                    cornerRadius = dp(12).toFloat()
                     setColor(Color.rgb(12, 14, 30))
                 }
                 clipToOutline = true
                 isClickable = true
+                isFocusable = true
                 setOnClickListener {
                     AppSettings.setWallpaper(this@SettingsActivity, key)
                     setResult(RESULT_OK)
                     render()
                 }
             }
-            frame.addView(image, FrameLayout.LayoutParams(dp(79), dp(140)))
+            frame.addView(image, FrameLayout.LayoutParams(dp(67), dp(112)))
             val border = View(this).apply {
                 background = GradientDrawable().apply {
-                    cornerRadius = dp(16).toFloat()
+                    cornerRadius = dp(12).toFloat()
                     setColor(Color.TRANSPARENT)
-                    setStroke(
-                        dp(if (selected) 2 else 1),
-                        if (selected) SiteCheckUi.purple else Color.argb(130, 135, 125, 165)
-                    )
+                    setStroke(dp(if (selected) 2 else 1),
+                        if (selected) SiteCheckUi.purple else Color.argb(150, 135, 125, 165))
                 }
                 isClickable = false
                 isFocusable = false
             }
-            frame.addView(border, FrameLayout.LayoutParams(dp(79), dp(140)))
+            frame.addView(border, FrameLayout.LayoutParams(dp(67), dp(112)))
             if (selected) {
-                val check = SiteCheckUi.label(this, "✓", 14f, Color.WHITE, true, Gravity.CENTER).apply {
+                val check = SiteCheckUi.label(this, "✓", 12f, Color.WHITE, true, Gravity.CENTER).apply {
                     background = GradientDrawable().apply {
                         shape = GradientDrawable.OVAL
                         setColor(SiteCheckUi.purple)
                     }
                 }
-                frame.addView(check, FrameLayout.LayoutParams(dp(24), dp(24), Gravity.TOP or Gravity.END).apply {
-                    topMargin = dp(5); rightMargin = dp(5)
+                frame.addView(check, FrameLayout.LayoutParams(dp(22), dp(22), Gravity.TOP or Gravity.END).apply {
+                    topMargin = dp(4); rightMargin = dp(4)
                 })
             }
-            row.addView(frame, LinearLayout.LayoutParams(dp(79), dp(140)).apply {
-                rightMargin = dp(12)
+            row.addView(frame, LinearLayout.LayoutParams(dp(67), dp(112)).apply {
+                if (key != AppSettings.wallpapers.last()) rightMargin = dp(8)
             })
         }
         container.addView(row)
@@ -289,7 +286,7 @@ class SettingsActivity : Activity() {
         row.addView(refreshIcon, LinearLayout.LayoutParams(dp(42), dp(42)).apply { rightMargin = dp(9) })
         val labels = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_VERTICAL }
         labels.addView(SiteCheckUi.label(this, "Автообновление", 14f, ink, true))
-        labels.addView(SiteCheckUi.label(this, "Автоматическая проверка сайтов", 11f, muted).apply {
+        labels.addView(SiteCheckUi.label(this, "Проверять обновления при запуске", 11f, muted).apply {
             setPadding(0, dp(3), 0, 0)
         })
         row.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
