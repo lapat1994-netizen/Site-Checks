@@ -132,8 +132,9 @@ class SettingsActivity : Activity() {
             isClickable = true
             isFocusable = true
             contentDescription = when (title) {
-                "Тема приложения" -> "setting:$title;value:${AppSettings.theme(this@SettingsActivity)}"
-                "Интервал проверки" -> "setting:$title;value:${AppSettings.intervalSeconds(this@SettingsActivity)}"
+                "Тема оформления" -> "setting:Тема приложения;value:${AppSettings.theme(this@SettingsActivity)}"
+                "Язык приложения" -> "setting:Язык"
+                "Интервал проверки" -> "setting:Интервал проверки;value:${AppSettings.intervalSeconds(this@SettingsActivity)}"
                 else -> "setting:$title"
             }
             setOnClickListener { action() }
