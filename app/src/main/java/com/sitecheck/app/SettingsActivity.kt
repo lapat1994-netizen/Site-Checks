@@ -53,8 +53,12 @@ class SettingsActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        header.addView(SiteCheckUi.label(this, "⚙", 31f, SiteCheckUi.purple, true, Gravity.CENTER),
-            LinearLayout.LayoutParams(dp(46), dp(48)).apply { rightMargin = dp(8) })
+        val gearIcon = ImageView(this).apply {
+            setImageResource(R.drawable.ic_gear_neon_ref)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            contentDescription = "Настройки"
+        }
+        header.addView(gearIcon, LinearLayout.LayoutParams(dp(42), dp(42)).apply { rightMargin = dp(10) })
         val heading = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_VERTICAL
@@ -76,10 +80,10 @@ class SettingsActivity : Activity() {
         body.addView(buildWallpaperPicker(), LinearLayout.LayoutParams(-1, -2).apply {
             bottomMargin = dp(9)
         })
-        addSettingRow(body, R.drawable.ic_settings_palette_ref, "Тема приложения", "", AppSettings.theme(this)) {
+        addSettingRow(body, R.drawable.ic_settings_palette_ref, "Тема оформления", "", AppSettings.theme(this)) {
             chooseTheme()
         }
-        addSettingRow(body, R.drawable.ic_settings_language_ref, "Язык", "", AppText.t(this, AppSettings.language(this))) {
+        addSettingRow(body, R.drawable.ic_settings_language_ref, "Язык приложения", "", AppText.t(this, AppSettings.language(this))) {
             chooseLanguage()
         }
         addSettingRow(body, R.drawable.ic_settings_timer_ref, "Интервал проверки", "", "${AppSettings.intervalSeconds(this)} секунд") {
