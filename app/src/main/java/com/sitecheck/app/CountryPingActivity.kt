@@ -38,17 +38,21 @@ private data class RegionServer(
 
 class CountryPingActivity : Activity() {
     private val servers = listOf(
-        RegionServer("🇩🇪", "Германия", "Франкфурт", "ec2.eu-central-1.amazonaws.com"),
-        RegionServer("🇳🇱", "Нидерланды", "Амстердам", "www.amsterdam.nl"),
+        RegionServer("🇷🇺", "Россия", "Москва", "ya.ru"),
+        RegionServer("🇩🇪", "Германия", "Франкфурт", "www.google.de"),
         RegionServer("🇺🇸", "США", "Нью-Йорк", "www.nyc.gov"),
-        RegionServer("🇬🇧", "Великобритания", "Лондон", "ec2.eu-west-2.amazonaws.com"),
-        RegionServer("🇹🇷", "Турция", "Стамбул", "www.turkiye.gov.tr"),
-        RegionServer("🇸🇬", "Сингапур", "Сингапур", "ec2.ap-southeast-1.amazonaws.com")
+        RegionServer("🇸🇬", "Сингапур", "Сингапур", "www.gov.sg"),
+        RegionServer("🇳🇱", "Нидерланды", "Амстердам", "www.amsterdam.nl"),
+        RegionServer("🇬🇧", "Великобритания", "Лондон", "www.gov.uk")
     )
     private val executor = Executors.newFixedThreadPool(6)
     private val main = Handler(Looper.getMainLooper())
     private val values = mutableMapOf<String, TextView>()
-    private val dots = mutableMapOf<String, SignalBars>()
+    private val dots = mutableMapOf<String, TextView>()
+    private val qualityLabels = mutableMapOf<String, TextView>()
+    private var showServers = false
+    private lateinit var countryTab: TextView
+    private lateinit var serverTab: TextView
     private val cards = mutableMapOf<String, View>()
     private lateinit var serverList: LinearLayout
     private lateinit var swipeRefresh: SwipeRefreshLayout
@@ -76,21 +80,22 @@ class CountryPingActivity : Activity() {
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(22), dp(8), dp(22), dp(8))
+            setPadding(dp(16), dp(8), dp(16), dp(8))
         }
         ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            view.setPadding(dp(22), dp(8) + bars.top, dp(22), dp(8) + bars.bottom)
+            view.setPadding(dp(16), dp(8) + bars.top, dp(16), dp(8) + bars.bottom)
             insets
         }
-        root.addView(buildHeader(), LinearLayout.LayoutParams(-1, dp(58)))
-        // The reference uses a dedicated page title, not a second tab strip.
         val intro = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         intro.addView(SiteCheckUi.label(this, "Страны и серверы", 22f, Color.WHITE, true))
         intro.addView(SiteCheckUi.label(this, "Пинг, доступность и выбор серверов", 12f, muted).apply {
-            setPadding(0, dp(3), 0, dp(14))
+            setPadding(0, dp(2), 0, dp(12))
         })
         root.addView(intro)
+        root.addView(buildCountryTabs(), LinearLayout.LayoutParams(-1, dp(44)).apply {
+            bottomMargin = dp(10)
+        })
 
         val scroll = ScrollView(this).apply {
             isFillViewport = false
@@ -98,16 +103,10 @@ class CountryPingActivity : Activity() {
         }
         serverList = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(0, dp(3), 0, dp(8))
+            setPadding(0, dp(2), 0, dp(8))
         }
         scroll.addView(serverList)
-        servers.forEach { server ->
-            val card = buildServerCard(server)
-            cards[server.host] = card
-            serverList.addView(card, LinearLayout.LayoutParams(-1, dp(64)).apply {
-                bottomMargin = dp(7)
-            })
-        }
+        renderServerList()
 
         swipeRefresh = SwipeRefreshLayout(this).apply {
             setColorSchemeColors(SiteCheckUi.purple, green)
@@ -119,6 +118,52 @@ class CountryPingActivity : Activity() {
         root.addView(swipeRefresh, LinearLayout.LayoutParams(-1, 0, 1f))
         root.addView(buildBottomNavigation(), LinearLayout.LayoutParams(-1, dp(68)))
         setContentView(AppSettings.withWallpaper(this, root))
+    }
+
+    private fun buildCountryTabs(): View {
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding(dp(3), dp(3), dp(3), dp(3))
+            background = SiteCheckUi.softPanel(this@CountryPingActivity, 22)
+        }
+        countryTab = SiteCheckUi.label(this, "Страны", 13f, Color.WHITE, true, Gravity.CENTER).apply {
+            contentDescription = "Страны"
+            isClickable = true
+            setOnClickListener { selectTab(false) }
+        }
+        serverTab = SiteCheckUi.label(this, "Серверы", 13f, muted, false, Gravity.CENTER).apply {
+            contentDescription = "Серверы"
+            isClickable = true
+            setOnClickListener { selectTab(true) }
+        }
+        container.addView(countryTab, LinearLayout.LayoutParams(0, -1, 1f))
+        container.addView(serverTab, LinearLayout.LayoutParams(0, -1, 1f))
+        selectTab(false)
+        return container
+    }
+
+    private fun selectTab(serversSelected: Boolean) {
+        showServers = serversSelected
+        countryTab.background = if (!serversSelected) SiteCheckUi.pill(this, true) else null
+        serverTab.background = if (serversSelected) SiteCheckUi.pill(this, true) else null
+        countryTab.setTextColor(if (!serversSelected) Color.WHITE else muted)
+        serverTab.setTextColor(if (serversSelected) Color.WHITE else muted)
+        countryTab.typeface = Typeface.create("sans-serif", if (!serversSelected) Typeface.BOLD else Typeface.NORMAL)
+        serverTab.typeface = Typeface.create("sans-serif", if (serversSelected) Typeface.BOLD else Typeface.NORMAL)
+        if (::serverList.isInitialized) renderServerList()
+    }
+
+    private fun renderServerList() {
+        serverList.removeAllViews()
+        cards.clear()
+        servers.forEach { server ->
+            val card = buildServerCard(server)
+            cards[server.host] = card
+            serverList.addView(card, LinearLayout.LayoutParams(-1, dp(70)).apply {
+                bottomMargin = dp(8)
+            })
+        }
     }
 
     private fun buildBottomNavigation(): View {
@@ -202,29 +247,35 @@ class CountryPingActivity : Activity() {
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(11), dp(7), dp(11), dp(7))
-            background = SiteCheckUi.softPanel(this@CountryPingActivity, 18)
+            setPadding(dp(12), dp(7), dp(10), dp(7))
+            background = SiteCheckUi.softPanel(this@CountryPingActivity, 17)
             isClickable = true
             isFocusable = true
+            contentDescription = "country:${server.country}"
             setOnClickListener { showServerDetails(server) }
         }
-        card.addView(SiteCheckUi.label(this, server.flag, 26f, Color.WHITE, false, Gravity.CENTER),
-            LinearLayout.LayoutParams(dp(42), dp(42)).apply { rightMargin = dp(9) })
+        card.addView(SiteCheckUi.label(this, server.flag, 29f, Color.WHITE, false, Gravity.CENTER),
+            LinearLayout.LayoutParams(dp(48), dp(48)).apply { rightMargin = dp(9) })
         val names = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_VERTICAL
         }
         names.addView(SiteCheckUi.label(this, server.country, 15f, Color.WHITE, true))
-        names.addView(SiteCheckUi.label(this, server.region, 11f, muted).apply {
+        names.addView(SiteCheckUi.label(this, if (showServers) server.host else server.region, 11f, muted).apply {
             setPadding(0, dp(2), 0, 0)
         })
         card.addView(names, LinearLayout.LayoutParams(0, -2, 1f))
-        val signal = SignalBars(this)
-        card.addView(signal, LinearLayout.LayoutParams(dp(42), dp(24)).apply { rightMargin = dp(5) })
-        val value = SiteCheckUi.label(this, "— мс", 14f, muted, true, Gravity.END or Gravity.CENTER_VERTICAL)
-        card.addView(value, LinearLayout.LayoutParams(dp(64), -2))
+        val status = SiteCheckUi.label(this, "●", 12f, green, true, Gravity.CENTER)
+        card.addView(status, LinearLayout.LayoutParams(dp(18), -2).apply { rightMargin = dp(3) })
+        dots[server.host] = status
+        val value = SiteCheckUi.label(this, "— мс", 13f, muted, true, Gravity.END or Gravity.CENTER_VERTICAL)
+        card.addView(value, LinearLayout.LayoutParams(dp(58), -2))
         values[server.host] = value
-        dots[server.host] = signal
+        val quality = SiteCheckUi.label(this, "Ожидание", 10f, muted, false, Gravity.END or Gravity.CENTER_VERTICAL)
+        card.addView(quality, LinearLayout.LayoutParams(dp(88), -2))
+        qualityLabels[server.host] = quality
+        card.addView(SiteCheckUi.label(this, "›", 22f, Color.rgb(224, 203, 255), false, Gravity.CENTER),
+            LinearLayout.LayoutParams(dp(18), -2))
         return card
     }
 
@@ -293,40 +344,29 @@ class CountryPingActivity : Activity() {
             text = result?.let { "$it мс" } ?: AppText.t(this@CountryPingActivity, "Нет связи")
             setTextColor(color)
         }
+        qualityLabels[host]?.apply {
+            text = when {
+                result == null -> "Нет связи"
+                result <= 80 -> "Отлично"
+                result <= 150 -> "Хорошо"
+                result <= 250 -> "Стабильно"
+                else -> "Медленно"
+            }
+            setTextColor(when {
+                result == null -> red
+                result <= 150 -> green
+                result <= 250 -> yellow
+                else -> red
+            })
+        }
         setSignal(host, color, result != null)
     }
 
     private fun setSignal(host: String, color: Int, available: Boolean) {
-        dots[host]?.setState(color, available)
-    }
-
-    private inner class SignalBars(context: Context) : View(context) {
-        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        private var barColor = green
-        private var available = false
-
-        fun setState(color: Int, isAvailable: Boolean) {
-            barColor = color
-            available = isAvailable
-            invalidate()
-        }
-
-        override fun onDraw(canvas: Canvas) {
-            super.onDraw(canvas)
-            paint.color = barColor
-            val barWidth = dp(4).toFloat()
-            val gap = dp(4).toFloat()
-            val heights = intArrayOf(7, 11, 16, 21)
-            val total = barWidth * 4 + gap * 3
-            val start = (width - total) / 2f
-            val bottom = height - dp(2).toFloat()
-            for (i in heights.indices) {
-                val h = dp(heights[i]).toFloat()
-                val left = start + i * (barWidth + gap)
-                val top = bottom - h
-                paint.alpha = if (available || i < 3) 255 else 90
-                canvas.drawRoundRect(left, top, left + barWidth, bottom, dp(1).toFloat(), dp(1).toFloat(), paint)
-            }
+        dots[host]?.apply {
+            text = "●"
+            setTextColor(color)
+            alpha = if (available) 1f else 0.75f
         }
     }
 
