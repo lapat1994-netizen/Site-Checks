@@ -184,14 +184,14 @@ class MainActivity : Activity() {
                     LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = dp(10) })
             }
         val row1 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        row1.addView(tile(R.drawable.ic_wifi_ref, "Проверка\nсервисов", "Проверка сервисов") { runChecks() },
+        row1.addView(tile(R.drawable.ic_heartbeat_ref, "Проверка\nсервисов", "Проверка сервисов") { runChecks() },
             LinearLayout.LayoutParams(0, dp(76), 1f).apply { rightMargin = dp(5) })
         row1.addView(tile(R.drawable.ic_globe_ref, "Страны\nи серверы", "Страны и серверы") { openCountries() },
             LinearLayout.LayoutParams(0, dp(76), 1f).apply { leftMargin = dp(5) })
         val row2 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         row2.addView(tile(R.drawable.ic_shield_ref, "VPN\nДиагностика", "Диагностика") { openDiagnostics() },
             LinearLayout.LayoutParams(0, dp(76), 1f).apply { rightMargin = dp(5) })
-        row2.addView(tile(R.drawable.ic_more_ref, "Доп. сервисы", "Доп. сервисы") {
+        row2.addView(tile(R.drawable.ic_grid_ref, "Доп. сервисы", "Доп. сервисы") {
             AlertDialog.Builder(this).setTitle("Дополнительные сервисы")
                 .setMessage("Полный список доступен ниже на главном экране. Прокрутите список сервисов.")
                 .setPositiveButton("Понятно", null).show()
@@ -252,7 +252,7 @@ class MainActivity : Activity() {
             })
         }
         header.addView(brand, LinearLayout.LayoutParams(0, -2, 1f))
-        val menu = headerAction(R.drawable.ic_more_ref, "Дополнительное меню") { }
+        val menu = headerAction(R.drawable.ic_bell_ref, "Дополнительное меню") { }
         menu.setOnClickListener { showOverflow(menu) }
         header.addView(menu)
         return header
