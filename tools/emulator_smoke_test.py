@@ -161,12 +161,12 @@ def main():
     status_deadline = time.time() + 25
     while time.time() < status_deadline:
         dismiss_emulator_anr()
-        if has_text("Интернет работает") or has_text("Нет подтверждённого доступа"):
+        if has_text("Отличное") or has_text("Нет соединения"):
             break
         time.sleep(2)
 
-    if not has_text("Интернет работает") and not has_text("Нет подтверждённого доступа"):
-        raise AssertionError("Connection status label is missing after dismissing emulator dialogs")
+    if not has_text("Отличное") and not has_text("Нет соединения"):
+        raise AssertionError("Connection quality label is missing after dismissing emulator dialogs")
     assert_text("YouTube")
     assert_text("Google")
     assert_text("Telegram")
