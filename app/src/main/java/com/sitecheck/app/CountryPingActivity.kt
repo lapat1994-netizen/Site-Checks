@@ -88,7 +88,22 @@ class CountryPingActivity : Activity() {
             insets
         }
         val intro = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        intro.addView(SiteCheckUi.label(this, "Страны и серверы", 22f, Color.WHITE, true))
+        val titleRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        titleRow.addView(SiteCheckUi.label(this, "Страны и серверы", 22f, Color.WHITE, true),
+            LinearLayout.LayoutParams(0, -2, 1f))
+        refreshAction = ImageView(this).apply {
+            setImageResource(R.drawable.ic_search_ref)
+            contentDescription = "Обновить проверки стран"
+            setPadding(dp(6), dp(6), dp(6), dp(6))
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { runChecks() }
+        }
+        titleRow.addView(refreshAction, LinearLayout.LayoutParams(dp(38), dp(38)))
+        intro.addView(titleRow)
         intro.addView(SiteCheckUi.label(this, "Пинг, доступность и выбор серверов", 12f, muted).apply {
             setPadding(0, dp(2), 0, dp(12))
         })
