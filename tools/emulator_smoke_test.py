@@ -175,7 +175,7 @@ def main():
     assert_text("Страны и серверы")
     assert_text("Диагностика")
     assert_text("Доп. сервисы")
-    assert_text("Популярные сервисы")
+    assert_text("Состояние сервисов")
     screenshot("01-main.png")
     assert_wallpaper_visible("01-main.png")
 
@@ -256,7 +256,7 @@ def main():
     time.sleep(2)
 
     # VPN diagnostics tab must open and its manual check action must respond.
-    tap_text("Диагностика")
+    tap_desc("Диагностика")
     assert_text("VPN-диагностика", timeout=20)
     assert_text("Маршрут приложения")
     screenshot("05-vpn-diagnostics.png")
