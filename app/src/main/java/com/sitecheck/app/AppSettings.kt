@@ -13,6 +13,7 @@ import android.graphics.Shader
 import android.graphics.LinearGradient
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.util.Base64
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
@@ -93,26 +94,23 @@ object AppSettings {
         else -> "Северное сияние"
     }
 
-    /** Decode the selected wallpaper safely. The original aurora JPEG is malformed
-     * in the repository, so fall back to the bundled PNG instead of showing a flat fill. */
+    /** Load the exact aurora photograph supplied with the visual reference. */
     private fun loadWallpaperBitmap(context: Context): Bitmap {
         val options = BitmapFactory.Options().apply { inScaled = false }
-        val requested = wallpaperResource(context)
+        if (wallpaper(context) == "aurora") {
+            try {
+                val encoded = context.assets.open("bg_aurora_photo.jpg.b64")
+                    .bufferedReader().use { it.readText() }
+                val bytes = Base64.decode(encoded, Base64.DEFAULT)
+                BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)?.let { return it }
+            } catch (_: Exception) { }
+        }
         val selected = try {
-            BitmapFactory.decodeResource(context.resources, requested, options)
-        } catch (_: RuntimeException) {
-            null
-        }
+            BitmapFactory.decodeResource(context.resources, wallpaperResource(context), options)
+        } catch (_: RuntimeException) { null }
         if (selected != null) return selected
-
-        val fallback = try {
-            BitmapFactory.decodeResource(context.resources, R.drawable.bg_aurora_ref, options)
-        } catch (_: RuntimeException) {
-            null
-        }
-        return fallback ?: throw IllegalStateException(
-            "Unable to decode selected wallpaper or bundled aurora fallback"
-        )
+        val fallback = BitmapFactory.decodeResource(context.resources, R.drawable.bg_aurora_ref, options)
+        return fallback ?: throw IllegalStateException("Unable to decode selected wallpaper")
     }
 
     /** Adds the selected wallpaper as a true edge-to-edge image layer.
@@ -133,11 +131,11 @@ object AppSettings {
             background = GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
                 intArrayOf(
-                    Color.argb(48, 3, 5, 19),
-                    Color.argb(72, 5, 7, 24),
-                    Color.argb(112, 5, 7, 22),
-                    Color.argb(170, 4, 6, 19),
-                    Color.argb(226, 3, 5, 17)
+                    Color.argb(18, 3, 5, 19),
+                    Color.argb(30, 5, 7, 24),
+                    Color.argb(62, 5, 7, 22),
+                    Color.argb(145, 4, 6, 19),
+                    Color.argb(214, 3, 5, 17)
                 )
             )
         }
@@ -160,9 +158,7 @@ object AppSettings {
         // The original aurora JPEG in the repository is malformed. Fall back to the
         // generated bundled aurora PNG so the app always launches while the photo asset is repaired.
         val requestedResource = wallpaperResource(context)
-        val bitmap = BitmapFactory.decodeResource(context.resources, requestedResource, options)
-            ?: BitmapFactory.decodeResource(context.resources, R.drawable.bg_aurora_ref, options)
-            ?: throw IllegalStateException("No usable wallpaper resource for: ${wallpaper(context)}")
+        val bitmap = loadWallpaperBitmap(context)
 
         return object : Drawable() {
             private val bitmapPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
