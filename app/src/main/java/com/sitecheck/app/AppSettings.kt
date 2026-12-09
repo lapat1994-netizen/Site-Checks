@@ -131,11 +131,11 @@ object AppSettings {
             background = GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
                 intArrayOf(
-                    Color.argb(18, 3, 5, 19),
-                    Color.argb(30, 5, 7, 24),
-                    Color.argb(62, 5, 7, 22),
-                    Color.argb(145, 4, 6, 19),
-                    Color.argb(214, 3, 5, 17)
+                    Color.argb(42, 3, 5, 19),
+                    Color.argb(75, 5, 7, 24),
+                    Color.argb(115, 5, 7, 22),
+                    Color.argb(190, 4, 6, 19),
+                    Color.argb(238, 3, 5, 17)
                 )
             )
         }
@@ -188,11 +188,11 @@ object AppSettings {
                 overlayPaint.shader = LinearGradient(
                     0f, b.top.toFloat(), 0f, b.bottom.toFloat(),
                     intArrayOf(
-                        Color.argb(28, 3, 5, 19),
-                        Color.argb(58, 5, 7, 24),
-                        Color.argb(105, 5, 7, 22),
-                        Color.argb(160, 4, 6, 19),
-                        Color.argb(218, 3, 5, 17)
+                        Color.argb(42, 3, 5, 19),
+                        Color.argb(75, 5, 7, 24),
+                        Color.argb(115, 5, 7, 22),
+                        Color.argb(190, 4, 6, 19),
+                        Color.argb(238, 3, 5, 17)
                     ),
                     floatArrayOf(0f, 0.22f, 0.48f, 0.74f, 1f),
                     Shader.TileMode.CLAMP
