@@ -359,11 +359,11 @@ class MainActivity : Activity() {
         val network = cm.activeNetwork
         val caps = network?.let { cm.getNetworkCapabilities(it) }
         val hasInternet = caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
-        val hasSuccessfulCheck = rows.values.any { Regex("^\\\\d+ мс$").matches(it.text.toString()) }
+        val hasSuccessfulCheck = rows.values.any { Regex("^\\d+ мс$").matches(it.text.toString()) }
         val validated = hasInternet && (caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true || hasSuccessfulCheck)
         connectionTitle.text = AppText.t(this, if (validated) "Отличное" else "Нет соединения")
         connectionTitle.setTextColor(if (validated) green else yellow)
-        val pings = rows.values.mapNotNull { Regex("^(\\\\d+) мс$").find(it.text.toString())?.groupValues?.get(1)?.toLongOrNull() }
+        val pings = rows.values.mapNotNull { Regex("^(\\d+) мс$").find(it.text.toString())?.groupValues?.get(1)?.toLongOrNull() }
         val average = if (pings.isNotEmpty()) pings.average().toLong().toString() else "—"
         val dns = dnsLatencyMs?.toString() ?: "—"
         connectionSubtitle.text = "Пинг: $average мс  |  DNS: $dns мс"
@@ -439,7 +439,7 @@ class MainActivity : Activity() {
         refreshAction.alpha = 0.45f
         rows.keys.forEach { host ->
             rows[host]?.apply { text = "— мс"; setTextColor(yellow) }
-            serviceStates[host]?.apply { text = "Проверка…"; setTextColor(yellow) }
+            serviceStates[host]?.apply { text = "●"; setTextColor(yellow); background = null }
             statusMarks[host]?.apply { text = "●"; setTextColor(yellow); background = null }
         }
         dnsLatencyMs = null
